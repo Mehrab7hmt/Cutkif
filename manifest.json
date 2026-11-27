@@ -1,0 +1,75 @@
+{
+  "id": "./",
+  "name": "CutKif — مدیریت مالی و پروژه‌ها",
+  "short_name": "CutKif",
+  "description": "مدیریت حساب کارفرماهای ویدیویی، کارت‌های بانکی و باکس‌های بلو با قابلیت کار آفلاین و همگام‌سازی با گوگل شیت",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ثبت روز ضبط",
+      "short_name": "روز ضبط",
+      "url": "./index.html?a=batch",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "ثبت خرج",
+      "short_name": "خرج",
+      "url": "./index.html?a=tx",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "دریافتی کارفرما",
+      "short_name": "دریافتی",
+      "url": "./index.html?a=payment",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
