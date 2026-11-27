@@ -92,7 +92,6 @@
     /* هدر */
     .topbar {
       position: sticky; top: 0; z-index: 20; background: var(--topbar);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       padding: 10px 15px 9px; border-bottom: 1px solid var(--border);
     }
     .topbar-inner { max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -371,8 +370,6 @@
       border: 1px solid var(--border);
       padding: 6px 8px;
       background: var(--topbar);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
     }
     .fab-btn {
@@ -411,7 +408,6 @@
       border: 1px solid rgba(255, 255, 255, 0.24);
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; color: #fff;
-      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     }
 
     /* لودینگ اسکلتون (Skeleton Shimmer) هنگام همگام‌سازی */
@@ -445,6 +441,123 @@
       background-size: 220% 100%;
       animation: skelShimmer 1.1s ease-in-out infinite;
     }
+
+    /* بهینه‌سازی لمس و سرعت اندروید ۱۱ */
+    button, .bank-card, .row-card, .client-card, .pill, .seg-btn, .box-card {
+      touch-action: manipulation;
+    }
+    .topbar { background: var(--bg); }
+    .bottom-nav { background: var(--surface); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24); }
+    body.light .bottom-nav { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1); }
+    body.amoled .bottom-nav { background: #0D0D12; border-color: #22222E; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65); }
+
+    /* فضای تنفس بیشتر و نظم بصری */
+    .container { padding: 14px 15px 18px; }
+    .section-head { margin: 18px 2px 10px; }
+    .row-card { padding: 12px 13px; margin-bottom: 9px; border-radius: 15px; box-shadow: none; }
+    .client-card { padding: 14px; margin-bottom: 10px; border-radius: 16px; box-shadow: none; }
+    .kpi-card { box-shadow: none; }
+    .box-card { box-shadow: none; }
+
+    /* باکس بلو داخل کارت بلو */
+    .blu-box-strip {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px; padding: 3px 8px; margin-bottom: 8px; width: fit-content;
+    }
+
+    /* صفحه رمز ورود مدل تلگرام */
+    .pin-overlay {
+      background: var(--bg); color: var(--text);
+      transition: opacity 0.2s ease;
+    }
+    .pin-overlay.unlocking { opacity: 0; pointer-events: none; }
+    .pin-dots { gap: 18px; margin: 22px 0 34px; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--muted); background: transparent;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s, border-color 0.14s;
+    }
+    .pin-dot.filled {
+      background: var(--primary); border-color: var(--primary); transform: scale(1.18);
+    }
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .pin-dots.shake { animation: pinShake 0.32s ease; }
+    .pin-dots.shake .pin-dot { border-color: var(--danger); background: var(--danger); }
+    .pin-pad {
+      display: grid; grid-template-columns: repeat(3, 78px); gap: 16px 22px; direction: ltr;
+    }
+    .pin-key {
+      width: 78px; height: 78px; border-radius: 50%;
+      border: none; background: rgba(148, 163, 184, 0.12);
+      color: var(--text); font-family: inherit;
+      font-size: 28px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none; -webkit-user-select: none;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    body.light .pin-key { background: rgba(15, 23, 42, 0.06); }
+    .pin-key:active, .pin-key.pressed { background: var(--primary); color: #fff; transform: scale(0.92); }
+    .pin-key-ghost { background: transparent !important; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .pin-key-ghost:active { color: var(--text); transform: scale(0.92); }
+
+    /* بخش مدیریت رمز در تنظیمات */
+    .pin-status-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .pin-status-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pin-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
+    .pin-badge.on { background: var(--success-soft); color: var(--success); }
+    .pin-badge.off { background: var(--surface-3); color: var(--muted); }
+
+    /* منوی بیشتر داخل صفحه کارفرما */
+    .cd-more-menu {
+      display: none; grid-template-columns: 1fr 1fr; gap: 7px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px; margin-bottom: 10px;
+    }
+    .cd-more-menu.open { display: grid; }
+
+    /* تقویم کوچک ایرانی (Jalali Date Picker) */
+    .date-input-wrap { display: flex; align-items: center; gap: 6px; }
+    .date-input-wrap .input { flex: 1; min-width: 0; }
+    .date-pick-btn {
+      width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .date-pick-btn:active { background: var(--primary-soft); transform: scale(0.95); }
+    .dp-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .dp-nav-grp { display: flex; align-items: center; gap: 5px; }
+    .dp-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 16px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dp-label { font-size: 14px; font-weight: 800; min-width: 78px; text-align: center; }
+    .dp-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px;
+      text-align: center; font-size: 11px; font-weight: 700; color: var(--muted);
+    }
+    .dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 12px; }
+    .dp-day {
+      height: 38px; border-radius: 11px; border: 1px solid transparent;
+      background: var(--surface-2); color: var(--text); font-family: inherit;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dp-day.empty { background: transparent; pointer-events: none; }
+    .dp-day.today { border-color: var(--primary); color: var(--primary); }
+    .dp-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
   </style>
 </head>
 <body>
@@ -454,25 +567,25 @@
 
   <!-- صفحه قفل رمز ۴ رقمی -->
   <div class="pin-overlay" id="pinOverlay">
-    <img class="brand-logo-img" id="pinLogoImg" src="icon-192.png" alt="CutKif" style="width:58px;height:58px;border-radius:16px;margin-bottom:10px;" />
-    <h2 style="margin:0;font-size:18px;font-weight:800;">ورود به CutKif</h2>
-    <div style="font-size:12px;color:#94A3B8;margin-top:4px;" id="pinHint">رمز ۴ رقمی را وارد کن</div>
+    <img class="brand-logo-img" id="pinLogoImg" src="icon-192.png" alt="CutKif" style="width:62px;height:62px;border-radius:18px;margin-bottom:12px;" />
+    <h2 style="margin:0;font-size:19px;font-weight:800;">ورود به CutKif</h2>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:5px;" id="pinHint">رمز ۴ رقمی را وارد کن</div>
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
     </div>
     <div class="pin-pad">
-      <button class="pin-key" onclick="pinPress('1')">1</button>
-      <button class="pin-key" onclick="pinPress('2')">2</button>
-      <button class="pin-key" onclick="pinPress('3')">3</button>
-      <button class="pin-key" onclick="pinPress('4')">4</button>
-      <button class="pin-key" onclick="pinPress('5')">5</button>
-      <button class="pin-key" onclick="pinPress('6')">6</button>
-      <button class="pin-key" onclick="pinPress('7')">7</button>
-      <button class="pin-key" onclick="pinPress('8')">8</button>
-      <button class="pin-key" onclick="pinPress('9')">9</button>
-      <button class="pin-key" style="font-size:13px;" onclick="pinClear()">پاک</button>
-      <button class="pin-key" onclick="pinPress('0')">0</button>
-      <button class="pin-key" style="font-size:15px;" onclick="pinBack()">⌫</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'1')">۱</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'2')">۲</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'3')">۳</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'4')">۴</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'5')">۵</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'6')">۶</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'7')">۷</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'8')">۸</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'9')">۹</button>
+      <button type="button" class="pin-key pin-key-ghost" onpointerdown="pinClearTap(event)">پاک</button>
+      <button type="button" class="pin-key" onpointerdown="pinTap(event,'0')">۰</button>
+      <button type="button" class="pin-key pin-key-ghost" style="font-size:20px;" onpointerdown="pinBackTap(event)">⌫</button>
     </div>
   </div>
 
@@ -503,6 +616,38 @@
 
   <div class="banner" id="setupBanner" onclick="openSettingsSheet('api')">
     حالت آفلاین محلی — برای اتصال به گوگل شیت، اینجا بزن و لینک API + رمز خودت را وارد کن.
+  </div>
+
+  
+  <!-- ==================== شیت تقویم کوچک ایرانی (Jalali Date Picker) ==================== -->
+  <div class="sheet-backdrop" id="datePickerSheet" style="z-index:95;" onclick="backdropClose(event, 'datePickerSheet')">
+    <div class="sheet-box" style="max-width:420px;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title">انتخاب تاریخ (تقویم شمسی)</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('datePickerSheet')">بستن</button>
+      </div>
+      <div class="dp-nav">
+        <div class="dp-nav-grp">
+          <button type="button" class="dp-btn" onclick="dpStepMonth(-1)">‹</button>
+          <span class="dp-label" id="dpMonthLabel">فروردین</span>
+          <button type="button" class="dp-btn" onclick="dpStepMonth(1)">›</button>
+        </div>
+        <div class="dp-nav-grp">
+          <button type="button" class="dp-btn" onclick="dpStepYear(-1)">−</button>
+          <span class="dp-label" id="dpYearLabel" style="min-width:52px;">۱۴۰۵</span>
+          <button type="button" class="dp-btn" onclick="dpStepYear(1)">+</button>
+        </div>
+      </div>
+      <div class="dp-weekdays">
+        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+      </div>
+      <div class="dp-grid" id="dpDaysGrid"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary btn-sm" onclick="dpPickToday()">امروز</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="dpClearDate()">پاک کردن</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -663,29 +808,31 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-          <h3 class="sheet-title" id="cdTitle">پرونده کارفرما</h3>
-          <button class="mini-btn" onclick="openClientProfileModal()">تعرفه و پکیج</button>
-          <button class="mini-btn" onclick="promptRenameCurrentClient()">ویرایش نام</button>
-          <button class="mini-btn del" onclick="handleDeleteCurrentClient()">حذف</button>
-        </div>
-        <button class="mini-btn" onclick="closeSheet('clientDetailSheet')">بستن</button>
+        <h3 class="sheet-title" id="cdTitle">پرونده کارفرما</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('clientDetailSheet')">بستن</button>
       </div>
       <div id="cdSummary"></div>
       <div class="btn-row" style="margin-bottom:8px;">
-        <button class="btn btn-primary btn-sm" onclick="quickBatchFor(activeClientId)">+ روز ضبط</button>
-        <button class="btn btn-soft btn-sm" onclick="quickPayFor(activeClientId)">+ دریافتی</button>
-        <button class="btn btn-soft btn-sm" onclick="openInvoiceModal(activeClientId)">عکس فاکتور</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="quickWorkFor(activeClientId)">+ ثبت کار جدید</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="quickPayFor(activeClientId)">+ ثبت واریزی</button>
       </div>
       <div class="btn-row" style="margin-bottom:10px;">
-        <button class="btn btn-soft btn-sm" onclick="copyReport(activeClientId, false)">کپی خلاصه</button>
-        <button class="btn btn-soft btn-sm" onclick="copyReport(activeClientId, true)">ریز فاکتور</button>
-        <button class="btn btn-soft btn-sm" onclick="copyPaymentReminder(activeClientId)">پیام یادآوری</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="quickBatchFor(activeClientId)">+ روز ضبط</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="openInvoiceModal(activeClientId)">عکس فاکتور</button>
+        <button type="button" class="btn btn-soft btn-sm" id="cdMoreBtn" onclick="toggleCdMoreMenu()">بیشتر ▾</button>
       </div>
-      <button class="btn btn-soft btn-sm" id="cdBulkDeliverBtn" style="display:none;margin-bottom:10px;" onclick="bulkDeliverCurrentClient()">تحویل یک‌جای همه ویدیوهای در حال ادیت ✓</button>
+      <div class="cd-more-menu" id="cdMoreMenu">
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyReport(activeClientId, false)">کپی خلاصه</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyReport(activeClientId, true)">ریز فاکتور</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyPaymentReminder(activeClientId)">پیام یادآوری</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="openClientProfileModal()">تعرفه و پکیج</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="promptRenameCurrentClient()">ویرایش نام</button>
+        <button type="button" class="btn btn-soft btn-sm" style="color:var(--danger);" onclick="handleDeleteCurrentClient()">حذف کارفرما</button>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" id="cdBulkDeliverBtn" style="display:none;margin-bottom:10px;" onclick="bulkDeliverCurrentClient()">ثبت تحویل همه ویدیوهای در حال ادیت</button>
       <div class="segmented">
-        <button class="seg-btn active" id="cdTabWorks" onclick="setCdTab('works')">ویدیوها و کارها</button>
-        <button class="seg-btn" id="cdTabPays" onclick="setCdTab('pays')">واریزی‌ها</button>
+        <button type="button" class="seg-btn active" id="cdTabWorks" onclick="setCdTab('works')">ویدیوها و کارها</button>
+        <button type="button" class="seg-btn" id="cdTabPays" onclick="setCdTab('pays')">واریزی‌ها</button>
       </div>
       <div id="cdWorksList"></div>
       <div id="cdPaysList" style="display:none;"></div>
@@ -824,7 +971,7 @@
             <button type="button" class="date-chip" onclick="setRelativeDate('bDate', -1)">دیروز</button>
             <button type="button" class="date-chip" onclick="setRelativeDate('bDate', -2)">۲ روز پیش</button>
           </div>
-          <input type="text" class="input" id="bDate" dir="ltr" required />
+          <div class="date-input-wrap"><input type="text" class="input" id="bDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('bDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
         </div>
         <div class="two-col">
           <div class="field"><label>ساعت ضبط</label><input type="text" inputmode="decimal" class="input" id="bHours" placeholder="مثلاً 4" dir="ltr" oninput="autoCalcShootFee()" /></div>
@@ -847,7 +994,7 @@
           <label class="check-row"><input type="checkbox" id="bGearPaidSelf" onchange="document.getElementById('bGearCardWrap').style.display=this.checked?'block':'none'" /><span>هزینه تجهیزات را از کارت خودم پرداخت کردم</span></label>
         </div>
         <div class="field" id="bGearCardWrap" style="display:none;"><label>برداشت از کارت</label><select id="bGearCard"></select></div>
-        <div class="field"><label>مهلت تحویل ویدیوها (اختیاری)</label><input type="text" class="input" id="bDueDate" dir="ltr" placeholder="مثلاً 1405/09/15" /></div>
+        <div class="field"><label>مهلت تحویل ویدیوها (اختیاری)</label><div class="date-input-wrap"><input type="text" class="input" id="bDueDate" dir="ltr" placeholder="مثلاً 1405/09/15" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('bDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div></div>
         <div class="field"><label>توضیحات</label><input type="text" class="input" id="bNotes" placeholder="اختیاری..." /></div>
         <button type="submit" class="btn btn-primary">ثبت یک‌جا</button>
       </form>
@@ -880,7 +1027,7 @@
             <button type="button" class="date-chip" onclick="setRelativeDate('wDate', -2)">۲ روز پیش</button>
           </div>
           <div class="two-col">
-            <input type="text" class="input" id="wDate" dir="ltr" required />
+            <div class="date-input-wrap"><input type="text" class="input" id="wDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('wDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
             <input type="text" inputmode="decimal" class="input" id="wQty" value="1" dir="ltr" placeholder="تعداد/ساعت" />
           </div>
         </div>
@@ -899,7 +1046,7 @@
           <div class="pills" id="wPresetsBar" style="margin-bottom:6px;"></div>
           <input type="text" inputmode="numeric" class="input" id="wAmount" dir="ltr" oninput="formatMoneyInput(this)" required />
         </div>
-        <div class="field"><label>مهلت تحویل (اختیاری — برای یادآوری دیرکرد)</label><input type="text" class="input" id="wDueDate" dir="ltr" placeholder="مثلاً 1405/09/15" /></div>
+        <div class="field"><label>مهلت تحویل (اختیاری — برای یادآوری دیرکرد)</label><div class="date-input-wrap"><input type="text" class="input" id="wDueDate" dir="ltr" placeholder="مثلاً 1405/09/15" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('wDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div></div>
         <div class="field" id="wPaidSelfWrap">
           <label class="check-row"><input type="checkbox" id="wPaidSelf" onchange="document.getElementById('wCardWrap').style.display=this.checked?'block':'none'" /><span>از کارت خودم پرداخت کردم</span></label>
         </div>
@@ -927,7 +1074,7 @@
             <button type="button" class="date-chip" onclick="setRelativeDate('pDate', -2)">۲ روز پیش</button>
           </div>
           <div class="two-col">
-            <input type="text" class="input" id="pDate" dir="ltr" required />
+            <div class="date-input-wrap"><input type="text" class="input" id="pDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('pDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
             <input type="text" class="input" id="pMethod" value="کارت به کارت" />
           </div>
         </div>
@@ -973,7 +1120,7 @@
           </div>
           <div class="two-col">
             <input type="text" inputmode="numeric" class="input" id="txAmount" dir="ltr" placeholder="مبلغ (تومان)" oninput="formatMoneyInput(this)" required />
-            <input type="text" class="input" id="txDate" dir="ltr" required />
+            <div class="date-input-wrap"><input type="text" class="input" id="txDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('txDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
           </div>
         </div>
         <div class="field"><label>توضیحات</label><input type="text" class="input" id="txNotes" /></div>
@@ -999,7 +1146,7 @@
           </div>
           <div class="two-col">
             <input type="text" inputmode="numeric" class="input" id="trAmount" dir="ltr" placeholder="مبلغ (تومان)" oninput="formatMoneyInput(this)" required />
-            <input type="text" class="input" id="trDate" dir="ltr" required />
+            <div class="date-input-wrap"><input type="text" class="input" id="trDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('trDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
           </div>
         </div>
         <div class="field"><label>توضیحات</label><input type="text" class="input" id="trNotes" placeholder="ذخیره در باکس تجهیزات" /></div>
@@ -1015,14 +1162,15 @@
       <div class="sheet-head"><h3 class="sheet-title" id="accModalTitle">افزودن کارت یا باکس</h3><button class="mini-btn" onclick="closeSheet('accountSheet')">بستن</button></div>
       <form onsubmit="submitAccount(event)">
         <input type="hidden" id="accEditId" value="" />
-        <div class="field">
+        <div class="field" id="accTypeWrap" style="display:none;">
           <label>نوع حساب</label>
           <div class="pills" id="accTypePills">
             <button type="button" class="pill active" data-val="کارت بانکی" onclick="setAccType('کارت بانکی', false)">کارت بانکی</button>
             <button type="button" class="pill" data-val="باکس بلو" onclick="setAccType('باکس بلو', false)">باکس بلو</button>
           </div>
-          <input type="hidden" id="accType" value="کارت بانکی" />
         </div>
+        <input type="hidden" id="accType" value="کارت بانکی" />
+        <div id="accBluHint" class="row-sub" style="display:none;background:var(--primary-soft);color:var(--primary);padding:8px 10px;border-radius:10px;margin-bottom:10px;font-weight:700;">باکس بلو جدا از موجودی کارت بلو ثبت می‌شود و موجودی خود کارت بلو را تغییر نمی‌دهد.</div>
         <div class="field"><label id="accNameLbl">نام کارت</label><input type="text" class="input" id="accName" required /></div>
         <div class="field"><label>موجودی اولیه (تومان)</label><input type="text" inputmode="numeric" class="input" id="accInitial" value="0" dir="ltr" oninput="formatMoneyInput(this)" /></div>
         <div class="field" id="accCardNumWrap"><label>شماره کارت ۱۶ رقمی (اختیاری — برای درج در فاکتور)</label><input type="text" inputmode="numeric" maxlength="19" class="input" id="accCardNum" dir="ltr" placeholder="6219-8619-...." oninput="formatCardInput(this)" /></div>
@@ -1068,9 +1216,29 @@
             <label>رمز امنیتی اختصاصی سرور (SECRET_KEY)</label>
             <input type="password" class="input" id="cfgSecretKey" dir="ltr" placeholder="همان رمزی که در Code.gs گذاشتید" />
           </div>
-          <div class="field" style="border-top:1px dashed var(--border);padding-top:10px;">
-            <label>قفل ورود ۴ رقمی اپ (اختیاری — پس از ۳۰ ثانیه پس‌زمینه دوباره قفل می‌شود)</label>
-            <input type="password" inputmode="numeric" maxlength="4" class="input" id="cfgAppPin" dir="ltr" placeholder="خالی = غیرفعال | ۴ رقم = فعال" />
+          <div class="pin-status-box">
+            <div class="pin-status-head">
+              <span style="font-size:12.5px;font-weight:800;">قفل ورود ۴ رقمی</span>
+              <span class="pin-badge off" id="pinStatusBadge">غیرفعال</span>
+            </div>
+            <div class="btn-row" id="pinManageBtns">
+              <button type="button" class="btn btn-soft btn-sm" id="btnPinSetOrChange" onclick="togglePinEditor()">تنظیم رمز ۴ رقمی</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnPinRemove" style="display:none;color:var(--danger);" onclick="removeAppPin()">حذف قفل</button>
+            </div>
+            <div id="pinEditorWrap" style="display:none;margin-top:10px;">
+              <div class="field" id="pinOldWrap" style="display:none;margin-bottom:8px;">
+                <label>رمز فعلی (۴ رقم)</label>
+                <input type="password" inputmode="numeric" maxlength="4" class="input" id="cfgOldPin" dir="ltr" placeholder="••••" />
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label>رمز جدید (۴ رقم)</label>
+                <input type="password" inputmode="numeric" maxlength="4" class="input" id="cfgAppPin" dir="ltr" placeholder="مثلاً 1234" />
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveNewAppPin()">ثبت رمز جدید</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="togglePinEditor(false)">انصراف</button>
+              </div>
+            </div>
           </div>
           <div class="field" style="border-top:1px dashed var(--border);padding-top:10px;">
             <label>تم ظاهری اپلیکیشن</label>
@@ -1356,6 +1524,9 @@
       document.querySelectorAll('#pinDots .pin-dot').forEach((d, idx) => d.classList.toggle('filled', idx < pinBuffer.length));
     }
 
+    function pinTap(e, digit) { if (e) e.preventDefault(); pinPress(digit); }
+    function pinClearTap(e) { if (e) e.preventDefault(); pinClear(); }
+    function pinBackTap(e) { if (e) e.preventDefault(); pinBack(); }
     async function pinPress(digit) {
       if (Date.now() < pinLockUntil) {
         const rem = Math.ceil((pinLockUntil - Date.now()) / 1000);
@@ -1371,10 +1542,18 @@
         if (enteredHash === savedHash) {
           pinFails = 0;
           pinBuffer = '';
-          updatePinDots();
-          document.getElementById('pinOverlay').classList.remove('open');
+          const ov = document.getElementById('pinOverlay');
+          ov.classList.add('unlocking');
+          setTimeout(() => {
+            ov.classList.remove('open', 'unlocking');
+            updatePinDots();
+          }, 180);
         } else {
           pinFails++;
+          const dots = document.getElementById('pinDots');
+          dots.classList.remove('shake');
+          void dots.offsetWidth;
+          dots.classList.add('shake');
           if (pinFails >= 5) {
             pinLockUntil = Date.now() + 30000;
             pinFails = 0;
@@ -1382,7 +1561,11 @@
           } else {
             document.getElementById('pinHint').textContent = 'رمز اشتباه است (' + toFa(5 - pinFails) + ' تلاش باقی‌مانده)';
           }
-          setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 300);
+          setTimeout(() => {
+            dots.classList.remove('shake');
+            pinBuffer = '';
+            updatePinDots();
+          }, 360);
         }
       }
     }
@@ -1694,6 +1877,7 @@
     }
 
     async function flushQueueLoop() {
+      let didFetchFresh = false;
       if (!config.apiUrl || !config.secretKey || !navigator.onLine) return;
       while (navigator.onLine) {
         const now = Date.now();
@@ -1719,7 +1903,7 @@
           });
 
           offlineQueue = offlineQueue.filter(op => !batchIds.has(op.id));
-          if (json.data) serverSnapshot = normalizeState(json.data);
+          if (json.data) { serverSnapshot = normalizeState(json.data); didFetchFresh = true; }
           rebuildState();
           saveStorage();
           renderAll();
@@ -1738,6 +1922,7 @@
           document.body.classList.remove('is-cold-sync', 'is-manual-sync');
         }
       }
+      return didFetchFresh;
     }
 
     function syncNow(manual) {
@@ -1752,10 +1937,14 @@
         return;
       }
       syncPromise = syncPromise.then(async () => {
-        const coldSync = !serverSnapshot || (!serverSnapshot.accounts?.length && !serverSnapshot.clients?.length);
+        const coldSync = !serverSnapshot && !state.accounts.length && !state.clients.length;
         if (coldSync) document.body.classList.add('is-cold-sync');
         else if (manual) document.body.classList.add('is-manual-sync');
-        await flushQueueLoop();
+        const alreadyFresh = await flushQueueLoop();
+        if (alreadyFresh && !manual) {
+          document.body.classList.remove('is-cold-sync', 'is-manual-sync');
+          return;
+        }
         isSyncing = true;
         updateSyncUI('syncing', 'در حال بروزرسانی...');
         try {
@@ -1831,12 +2020,23 @@
     }
 
     // ==================== ناوبری و تنظیمات ====================
+    let activeView = 'home';
+    const dirtyViews = { home: true, clients: true, wallet: true };
+    function renderViewIfDirty(v) {
+      if (!dirtyViews[v]) return;
+      dirtyViews[v] = false;
+      if (v === 'home') renderHome();
+      else if (v === 'clients') { renderClients(); renderWorks(); }
+      else if (v === 'wallet') renderWallet();
+    }
     function switchView(v) {
+      activeView = v;
       document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('view-' + v).classList.add('active');
       document.querySelector('.nav-btn[data-view="' + v + '"]').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderViewIfDirty(v);
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
     function setClientSubTab(tab) {
       document.getElementById('segClients').classList.toggle('active', tab === 'cards');
@@ -1849,10 +2049,63 @@
     function backdropClose(e, id) { if (e.target.id === id) closeSheet(id); }
     function openQuickMenu() { openSheet('quickSheet'); }
 
+    function updatePinSettingsUI() {
+      const hasPin = !!localStorage.getItem(PIN_HASH_KEY);
+      const badge = document.getElementById('pinStatusBadge');
+      if (badge) {
+        badge.textContent = hasPin ? 'فعال' : 'غیرفعال';
+        badge.className = 'pin-badge ' + (hasPin ? 'on' : 'off');
+      }
+      const setBtn = document.getElementById('btnPinSetOrChange');
+      const remBtn = document.getElementById('btnPinRemove');
+      if (setBtn) setBtn.textContent = hasPin ? 'تغییر رمز ۴ رقمی' : 'تنظیم رمز ۴ رقمی';
+      if (remBtn) remBtn.style.display = hasPin ? 'block' : 'none';
+      const ed = document.getElementById('pinEditorWrap');
+      if (ed) ed.style.display = 'none';
+      const oldInp = document.getElementById('cfgOldPin');
+      const newInp = document.getElementById('cfgAppPin');
+      if (oldInp) oldInp.value = '';
+      if (newInp) newInp.value = '';
+    }
+    function togglePinEditor(force) {
+      const ed = document.getElementById('pinEditorWrap');
+      const open = typeof force === 'boolean' ? force : (ed.style.display === 'none');
+      ed.style.display = open ? 'block' : 'none';
+      const hasPin = !!localStorage.getItem(PIN_HASH_KEY);
+      document.getElementById('pinOldWrap').style.display = hasPin ? 'block' : 'none';
+      document.getElementById('cfgOldPin').value = '';
+      document.getElementById('cfgAppPin').value = '';
+      if (open) setTimeout(() => (hasPin ? document.getElementById('cfgOldPin') : document.getElementById('cfgAppPin')).focus(), 60);
+    }
+    async function saveNewAppPin() {
+      const hasPin = !!localStorage.getItem(PIN_HASH_KEY);
+      if (hasPin) {
+        const oldVal = normFa(document.getElementById('cfgOldPin').value).replace(/[^\d]/g, '');
+        if (oldVal.length !== 4) return showToast('رمز فعلی ۴ رقمی را وارد کن');
+        const oldHash = await hashPin(oldVal);
+        if (oldHash !== localStorage.getItem(PIN_HASH_KEY)) return showToast('رمز فعلی اشتباه است');
+      }
+      const pinVal = normFa(document.getElementById('cfgAppPin').value).replace(/[^\d]/g, '');
+      if (pinVal.length !== 4) return showToast('رمز جدید باید دقیقاً ۴ رقم باشد');
+      try { localStorage.setItem(PIN_HASH_KEY, await hashPin(pinVal)); } catch (e) {}
+      updatePinSettingsUI();
+      showToast(hasPin ? 'رمز ورود با موفقیت تغییر کرد' : 'قفل ۴ رقمی فعال شد');
+    }
+    async function removeAppPin() {
+      const saved = localStorage.getItem(PIN_HASH_KEY);
+      if (!saved) return;
+      const cur = prompt('برای حذف قفل، رمز ۴ رقمی فعلی را وارد کن:');
+      if (cur === null) return;
+      const clean = normFa(cur).replace(/[^\d]/g, '');
+      if (clean.length !== 4 || (await hashPin(clean)) !== saved) return showToast('رمز فعلی اشتباه است');
+      try { localStorage.removeItem(PIN_HASH_KEY); } catch (e) {}
+      updatePinSettingsUI();
+      showToast('قفل ورود غیرفعال شد');
+    }
     function openSettingsSheet(tab) {
       document.getElementById('cfgApiUrl').value = config.apiUrl || '';
       document.getElementById('cfgSecretKey').value = config.secretKey || '';
-      document.getElementById('cfgAppPin').value = '';
+      updatePinSettingsUI();
       document.getElementById('queueStatusInfo').textContent = offlineQueue.length
         ? toFa(offlineQueue.length) + ' تغییر در صف همگام‌سازی منتظر ارسال است.'
         : 'همه تغییرات همگام هستند (صف آفلاین خالی است).';
@@ -1896,8 +2149,7 @@
       const wasEmpty = !config.apiUrl;
       const newUrl = document.getElementById('cfgApiUrl').value.trim();
       const newKey = document.getElementById('cfgSecretKey').value.trim();
-      const pinVal = normFa(document.getElementById('cfgAppPin').value).replace(/[^\d]/g, '');
-      if (pinVal && pinVal.length !== 4) return showToast('رمز قفل اپ باید دقیقاً ۴ رقم باشد');
+
 
       // محافظت از داده‌های محلی هنگام اولین اتصال به سرور
       if (wasEmpty && newUrl && (state.transactions.length > 0 || state.payments.length > 0 || state.workItems.length > 1)) {
@@ -1908,10 +2160,7 @@
 
       config.apiUrl = newUrl;
       config.secretKey = newKey;
-      try {
-        if (pinVal) localStorage.setItem(PIN_HASH_KEY, await hashPin(pinVal));
-        else if (document.getElementById('cfgAppPin').value === '') { /* keep or clear only if explicitly cleared */ }
-      } catch (err) {}
+
 
       saveStorage();
       closeSheet('settingsSheet');
@@ -1976,6 +2225,7 @@
     function openClientDetail(clientId) {
       activeClientId = clientId;
       setCdTab('works');
+      toggleCdMoreMenu(false);
       renderClientDetail();
       openSheet('clientDetailSheet');
     }
@@ -2506,6 +2756,117 @@
 
     function quickCardExpenseById(id) { const a = state.accounts.find(x => x.id === id); if (!a) return; openActionForm('tx'); setTxType('هزینه'); document.getElementById('txAccount').value = a.name; }
     function quickCardTransferById(id) { const a = state.accounts.find(x => x.id === id); if (!a) return; openActionForm('transfer'); document.getElementById('trFrom').value = a.name; }
+    function quickWorkFor(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      closeSheet('clientDetailSheet');
+      openActionForm('work');
+      if (c) {
+        document.getElementById('wClient').value = c.name;
+        const prof = (state.clientProfiles || {})[c.name] || {};
+        if (prof.defaultVideoRate > 0 && !parseNum(document.getElementById('wAmount').value)) {
+          setMoneyInput('wAmount', prof.defaultVideoRate);
+        }
+      }
+    }
+    function toggleCdMoreMenu(force) {
+      const m = document.getElementById('cdMoreMenu');
+      const btn = document.getElementById('cdMoreBtn');
+      if (!m) return;
+      const show = typeof force === 'boolean' ? force : !m.classList.contains('open');
+      m.classList.toggle('open', show);
+      if (btn) btn.textContent = show ? 'بستن منو ▴' : 'بیشتر ▾';
+    }
+
+    // ==================== تقویم کوچک ایرانی (Jalali Date Picker) ====================
+    const JALALI_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    let dpTargetId = null, dpYear = 1405, dpMonth = 1;
+
+    function isJalaliLeap(jy) {
+      const a = jalaliToGregorian(jy, 12, 30);
+      const b = jalaliToGregorian(jy + 1, 1, 1);
+      return !(a[0] === b[0] && a[1] === b[1] && a[2] === b[2]);
+    }
+    function jalaliMonthDays(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeap(jy) ? 30 : 29;
+    }
+    function jalaliToGregorian(jy, jm, jd) {
+      let gy = jy <= 979 ? 621 : 1600;
+      jy -= jy <= 979 ? 0 : 979;
+      let days = (365 * jy) + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      gy += 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      gy += Math.floor((days - 1) / 365);
+      if (days > 365) days = (days - 1) % 365;
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 0;
+      for (gm = 1; gm <= 12; gm++) { if (gd <= sal_a[gm]) break; gd -= sal_a[gm]; }
+      return [gy, gm, gd];
+    }
+    function parseJalaliParts(str) {
+      const m = normFa(str || '').trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+      if (!m) return null;
+      return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+    }
+    function openDatePicker(inputId) {
+      dpTargetId = inputId;
+      const inp = document.getElementById(inputId);
+      const parsed = parseJalaliParts(inp ? inp.value : '') || parseJalaliParts(todayJalali()) || [1405, 9, 1];
+      dpYear = parsed[0];
+      dpMonth = Math.min(12, Math.max(1, parsed[1]));
+      renderDatePicker();
+      openSheet('datePickerSheet');
+    }
+    function dpStepMonth(delta) {
+      dpMonth += delta;
+      if (dpMonth < 1) { dpMonth = 12; dpYear--; }
+      else if (dpMonth > 12) { dpMonth = 1; dpYear++; }
+      renderDatePicker();
+    }
+    function dpStepYear(delta) {
+      dpYear += delta;
+      renderDatePicker();
+    }
+    function dpSelectDay(day) {
+      const formatted = dpYear + '/' + String(dpMonth).padStart(2, '0') + '/' + String(day).padStart(2, '0');
+      const inp = document.getElementById(dpTargetId);
+      if (inp) { inp.value = formatted; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      closeSheet('datePickerSheet');
+    }
+    function dpPickToday() {
+      const inp = document.getElementById(dpTargetId);
+      if (inp) { inp.value = todayJalali(); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      closeSheet('datePickerSheet');
+    }
+    function dpClearDate() {
+      const inp = document.getElementById(dpTargetId);
+      if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      closeSheet('datePickerSheet');
+    }
+    function renderDatePicker() {
+      document.getElementById('dpMonthLabel').textContent = JALALI_MONTHS[dpMonth - 1];
+      document.getElementById('dpYearLabel').textContent = toFa(dpYear);
+      const daysCount = jalaliMonthDays(dpYear, dpMonth);
+      const [gy, gm, gd] = jalaliToGregorian(dpYear, dpMonth, 1);
+      const firstDow = new Date(gy, gm - 1, gd).getDay();
+      const satOffset = (firstDow + 1) % 7;
+      const todayParts = parseJalaliParts(todayJalali()) || [0, 0, 0];
+      const selParts = parseJalaliParts((document.getElementById(dpTargetId) || {}).value || '') || [0, 0, 0];
+      let cells = '';
+      for (let i = 0; i < satOffset; i++) cells += '<span class="dp-day empty"></span>';
+      for (let d = 1; d <= daysCount; d++) {
+        const isToday = (dpYear === todayParts[0] && dpMonth === todayParts[1] && d === todayParts[2]);
+        const isSel = (dpYear === selParts[0] && dpMonth === selParts[1] && d === selParts[2]);
+        cells += '<button type="button" class="dp-day' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + '" onclick="dpSelectDay(' + d + ')">' + toFa(d) + '</button>';
+      }
+      document.getElementById('dpDaysGrid').innerHTML = cells;
+    }
+
     function quickBatchFor(clientId) { const c = state.clients.find(x => x.id === clientId); closeSheet('clientDetailSheet'); openActionForm('batch'); if (c) { document.getElementById('bClient').value = c.name; applyClientDefaultsToBatch(); } }
     function quickPayFor(clientId) { const c = state.clients.find(x => x.id === clientId); closeSheet('clientDetailSheet'); openActionForm('payment'); if (c) { document.getElementById('pClient').value = c.name; updateSettleBtn(); } }
 
@@ -2574,12 +2935,10 @@
     // ==================== رندر کل صفحه ====================
     function renderAll() {
       if (!anySheetOpen()) populateDropdowns(false);
-      renderHome();
-      renderClients();
-      renderWorks();
-      renderWallet();
-      renderPresetsManage();
-      renderFixedBillsManage();
+      dirtyViews.home = true;
+      dirtyViews.clients = true;
+      dirtyViews.wallet = true;
+      renderViewIfDirty(activeView);
     }
 
     function populateDropdowns(force) {
@@ -2695,9 +3054,11 @@
             '<div style="display:flex;align-items:center;gap:6px;">' + chipSvg + '<button class="bank-edit-btn" data-act="editAcc" data-id="' + escapeHtml(a.id) + '">ویرایش</button></div>' +
           '</div>' +
           '<div class="bank-balance">' + maskAmt(fmtSigned(a.currentBalance)) + ' <span style="font-size:11px;font-weight:500;">تومان</span></div>' +
+          (a.name.includes('بلو') ? '<div class="blu-box-strip">باکس‌های بلو: ' + maskAmt(fmtSigned(bSum)) + ' تومان (' + toFa(boxes.length) + ')</div>' : '') +
           '<div class="bank-actions">' +
-            '<button class="bank-act-btn" data-act="cardExp" data-id="' + escapeHtml(a.id) + '">− ثبت خرج</button>' +
+            '<button class="bank-act-btn" data-act="cardExp" data-id="' + escapeHtml(a.id) + '">− خرج</button>' +
             '<button class="bank-act-btn" data-act="cardTr" data-id="' + escapeHtml(a.id) + '">⇄ انتقال</button>' +
+            (a.name.includes('بلو') ? '<button class="bank-act-btn" data-act="addBluBox" data-id="' + escapeHtml(a.id) + '">+ باکس</button>' : '') +
           '</div>' +
         '</div>'
       )).join('');
@@ -2799,7 +3160,7 @@
           '<div class="row-foot">' +
             '<strong style="font-size:13px;">' + fmt(i.amount) + ' تومان</strong>' +
             '<div style="display:flex;gap:5px;align-items:center;">' +
-              (isPend ? '<button class="btn btn-primary btn-sm" style="flex:0 0 auto;" data-act="deliverWork" data-id="' + escapeHtml(i.id) + '">تحویل شد ✓</button>' : '') +
+              (isPend ? '<button class="btn btn-primary btn-sm" style="flex:0 0 auto;" data-act="deliverWork" data-id="' + escapeHtml(i.id) + '">ثبت تحویل</button>' : '') +
               '<button class="mini-btn" data-act="editWork" data-id="' + escapeHtml(i.id) + '">ویرایش</button>' +
               '<button class="mini-btn del" data-act="delWork" data-id="' + escapeHtml(i.id) + '">حذف</button>' +
             '</div>' +
@@ -3281,8 +3642,12 @@
     function setAccType(val, isEdit) {
       document.getElementById('accType').value = val;
       document.querySelectorAll('#accTypePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
-      document.getElementById('accModalTitle').textContent = isEdit ? 'ویرایش حساب' : (val === 'باکس بلو' ? 'ساخت باکس بلو جدید' : 'افزودن کارت بانکی');
-      document.getElementById('accNameLbl').textContent = val === 'باکس بلو' ? 'نام باکس بلو' : 'نام کارت بانکی';
+      document.getElementById('accTypeWrap').style.display = 'none';
+      document.getElementById('accBluHint').style.display = val === 'باکس بلو' ? 'block' : 'none';
+      document.getElementById('accModalTitle').textContent = isEdit
+        ? (val === 'باکس بلو' ? 'ویرایش باکس بلو' : 'ویرایش کارت بانکی')
+        : (val === 'باکس بلو' ? 'ساخت باکس بلو جدید' : 'افزودن کارت بانکی');
+      document.getElementById('accNameLbl').textContent = val === 'باکس بلو' ? 'نام باکس بلو (مثلاً ماشین)' : 'نام کارت بانکی';
       document.getElementById('accCardNumWrap').style.display = val === 'باکس بلو' ? 'none' : 'block';
     }
 
