@@ -12,7 +12,7 @@
   <title>CutKif — مدیریت مالی و پروژه‌ها</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <style>
     :root {
       --bg: #0B1120;
@@ -362,13 +362,7 @@
     }
     
 
-    @keyframes sheetSlideUp {
-      from { transform: translateY(28px); opacity: 0.7; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .sheet-backdrop.open .sheet-box {
-      animation: sheetSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    
 
     /* تم مشکی خالص (AMOLED) و بهبود حالت روشن */
     body.amoled {
@@ -637,7 +631,7 @@
     }
     .draft-pill.show { display: inline-flex; align-items: center; gap: 5px; }
 
-    /* دستیار صوتی هوشمند Gemini */
+    /* دستیار صوتی هوشمند */
     .ai-mic-wrap { display: flex; flex-direction: column; align-items: center; margin: 8px 0 12px; }
     .ai-mic-btn {
       width: 68px; height: 68px; border-radius: 50%; border: none;
@@ -665,7 +659,7 @@
       border-radius: 13px; padding: 10px 11px; margin-bottom: 8px;
     }
 
-    /* دکمه شناور دستیار صوتی Gemini (دسترسی تک‌شستی) */
+    /* دکمه شناور دستیار صوتی هوشمند (دسترسی تک‌شستی) */
     .voice-fab {
       position: fixed;
       left: max(16px, calc(50% - 266px));
@@ -681,6 +675,20 @@
       transition: transform 0.12s ease;
     }
     .voice-fab:active { transform: scale(0.91); }
+
+    /* بهینه‌سازی رندر ۶۰ فریم روی اندروید ۱۱ */
+    .view, .row-card, .client-card, .kpi-card, .bank-card { contain: layout style; }
+    .ai-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+    .ai-edit-inp {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); border-radius: 9px; padding: 6px 8px;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+    }
+    /* هماهنگی کامل هر ۳ تم (تیره، AMOLED، روشن) */
+    body.light .ai-item-card, body.light .set-card, body.light .pin-status-box { background: #F8FAFC; }
+    body.light .voice-fab { box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); }
+    body.amoled .ai-item-card, body.amoled .set-card, body.amoled .pin-status-box { background: #0E0E14; border-color: #20202C; }
+    body.amoled .sheet-box { background: #0A0A0E; border-top: 1px solid #222230; }
   </style>
 </head>
 <body>
@@ -744,12 +752,12 @@
   
   
   
-  <!-- ==================== شیت دستیار صوتی/متنی هوشمند Gemini ==================== -->
+  <!-- ==================== شیت دستیار صوتی/متنی هوشمند ==================== -->
   <div class="sheet-backdrop" id="aiVoiceSheet" onclick="backdropClose(event, 'aiVoiceSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 class="sheet-title">دستیار هوشمند Gemini</h3>
+        <h3 class="sheet-title">دستیار صوتی هوشمند</h3>
         <button type="button" class="mini-btn" onclick="stopVoiceRec(); closeSheet('aiVoiceSheet')">بستن</button>
       </div>
       <div class="ai-mic-wrap">
@@ -765,8 +773,9 @@
         <button type="button" class="ai-ex-chip" onclick="setAiExample('۵۰۰ هزار تومن از بلو خرج کافه و ناهار')">۵۰۰ تومن از بلو خرج ناهار</button>
         <button type="button" class="ai-ex-chip" onclick="setAiExample('برای ماوی ماساژ ۲ تا ریلز در حال ادیت ثبت کن')">۲ تا ریلز برای ماوی</button>
         <button type="button" class="ai-ex-chip" onclick="setAiExample('حقوقم ۲۵ میلیون واریز شد به مهر')">واریز حقوق به مهر</button>
+        <button type="button" class="ai-ex-chip" onclick="setAiExample('قسط لنز ۲ میلیون ۱۵ آذر از مهر')">یادآور قسط ۱۵ آذر</button>
       </div>
-      <button type="button" class="btn btn-primary" id="aiParseBtn" onclick="runAiParse()">تحلیل با Gemini</button>
+      <button type="button" class="btn btn-primary" id="aiParseBtn" onclick="runAiParse()">تحلیل و آماده‌سازی</button>
       <div id="aiPreviewWrap" style="display:none;margin-top:12px;">
         <div class="row-sub" id="aiSummaryText" style="color:var(--primary);font-weight:700;margin-bottom:8px;"></div>
         <div id="aiPreviewList"></div>
@@ -993,7 +1002,7 @@
     </section>
   </main>
 
-  <button type="button" class="voice-fab" onclick="openAiVoiceSheet()" aria-label="دستیار صوتی Gemini" title="ثبت صوتی با Gemini">
+  <button type="button" class="voice-fab" onclick="openAiVoiceSheet()" aria-label="دستیار صوتی هوشمند" title="ثبت صوتی هوشمند">
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
   </button>
 
@@ -1144,7 +1153,7 @@
       <div class="quick-grid">
         <button class="quick-tile featured" style="border-color:var(--primary);background:var(--primary-soft);" onclick="closeSheet('quickSheet'); openAiVoiceSheet();">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          <span class="qt-title">ثبت صوتی / متنی هوشمند با Gemini</span>
+          <span class="qt-title">ثبت صوتی و متنی هوشمند</span>
           <span class="qt-sub">حرف بزن تا خرج، ویدیو، حقوق یا قسط خودکار تفکیک و ثبت شود</span>
         </button>
         <button class="quick-tile featured" onclick="openActionForm('batch')">
@@ -1219,6 +1228,7 @@
         <div class="field" id="bGearCardWrap" style="display:none;"><label>برداشت از کارت</label><select id="bGearCard"></select></div>
         <div class="field"><label>مهلت تحویل ویدیوها (اختیاری)</label><div class="date-input-wrap"><input type="text" class="input" id="bDueDate" dir="ltr" placeholder="مثلاً 1405/09/15" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('bDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div></div>
         <div class="field"><label>توضیحات</label><input type="text" class="input" id="bNotes" placeholder="اختیاری..." /></div>
+        <div id="batchTotal" class="row-card" style="background:var(--primary-soft);border-color:var(--primary);padding:9px 11px;font-size:12px;font-weight:700;display:none;margin-bottom:10px;"></div>
         <button type="submit" class="btn btn-primary">ثبت یک‌جا</button>
       </form>
     </div>
@@ -2295,12 +2305,23 @@
     function setClientSubTab(tab) { switchView(tab === 'works' ? 'tasks' : 'clients'); }
     const openSheetStack = [];
     let isHandlingPopState = false;
+    let ignoreNextPop = false;
+    let pendingBackTimer = null;
+
     function openSheet(id) {
       const el = document.getElementById(id);
       if (!el || el.classList.contains('open')) return;
+      if (pendingBackTimer) { clearTimeout(pendingBackTimer); pendingBackTimer = null; }
+      const wasEmpty = openSheetStack.length === 0;
       el.classList.add('open');
       openSheetStack.push(id);
-      try { history.pushState({ cutkifSheet: id }, ''); } catch (e) {}
+      if (wasEmpty) {
+        try {
+          if (!(history.state && history.state.cutkifSheetOpen)) {
+            history.pushState({ cutkifSheetOpen: true }, '');
+          }
+        } catch (e) {}
+      }
     }
     function closeSheet(id, fromPop) {
       const el = document.getElementById(id);
@@ -2308,18 +2329,27 @@
       el.classList.remove('open');
       const idx = openSheetStack.lastIndexOf(id);
       if (idx >= 0) openSheetStack.splice(idx, 1);
-      if (!fromPop && !isHandlingPopState) {
-        try {
-          if (history.state && history.state.cutkifSheet === id) history.back();
-        } catch (e) {}
+      if (!fromPop && !isHandlingPopState && openSheetStack.length === 0) {
+        if (pendingBackTimer) clearTimeout(pendingBackTimer);
+        pendingBackTimer = setTimeout(() => {
+          pendingBackTimer = null;
+          if (openSheetStack.length === 0 && history.state && history.state.cutkifSheetOpen) {
+            ignoreNextPop = true;
+            try { history.back(); } catch (e) { ignoreNextPop = false; }
+          }
+        }, 30);
       }
     }
     window.addEventListener('popstate', () => {
+      if (ignoreNextPop) { ignoreNextPop = false; return; }
       if (openSheetStack.length) {
         isHandlingPopState = true;
         const topId = openSheetStack[openSheetStack.length - 1];
         closeSheet(topId, true);
         isHandlingPopState = false;
+        if (openSheetStack.length > 0) {
+          try { history.pushState({ cutkifSheetOpen: true }, ''); } catch (e) {}
+        }
       }
     });
     function backdropClose(e, id) { if (e.target.id === id) closeSheet(id); }
@@ -3164,6 +3194,7 @@
         renderPresetBars();
         applyClientDefaultsToBatch();
         restoreFormDraft('batch');
+        updateBatchTotal();
         openSheet('batchSheet');
       } else if (kind === 'work') {
         document.getElementById('wEditId').value = '';
@@ -3241,8 +3272,12 @@
       renderViewIfDirty(activeView);
     }
 
+    let _lastDropdownSig = '';
     function populateDropdowns(force) {
       if (!force && anySheetOpen()) return;
+      const sig = state.clients.map(c => c.name).join('|') + '##' + getOrderedCards(state.accounts.filter(a => !a.archived)).map(a => a.name).join('|');
+      if (!force && sig === _lastDropdownSig) return;
+      _lastDropdownSig = sig;
       const activeAccs = state.accounts.filter(a => !a.archived);
       const cOpts = state.clients.length
         ? state.clients.map(c => '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '</option>').join('')
@@ -3293,12 +3328,17 @@
       if (prevM && months.includes(prevM)) mSel.value = prevM;
     }
 
+    let _dotsRaf = 0;
     function updateCarouselDots() {
-      const el = document.getElementById('bankCardsList');
-      const dots = document.querySelectorAll('#bankCardsDots .cdot');
-      if (!el || !dots.length) return;
-      const idx = Math.min(dots.length - 1, Math.max(0, Math.round(Math.abs(el.scrollLeft) / 235)));
-      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      if (_dotsRaf) return;
+      _dotsRaf = requestAnimationFrame(() => {
+        _dotsRaf = 0;
+        const wrap = document.getElementById('bankCardsList');
+        const dots = document.querySelectorAll('#bankCardsDots .cdot');
+        if (!wrap || !dots.length) return;
+        const idx = Math.min(dots.length - 1, Math.max(0, Math.round(Math.abs(wrap.scrollLeft) / 240)));
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      });
     }
 
     function renderTxCardHtml(t, withActions) {
@@ -4339,19 +4379,20 @@
     }
 
 
-    // ==================== ۵. دستیار صوتی/متنی هوشمند Gemini ====================
-    let speechRec = null, isVoiceRecording = false, aiParsedItems = [];
+    // ==================== ۵. دستیار صوتی/متنی ۱۰۰٪ محلی، آنی (۰ms) و آفلاین ====================
+    let speechRec = null, isVoiceRecording = false, aiParsedItems = [], capturedVoice = false;
 
     function openAiVoiceSheet() {
       aiParsedItems = [];
       document.getElementById('aiInputText').value = '';
       document.getElementById('aiPreviewWrap').style.display = 'none';
       document.getElementById('aiPreviewList').innerHTML = '';
-      document.getElementById('aiMicStatus').textContent = 'روی میکروفون بزن و فارسی صحبت کن (یا پایین بنویس)';
+      document.getElementById('aiMicStatus').textContent = 'روی میکروفون بزن و فارسی صحبت کن (آنی و آفلاین)';
       openSheet('aiVoiceSheet');
     }
     function setAiExample(txt) {
       document.getElementById('aiInputText').value = txt;
+      runAiParse();
     }
     function stopVoiceRec() {
       if (speechRec && isVoiceRecording) {
@@ -4365,7 +4406,7 @@
       if (isVoiceRecording) { stopVoiceRec(); return; }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        showToast('مرورگر شما ضبط صوت مستقیم را پشتیبانی نمی‌کند؛ متن را تایپ کن یا از میکروفون کیبورد گوشی استفاده کن');
+        showToast('مرورگر شما ضبط صوت مستقیم را پشتیبانی نمی‌کند؛ از میکروفون کیبورد گوشی استفاده کن');
         return;
       }
       try {
@@ -4373,6 +4414,7 @@
         speechRec.lang = 'fa-IR';
         speechRec.interimResults = true;
         speechRec.continuous = false;
+        capturedVoice = false;
         const baseText = document.getElementById('aiInputText').value.trim();
         speechRec.onstart = () => {
           isVoiceRecording = true;
@@ -4382,15 +4424,21 @@
         speechRec.onresult = (ev) => {
           let tr = '';
           for (let i = 0; i < ev.results.length; i++) tr += ev.results[i][0].transcript;
+          if (tr.trim()) capturedVoice = true;
           document.getElementById('aiInputText').value = (baseText ? baseText + ' ' : '') + tr.trim();
         };
         speechRec.onerror = (ev) => {
           stopVoiceRec();
-          document.getElementById('aiMicStatus').textContent = 'خطا در میکروفون (' + (ev.error || 'نامشخص') + ')؛ می‌توانی متن را تایپ کنی';
+          document.getElementById('aiMicStatus').textContent = 'خطا در میکروفون (' + (ev.error || 'نامشخص') + ')؛ می‌توانی با کیبورد بنویسی';
         };
         speechRec.onend = () => {
           stopVoiceRec();
-          document.getElementById('aiMicStatus').textContent = 'ضبط تمام شد؛ متن را بررسی کن و «تحلیل با Gemini» را بزن';
+          const curTxt = document.getElementById('aiInputText').value.trim();
+          if (capturedVoice && curTxt.length > 2) {
+            runAiParse();
+          } else {
+            document.getElementById('aiMicStatus').textContent = 'ضبط تمام شد؛ «تحلیل و آماده‌سازی» را بزن';
+          }
         };
         speechRec.start();
       } catch (e) {
@@ -4398,73 +4446,263 @@
         showToast('امکان دسترسی به میکروفون نبود');
       }
     }
-    async function runAiParse() {
+
+    function extractPersianAmount(txt) {
+      let s = ' ' + normFa(txt).replace(/,/g, '') + ' ';
+      s = s
+        .replace(/یک\s*میلیون\s*و\s*نیم|یه\s*میلیون\s*و\s*نیم|یک\s*و\s*نیم\s*میلیون/g, ' 1500000 تومان ')
+        .replace(/دو\s*میلیون\s*و\s*نیم|دو\s*و\s*نیم\s*میلیون/g, ' 2500000 تومان ')
+        .replace(/سه\s*میلیون\s*و\s*نیم|سه\s*و\s*نیم\s*میلیون/g, ' 3500000 تومان ')
+        .replace(/نیم\s*میلیون/g, ' 500000 تومان ')
+        .replace(/(?:^|\s)(?:یک|یه)\s*میلیون/g, ' 1 میلیون')
+        .replace(/(?:^|\s)دو\s*میلیون/g, ' 2 میلیون')
+        .replace(/(?:^|\s)سه\s*میلیون/g, ' 3 میلیون')
+        .replace(/(?:^|\s)چهار\s*میلیون/g, ' 4 میلیون')
+        .replace(/(?:^|\s)پنج\s*میلیون/g, ' 5 میلیون')
+        .replace(/(?:^|\s)ده\s*میلیون/g, ' 10 میلیون')
+        .replace(/(?:^|\s)صد\s*(?:هزار|تومن|تومان|تون)/g, ' 100 هزار')
+        .replace(/(?:^|\s)دویست\s*(?:هزار|تومن|تومان|تون)/g, ' 200 هزار')
+        .replace(/(?:^|\s)سیصد\s*(?:هزار|تومن|تومان|تون)/g, ' 300 هزار')
+        .replace(/(?:^|\s)چهارصد\s*(?:هزار|تومن|تومان|تون)/g, ' 400 هزار')
+        .replace(/(?:^|\s)(?:پانصد|پونصد)\s*(?:هزار|تومن|تومان|تون)/g, ' 500 هزار');
+
+      const mMil = s.match(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون)/);
+      if (mMil) return Math.round(parseFloat(mMil[1]) * 1000000);
+      const mHaz = s.match(/(\d+(?:\.\d+)?)\s*(?:هزار\s*(?:تومان|تومن|تون)?|تومن|تومان|تون)/);
+      if (mHaz) {
+        const val = parseFloat(mHaz[1]);
+        if (mHaz[0].includes('هزار')) return Math.round(val * 1000);
+        return val < 5000 ? Math.round(val * 1000) : Math.round(val);
+      }
+      const mNum = s.match(/\b(\d{4,9})\b/);
+      return mNum ? parseInt(mNum[1], 10) : 0;
+    }
+
+    function shiftJalaliDate(baseStr, deltaDays) {
+      const p = parseJalaliParts(baseStr);
+      if (!p) return todayJalali();
+      const [gy, gm, gd] = jalaliToGregorian(p[0], p[1], p[2]);
+      const dt = new Date(gy, gm - 1, gd + deltaDays);
+      const [jy, jm, jd] = gregorianToJalali(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+      return jy + '/' + String(jm).padStart(2, '0') + '/' + String(jd).padStart(2, '0');
+    }
+
+    function detectVoiceDate(txt) {
+      const s = normFa(txt);
+      if (s.includes('پریروز')) return shiftJalaliDate(todayJalali(), -2);
+      if (s.includes('دیروز')) return shiftJalaliDate(todayJalali(), -1);
+      if (s.includes('فردا')) return shiftJalaliDate(todayJalali(), 1);
+      if (s.includes('پس‌فردا') || s.includes('پس فردا')) return shiftJalaliDate(todayJalali(), 2);
+      // تاریخ عددی مستقیم YYYY/MM/DD
+      const fullM = s.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+      if (fullM) return fullM[1] + '/' + String(fullM[2]).padStart(2, '0') + '/' + String(fullM[3]).padStart(2, '0');
+      // تاریخ ماه فارسی مثل "۱۵ آذر" یا "۵ دی"
+      const mNames = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+      for (let i = 0; i < mNames.length; i++) {
+        const re = new RegExp('(\\d{1,2})\\s*' + mNames[i]);
+        const mm = s.match(re);
+        if (mm) {
+          const curY = (parseJalaliParts(todayJalali()) || [1405])[0];
+          return curY + '/' + String(i + 1).padStart(2, '0') + '/' + String(mm[1]).padStart(2, '0');
+        }
+      }
+      return todayJalali();
+    }
+
+    function parseSingleVoiceClause(rawClause) {
+      const txt = normFa(rawClause).trim();
+      if (!txt || txt.length < 3) return null;
+
+      const d = detectVoiceDate(txt);
+      const amt = extractPersianAmount(txt);
+      const accList = getOrderedCards(state.accounts.filter(a => !a.archived)).map(a => a.name);
+      const matchedAcc = accList.find(n =>
+        txt.includes(n) ||
+        (n.includes('بلو') && txt.includes('بلو')) ||
+        (n.includes('مهر') && /(?:بانک\s*مهر|کارت\s*مهر|از\s*مهر|به\s*مهر|تو\s*مهر|توی\s*مهر|\sمهر$)/.test(' ' + txt)) ||
+        (n.includes('پس') && txt.includes('پس‌انداز')) ||
+        (n.includes('سود') && txt.includes('سود'))
+      );
+      const matchedClient = state.clients.map(c => c.name).find(n => txt.includes(n) || (n.split(' ')[0].length >= 3 && txt.includes(n.split(' ')[0])));
+      const defCard = matchedAcc || accList[0] || 'بلو';
+
+      // ۱) یادآور قسط یا چک (دارای کلمه یادآور / سررسید / چک / یا قسط با تاریخ آینده)
+      if (/(?:یادآور|یادآوری|سررسید|چک)/.test(txt) || (txt.includes('قسط') && d !== todayJalali())) {
+        const title = txt
+          .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون|هزار\s*(?:تومان|تومن|تون)?|تومن|تومان|تون)/g, '')
+          .replace(/(?:یادآور|یادآوری|سررسید|از\s*کارت|از\s*بانک|کارت|بانک|بلو|مهر|مسکن|\d{1,2}\s*(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند))/g, '')
+          .replace(/\s+/g, ' ').trim();
+        return { kind: 'reminder', title: title || 'یادآور قسط', amount: amt, dueDate: d, card: defCard };
+      }
+
+      // ۲) حقوق ماهانه
+      if (txt.includes('حقوق') && amt > 0) {
+        return { kind: 'tx', date: d, type: 'درآمد', category: 'حقوق ماهانه', amount: amt, account: matchedAcc || accList.find(a => a.includes('مهر')) || defCard, notes: 'حقوق ماهانه' };
+      }
+
+      // ۳) انتقال کارت‌به‌کارت
+      if ((txt.includes('انتقال') || txt.includes('کارت به کارت') || txt.includes('کارت‌به‌کارت')) && amt > 0) {
+        const fromM = txt.match(/از\s+(?:کارت\s+|بانک\s+)?([^\s]+)/);
+        const toM = txt.match(/(?:به|تو|توی)\s+(?:کارت\s+|بانک\s+)?([^\s]+)/);
+        const findAcc = (w) => w ? accList.find(a => a.includes(w) || w.includes(a.split(' ')[0])) : '';
+        const fa = fromM ? findAcc(fromM[1]) : '';
+        const ta = toM ? findAcc(toM[1]) : '';
+        if (fa && ta && fa !== ta) {
+          return { kind: 'transfer', date: d, amount: amt, fromAccount: fa, toAccount: ta, notes: 'کارت‌به‌کارت' };
+        }
+      }
+
+      // ۴) دریافتی از کارفرما
+      if (matchedClient && (txt.includes('واریز') || txt.includes('داد') || txt.includes('دریافتی') || txt.includes('تسویه') || txt.includes('پرداخت کرد')) && amt > 0) {
+        return { kind: 'payment', date: d, client: matchedClient, amount: amt, toAccount: defCard, notes: '' };
+      }
+
+      // ۵) ویدیو یا روز ضبط برای کارفرما
+      if (matchedClient && (txt.includes('ریلز') || txt.includes('ویدیو') || txt.includes('کلیپ') || txt.includes('ضبط') || txt.includes('تجهیزات'))) {
+        const qM = txt.match(/(\d+)\s*(?:تا|عدد)?\s*(?:ریلز|ویدیو|کلیپ)/);
+        const qty = qM ? Math.max(1, parseInt(qM[1], 10)) : 1;
+        const prof = (state.clientProfiles || {})[matchedClient] || {};
+        const unitAmt = amt > 0 ? amt : (prof.defaultVideoRate || 0);
+        const status = txt.includes('تحویل شد') ? 'تحویل شده' : 'در حال ادیت';
+        const wType = txt.includes('تجهیزات') ? 'اجاره تجهیزات' : (txt.includes('ضبط') && !txt.includes('ریلز') && !txt.includes('ویدیو') ? 'روز ضبط' : 'ویدیو');
+        return { kind: 'work', date: d, client: matchedClient, type: wType, title: prof.defaultTitlePrefix || (wType === 'ویدیو' ? 'ریلز' : wType), qty: qty, status: status, amount: unitAmt, dueDate: '', notes: '' };
+      }
+
+      // ۶) هزینه یا درآمد معمولی
+      if (amt > 0) {
+        const isInc = /(?:درآمد|سود|واریز شد|گرفتم|برگشت)/.test(txt) && !txt.includes('خرج');
+        let cat = isInc ? 'درآمد متفرقه' : 'سایر';
+        if (!isInc) {
+          if (/(ناهار|شام|صبحانه|کافه|غذا|قهوه|بستنی|خوراک|ساندویچ|پیتزا)/.test(txt)) cat = 'خوراک و کافه';
+          else if (/(اسنپ|تپسی|بنزین|تاکسی|مترو|رفت‌وآمد|کرایه)/.test(txt)) cat = 'حمل‌ونقل';
+          else if (/(قسط|وام|قبض|اینترنت|شارژ|اجاره|برق|گاز|آب)/.test(txt)) cat = 'قسط و قبض';
+          else if (/(تجهیزات|لنز|دوربین|میکروفون|نور|ادیت|کار|هارد|باتری)/.test(txt)) cat = 'تجهیزات و کار';
+          else if (/(خرید|لباس|کفش|شخصی|باشگاه|موس|گوشی)/.test(txt)) cat = 'خرید شخصی';
+        }
+        const cleanedNote = txt
+          .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون|هزار\s*(?:تومان|تومن|تون)?|تومن|تومان|تون)/g, '')
+          .replace(/(?:پریروز|دیروز|امروز|فردا|از\s*کارت|از\s*بانک|کارت|بانک|خرج شد|خرج|هزینه|پول|تون|شد|بلو|مهر|مسکن|پونصد|پانصد|سیصد|دویست|چهارصد|یک|یه|دو|سه|چهار|پنج)/g, '')
+          .replace(/\s+/g, ' ').trim();
+        return { kind: 'tx', date: d, type: isInc ? 'درآمد' : 'هزینه', category: cat, amount: amt, account: defCard, notes: cleanedNote || cat };
+      }
+      return null;
+    }
+
+    function runAiParse() {
       stopVoiceRec();
-      const text = document.getElementById('aiInputText').value.trim();
-      if (!text) return showToast('ابتدا صحبت کن یا متنی بنویس');
-      if (!config.apiUrl || !config.secretKey) {
-        showToast('ابتدا لینک سرور و رمز را در تنظیمات وارد کن');
+      const raw = document.getElementById('aiInputText').value.trim();
+      if (!raw) return showToast('ابتدا صحبت کن یا متنی بنویس');
+
+      // پشتیبانی از چند دستور پشت‌سرهم (جدا شده با ویرگول، خط جدید، «هم» یا «و برای / و از»)
+      const clauses = raw
+        .split(/(?:[،,\n]+|\s+و\s+(?=برای\s|از\s|قسط\s|حقوق\s|\d+))/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const results = [];
+      clauses.forEach(cl => {
+        const parsed = parseSingleVoiceClause(cl);
+        if (parsed) results.push(parsed);
+      });
+
+      if (!results.length) {
+        const fallback = parseSingleVoiceClause(raw);
+        if (fallback) results.push(fallback);
+      }
+
+      if (!results.length) {
+        showToast('مبلغ یا کارفرما تشخیص داده نشد؛ مثلاً بگو: ۵۰۰ تومن از بلو خرج ناهار');
+        document.getElementById('aiPreviewWrap').style.display = 'none';
         return;
       }
-      if (!navigator.onLine) return showToast('برای تحلیل هوشمند با Gemini نیاز به اینترنت است');
 
-      const btn = document.getElementById('aiParseBtn');
-      btn.disabled = true;
-      btn.textContent = 'در حال تحلیل با Gemini...';
-      try {
-        const json = await callApi('parseVoiceCommand', {
-          text: text,
-          today: todayJalali(),
-          clients: state.clients.map(c => c.name),
-          accounts: getOrderedCards(state.accounts.filter(a => !a.archived)).map(a => a.name)
-        });
-        const parsed = json.parsed || {};
-        aiParsedItems = Array.isArray(parsed.items) ? parsed.items : [];
-        if (!aiParsedItems.length) {
-          showToast('مورد قابل ثبتی در جمله پیدا نشد؛ کمی واضح‌تر بنویس');
-          document.getElementById('aiPreviewWrap').style.display = 'none';
-          return;
-        }
-        document.getElementById('aiSummaryText').textContent = parsed.summary || (toFa(aiParsedItems.length) + ' مورد آماده ثبت:');
-        renderAiPreviewList();
-        document.getElementById('aiPreviewWrap').style.display = 'block';
-      } catch (err) {
-        showToast(err.message || 'خطا در ارتباط با Gemini');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'تحلیل با Gemini';
-      }
+      aiParsedItems = results;
+      document.getElementById('aiSummaryText').textContent = toFa(results.length) + ' مورد در ۰ ثانیه آماده شد (قابل ویرایش قبل از ثبت):';
+      renderAiPreviewList();
+      document.getElementById('aiPreviewWrap').style.display = 'block';
+      document.getElementById('aiMicStatus').textContent = 'آماده تأیید — اگر نیاز است عدد یا کارت را اصلاح کن';
     }
+
+    function updateAiItemField(idx, field, val) {
+      if (!aiParsedItems[idx]) return;
+      if (field === 'amount') aiParsedItems[idx].amount = parseNum(val);
+      else aiParsedItems[idx][field] = val;
+    }
+
     function removeAiParsedItem(idx) {
       aiParsedItems.splice(idx, 1);
       if (!aiParsedItems.length) document.getElementById('aiPreviewWrap').style.display = 'none';
       else renderAiPreviewList();
     }
+
     function renderAiPreviewList() {
       const kindLabels = { work: 'کار / ویدیو', payment: 'دریافتی کارفرما', tx: 'تراکنش مالی', transfer: 'کارت‌به‌کارت', reminder: 'یادآور / قسط' };
+      const accNames = getOrderedCards(state.accounts.filter(a => !a.archived)).map(a => a.name);
       document.getElementById('aiPreviewList').innerHTML = aiParsedItems.map((it, idx) => {
         const kLbl = kindLabels[it.kind] || it.kind;
         let desc = '';
-        if (it.kind === 'work') desc = (it.client || '') + ' • ' + (it.title || it.type || 'ویدیو') + ' (' + (it.status || 'در حال ادیت') + ')' + (it.amount ? ' • ' + fmt(it.amount) + ' تومان' : '');
-        else if (it.kind === 'payment') desc = (it.client || '') + ' • ' + fmt(it.amount || 0) + ' تومان ← ' + (it.toAccount || '');
-        else if (it.kind === 'tx') desc = (it.type || 'هزینه') + ' (' + (it.category || '') + ') • ' + fmt(it.amount || 0) + ' تومان • ' + (it.account || '') + (it.notes ? ' • ' + it.notes : '');
-        else if (it.kind === 'transfer') desc = fmt(it.amount || 0) + ' تومان • از ' + (it.fromAccount || '') + ' به ' + (it.toAccount || '');
-        else if (it.kind === 'reminder') desc = (it.title || '') + ' • سررسید ' + toFa(it.dueDate || '') + (it.amount ? ' • ' + fmt(it.amount) + ' تومان' : '');
+        if (it.kind === 'work') desc = (it.client || '') + ' • ' + toFa(it.qty || 1) + ' عدد ' + (it.title || it.type || 'ویدیو') + ' (' + (it.status || 'در حال ادیت') + ') • ' + toFa(it.date || '');
+        else if (it.kind === 'payment') desc = (it.client || '') + ' • ' + toFa(it.date || '');
+        else if (it.kind === 'tx') desc = (it.type || 'هزینه') + ' • ' + (it.category || '') + ' • ' + toFa(it.date || '') + (it.notes ? ' • ' + it.notes : '');
+        else if (it.kind === 'transfer') desc = 'از ' + (it.fromAccount || '') + ' به ' + (it.toAccount || '') + ' • ' + toFa(it.date || '');
+        else if (it.kind === 'reminder') desc = (it.title || '') + ' • سررسید ' + toFa(it.dueDate || '');
+
+        const accField = it.kind === 'payment' ? 'toAccount' : (it.kind === 'reminder' ? 'card' : (it.kind === 'tx' ? 'account' : ''));
+        const accSelectHtml = accField
+          ? '<select class="ai-edit-inp" onchange="updateAiItemField(' + idx + ',\'' + accField + '\',this.value)">' +
+              accNames.map(a => '<option value="' + escapeHtml(a) + '"' + (it[accField] === a ? ' selected' : '') + '>' + escapeHtml(a) + '</option>').join('') +
+            '</select>'
+          : '<input type="text" class="ai-edit-inp" value="' + escapeHtml(it.notes || it.title || '') + '" placeholder="توضیح" oninput="updateAiItemField(' + idx + ',\'' + (it.kind === 'work' ? 'title' : 'notes') + '\',this.value)" />';
+
         return '<div class="ai-item-card">' +
           '<div class="row-head">' +
             '<span class="row-title">' + escapeHtml(kLbl) + '</span>' +
             '<button type="button" class="mini-btn del" onclick="removeAiParsedItem(' + idx + ')">حذف</button>' +
           '</div>' +
           '<div class="row-sub">' + escapeHtml(desc) + '</div>' +
+          '<div class="ai-edit-row">' +
+            '<input type="text" inputmode="numeric" dir="ltr" class="ai-edit-inp" value="' + (it.amount ? fmt(it.amount) : '') + '" placeholder="مبلغ (تومان)" oninput="formatMoneyInput(this); updateAiItemField(' + idx + ',\'amount\',this.value)" />' +
+            accSelectHtml +
+          '</div>' +
         '</div>';
       }).join('');
     }
+
+    function updateBatchTotal() {
+      const el = document.getElementById('batchTotal');
+      if (!el) return;
+      const n = Math.min(30, Math.max(0, Math.round(parseNum(document.getElementById('bVidCount').value))));
+      const vp = parseNum(document.getElementById('bVidPrice').value);
+      const sf = parseNum(document.getElementById('bShootFee').value);
+      const gf = parseNum(document.getElementById('bGearFee').value);
+      const total = n * vp + sf + gf;
+      const parts = [];
+      if (n) parts.push(toFa(n) + ' ویدیو' + (vp ? ' × ' + fmt(vp) : ' (قیمت بعداً)'));
+      if (sf) parts.push('ضبط ' + fmt(sf));
+      if (gf) parts.push('تجهیزات ' + fmt(gf));
+      if (!parts.length && !total) { el.style.display = 'none'; return; }
+      el.style.display = 'block';
+      el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>جمع تقریبی این روز ضبط:</span><strong style="color:var(--primary);font-size:13.5px;">' + fmt(total) + ' تومان</strong></div>' +
+        (parts.length ? '<div style="font-size:11px;color:var(--muted);margin-top:3px;">' + parts.join(' + ') + '</div>' : '');
+    }
+    function sanitizeVoiceItem(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const it = Object.assign({}, raw);
+      if (!['work', 'payment', 'tx', 'transfer', 'reminder'].includes(it.kind)) return null;
+      it.date = normalizeDateStr(it.date) || todayJalali();
+      it.dueDate = normalizeDateStr(it.dueDate) || (it.kind === 'reminder' ? todayJalali() : '');
+      it.amount = Math.max(0, Math.round(Number(it.amount) || 0));
+      it.notes = String(it.notes || '').trim().slice(0, 180);
+      if (it.kind === 'work') it.qty = Math.min(30, Math.max(1, parseInt(it.qty || 1, 10) || 1));
+      return it;
+    }
+
     function commitAiParsedItems() {
       if (!aiParsedItems.length) return;
       const d = todayJalali();
       const defCard = (getOrderedCards(state.accounts.filter(a => !a.archived))[0] || {}).name || 'بلو';
       let count = 0;
-      aiParsedItems.forEach(it => {
+      aiParsedItems.map(sanitizeVoiceItem).filter(Boolean).forEach(it => {
         if (it.kind === 'work' && it.client) {
           const qty = Math.max(1, parseInt(it.qty || 1, 10) || 1);
           const unitAmt = Number(it.amount) || 0;
@@ -4517,6 +4755,8 @@
       closeSheet('aiVoiceSheet');
       showToast(toFa(count) + ' مورد با موفقیت ثبت شد');
     }
+
+
 
     loadStorage();
     try { if (localStorage.getItem('cutkif_start_priv') === '1') isPrivacyOn = true; } catch (e) {}

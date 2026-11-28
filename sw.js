@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cutkif-shell-v11';
+const CACHE_NAME = 'cutkif-shell-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', event => {
   if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) return;
 
   event.respondWith(
-    caches.match(req).then(cached => {
+    caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(cached => {
       const networkFetch = fetch(req).then(res => {
         const isFont = url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com');
         if (res && (res.status === 200 || (isFont && res.type === 'opaque')) && (url.origin === location.origin || isFont)) {
@@ -36,7 +36,7 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(c => c.put(req, clone));
         }
         return res;
-      }).catch(() => cached);
+      }).catch(() => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
       return cached || networkFetch;
     })
   );
