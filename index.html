@@ -910,7 +910,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>CutKif • نسخه ۲۳ (همگام‌سازی کامل ابری)</span>
+            <span>CutKif • نسخه ۲۴ (همگام‌سازی کامل ابری)</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>
@@ -2922,7 +2922,7 @@
         const allLocked = getLockedBills();
         const activeLocked = getActiveLockedBills();
         const lockedSub = activeLocked.length
-          ? toFa(fmtNum(totalLocked)) + ' ت (' + toFa(activeLocked.length) + ' مورد)'
+          ? fmt(totalLocked) + ' ت (' + toFa(activeLocked.length) + ' مورد)'
           : (allLocked.length ? 'همه این ماه پرداخت شد ✓' : 'قفل قسط و هزینه ثابت');
         const goalsArr = getGoals();
         let goalSub = 'تعریف هدف متصل به کارت';
@@ -3708,7 +3708,7 @@
       state.transactions.forEach(t => { const m = monthKeyFromDate(t.date); if (m) months.add(m); });
       state.workItems.forEach(w => { const m = monthKeyFromDate(w.date); if (m) months.add(m); });
       const sorted = Array.from(months).sort().reverse();
-      sel.innerHTML = sorted.map(m => '<option value="' + m + '">' + monthLabelFa(m) + '</option>').join('');
+      sel.innerHTML = sorted.map(m => '<option value="' + m + '">' + formatMonthLabel(m) + '</option>').join('');
       renderMonthlySummary();
       openSheet('monthlySummarySheet');
     }
@@ -3730,7 +3730,7 @@
 
       document.getElementById('msContent').innerHTML =
         '<div class="ms-hero">' +
-          '<div class="ms-lbl">پس‌انداز خالص ' + escapeHtml(monthLabelFa(m)) + '</div>' +
+          '<div class="ms-lbl">پس‌انداز خالص ' + escapeHtml(formatMonthLabel(m)) + '</div>' +
           '<div class="ms-val" style="font-size:22px;color:' + (netSave >= 0 ? 'var(--success)' : 'var(--danger)') + ';">' + maskAmt(fmtSigned(netSave)) + ' تومان</div>' +
         '</div>' +
         '<div class="ms-grid">' +
@@ -4690,7 +4690,7 @@
       if (!hasSalary && !hasFixed) { el.innerHTML = ''; return; }
       el.innerHTML =
         '<div class="new-month-banner">' +
-          '<div style="font-size:12.5px;font-weight:800;color:var(--primary);margin-bottom:4px;">شروع ' + escapeHtml(monthLabelFa(curM)) + '</div>' +
+          '<div style="font-size:12.5px;font-weight:800;color:var(--primary);margin-bottom:4px;">شروع ' + escapeHtml(formatMonthLabel(curM)) + '</div>' +
           '<div class="row-sub" style="margin-bottom:8px;">می‌خواهی حقوق ماهانه' + (hasFixed ? ' و هزینه‌های ثابت این ماه' : '') + ' با یک کلیک ثبت شوند؟</div>' +
           '<div class="btn-row">' +
             '<button type="button" class="btn btn-primary btn-sm" onclick="applyNewMonthOneClick()">ثبت یک‌کلیکی ماه جدید</button>' +
