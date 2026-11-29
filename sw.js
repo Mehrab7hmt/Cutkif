@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cutkif-shell-v20';
+const CACHE_NAME = 'cutkif-shell-v22';
 const ASSETS = [
   './',
   './index.html',
@@ -9,16 +9,22 @@ const ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'no-cache' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', event => {
@@ -27,8 +33,25 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) return;
 
+  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json');
+
+  // Network-First برای صفحه اصلی و مانیفست: همیشه آخرین نسخه گیت‌هاب بدون نیاز به پاک کردن کش
+  if (isDoc && url.origin === location.origin) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' }).then(res => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+        }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then(c => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-First برای آیکون‌ها و فونت‌ها (سرعت فوری و آفلاین)
   event.respondWith(
-    caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(cached => {
+    caches.match(req).then(cached => {
       const networkFetch = fetch(req).then(res => {
         const isFont = url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com');
         if (res && (res.status === 200 || (isFont && res.type === 'opaque')) && (url.origin === location.origin || isFont)) {
@@ -36,7 +59,7 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(c => c.put(req, clone));
         }
         return res;
-      }).catch(() => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
+      }).catch(() => cached);
       return cached || networkFetch;
     })
   );
