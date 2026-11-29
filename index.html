@@ -910,7 +910,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>CutKif • نسخه ۲۲ (آپدیت خودکار)</span>
+            <span>CutKif • نسخه ۲۳ (همگام‌سازی کامل ابری)</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>
@@ -1574,7 +1574,7 @@
           });
 
           offlineQueue = offlineQueue.filter(op => !batchIds.has(op.id));
-          if (json.data) { serverSnapshot = normalizeState(json.data); didFetchFresh = true; }
+          if (json.data) { if (json.data.cloudExtras) applyCloudExtrasFromServer(json.data.cloudExtras); serverSnapshot = normalizeState(json.data); didFetchFresh = true; }
           rebuildState();
           saveStorage();
           renderAll();
@@ -1620,7 +1620,7 @@
         updateSyncUI('syncing', 'در حال بروزرسانی...');
         try {
           const json = await callApi('getAppData', { nocache: !!manual });
-          if (json.data) serverSnapshot = normalizeState(json.data);
+          if (json.data) { if (json.data.cloudExtras) applyCloudExtrasFromServer(json.data.cloudExtras); serverSnapshot = normalizeState(json.data); }
           rebuildState();
           saveStorage();
           renderAll();
@@ -2104,6 +2104,7 @@
 
     function saveInvoiceCardNote() {
       try { localStorage.setItem(INV_CARD_KEY, document.getElementById('invCardManual').value); } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
       renderInvoiceCanvas();
     }
 
@@ -2768,6 +2769,7 @@
       const amt = parseNum(document.getElementById('cfgSalaryAmt').value);
       const acc = document.getElementById('cfgSalaryAcc').value;
       try { localStorage.setItem('cutkif_salary_cfg', JSON.stringify({ amount: amt, account: acc, note: 'حقوق ماهانه' })); } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
       showToast('تنظیمات حقوق ماهانه ذخیره شد');
     }
     function getLockTimeoutMs() {
@@ -2813,6 +2815,7 @@
     }
     function saveCardOrder(ids) {
       try { localStorage.setItem('cutkif_card_order', JSON.stringify(ids)); } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
     }
     function getOrderedCards(visibleAccs) {
       const order = getSavedCardOrder();
@@ -2916,16 +2919,25 @@
       // میان‌بر زنده هزینه‌های قفل‌شده و اهداف پس‌انداز در صفحه خانه
       const planStrip = document.getElementById('homePlanStrip');
       if (planStrip) {
-        const unpaidLocked = (state.lockedBills || []).filter(b => !isLockedBillPaidThisMonth(b));
-        const lockedSub = unpaidLocked.length
-          ? toFa(fmtNum(totalLocked)) + ' ت (' + toFa(unpaidLocked.length) + ' مورد)'
-          : ((state.lockedBills || []).length ? 'همه این ماه پرداخت شد ✓' : 'قفل قسط و هزینه ثابت');
-        const goalsArr = state.goals || [];
+        const allLocked = getLockedBills();
+        const activeLocked = getActiveLockedBills();
+        const lockedSub = activeLocked.length
+          ? toFa(fmtNum(totalLocked)) + ' ت (' + toFa(activeLocked.length) + ' مورد)'
+          : (allLocked.length ? 'همه این ماه پرداخت شد ✓' : 'قفل قسط و هزینه ثابت');
+        const goalsArr = getGoals();
         let goalSub = 'تعریف هدف متصل به کارت';
         if (goalsArr.length) {
-          const alloc = typeof computeGoalsAllocation === 'function' ? computeGoalsAllocation() : [];
-          const totTarget = goalsArr.reduce((s, g) => s + (Number(g.target) || 0), 0);
-          const totSaved = alloc.reduce((s, a) => s + (Number(a.allocated) || 0), 0);
+          const remMap = {};
+          state.accounts.forEach(a => { remMap[a.name] = Math.max(0, (a.currentBalance || 0) - getLockedForCard(a.name)); });
+          let totTarget = 0, totSaved = 0;
+          goalsArr.forEach(g => {
+            const target = Math.max(1, Number(g.target) || 1);
+            const avail = remMap[g.card] || 0;
+            const alloc = Math.min(avail, target);
+            remMap[g.card] = Math.max(0, avail - alloc);
+            totTarget += target;
+            totSaved += alloc;
+          });
           const pct = totTarget > 0 ? Math.min(100, Math.round((totSaved / totTarget) * 100)) : 0;
           goalSub = toFa(goalsArr.length) + ' هدف • ' + toFa(pct) + '٪ تکمیل';
         }
@@ -3743,6 +3755,7 @@
     }
     function saveReminders(arr) {
       try { localStorage.setItem(REM_KEY, JSON.stringify(arr)); } catch (e) {}
+      queueCloudExtrasSync('reminders', arr);
     }
     function daysUntilJalali(dateStr) {
       const p = parseJalaliParts(dateStr);
@@ -4393,17 +4406,129 @@
     const CNOTES_KEY = 'cutkif_client_notes_v1';
     const VLEARN_KEY = 'cutkif_voice_learn_v1';
 
+    // ==================== همگام‌سازی کامل ابری با تب برنامه‌ریزی و یادآورها ====================
+    const CLOUD_MIGRATED_KEY = 'cutkif_cloud_migrated_v23';
+    let __cloudExtrasTimer = null;
+
+    function getClientNotesMap() {
+      try { const m = JSON.parse(localStorage.getItem(CNOTES_KEY) || '{}'); return (m && typeof m === 'object') ? m : {}; } catch (e) { return {}; }
+    }
+
+    function getAppExtrasObj() {
+      let invCard = '';
+      try { invCard = localStorage.getItem(INV_CARD_KEY) || ''; } catch (e) {}
+      return {
+        salaryCfg: getSalaryConfig(),
+        cardOrder: getSavedCardOrder(),
+        safeMode: isSafeModeOn(),
+        voiceLearn: getLearnedCatMap(),
+        invCard: invCard
+      };
+    }
+
+    function queueCloudExtrasSync(section, data) {
+      if (!config.apiUrl || !config.secretKey) return;
+      offlineQueue = offlineQueue.filter(op => !(op.action === 'syncCloudExtras' && op.payload && op.payload.section === section));
+      offlineQueue.push({
+        id: genId('op'),
+        action: 'syncCloudExtras',
+        payload: { section: section, data: data },
+        createdAt: Date.now()
+      });
+      saveStorage();
+      if (__cloudExtrasTimer) clearTimeout(__cloudExtrasTimer);
+      __cloudExtrasTimer = setTimeout(() => {
+        __cloudExtrasTimer = null;
+        if (navigator.onLine) syncNow(false);
+      }, 450);
+    }
+
+    function hasPendingCloudSection(section) {
+      return offlineQueue.some(op => op.action === 'syncCloudExtras' && op.payload && op.payload.section === section);
+    }
+
+    function applyCloudExtrasFromServer(extras) {
+      if (!extras || typeof extras !== 'object') return;
+      let migrated = false;
+      try { migrated = localStorage.getItem(CLOUD_MIGRATED_KEY) === '1'; } catch (e) {}
+
+      // 1. یادآورها و اقساط
+      if (!hasPendingCloudSection('reminders') && Array.isArray(extras.reminders)) {
+        const localRem = getReminders();
+        if (extras.reminders.length > 0 || migrated) {
+          try { localStorage.setItem(REM_KEY, JSON.stringify(extras.reminders)); } catch (e) {}
+        } else if (localRem.length > 0) {
+          queueCloudExtrasSync('reminders', localRem);
+        }
+      }
+
+      // 2. هزینه‌های قفل‌شده
+      if (!hasPendingCloudSection('lockedBills') && Array.isArray(extras.lockedBills)) {
+        const localLocked = getLockedBills();
+        if (extras.lockedBills.length > 0 || migrated) {
+          try { localStorage.setItem(LOCKED_KEY, JSON.stringify(extras.lockedBills)); } catch (e) {}
+        } else if (localLocked.length > 0) {
+          queueCloudExtrasSync('lockedBills', localLocked);
+        }
+      }
+
+      // 3. اهداف پس‌انداز
+      if (!hasPendingCloudSection('goals') && Array.isArray(extras.goals)) {
+        const localGoals = getGoals();
+        if (extras.goals.length > 0 || migrated) {
+          try { localStorage.setItem(GOALS_KEY, JSON.stringify(extras.goals)); } catch (e) {}
+        } else if (localGoals.length > 0) {
+          queueCloudExtrasSync('goals', localGoals);
+        }
+      }
+
+      // 4. یادداشت کارفرماها
+      if (!hasPendingCloudSection('clientNotes') && extras.clientNotes && typeof extras.clientNotes === 'object') {
+        const srvKeys = Object.keys(extras.clientNotes);
+        const locNotes = getClientNotesMap();
+        if (srvKeys.length > 0 || migrated) {
+          try { localStorage.setItem(CNOTES_KEY, JSON.stringify(extras.clientNotes)); } catch (e) {}
+        } else if (Object.keys(locNotes).length > 0) {
+          queueCloudExtrasSync('clientNotes', locNotes);
+        }
+      }
+
+      // 5. تنظیمات تکمیلی اپ (حقوق، چیدمان کارت، حالت قابل خرج، دیکشنری صوتی، کارت فاکتور)
+      if (!hasPendingCloudSection('appExtras') && extras.appExtras && typeof extras.appExtras === 'object') {
+        const ae = extras.appExtras;
+        const hasSrvExtras = Object.keys(ae).length > 0;
+        if (hasSrvExtras) {
+          try {
+            if (ae.salaryCfg && typeof ae.salaryCfg === 'object') localStorage.setItem('cutkif_salary_cfg', JSON.stringify(ae.salaryCfg));
+            if (Array.isArray(ae.cardOrder)) localStorage.setItem('cutkif_card_order', JSON.stringify(ae.cardOrder));
+            if (typeof ae.safeMode === 'boolean') localStorage.setItem('cutkif_safe_mode', ae.safeMode ? '1' : '0');
+            if (ae.voiceLearn && typeof ae.voiceLearn === 'object') localStorage.setItem(VLEARN_KEY, JSON.stringify(ae.voiceLearn));
+            if (typeof ae.invCard === 'string' && ae.invCard) localStorage.setItem(INV_CARD_KEY, ae.invCard);
+          } catch (e) {}
+        } else if (!migrated) {
+          const curAe = getAppExtrasObj();
+          if ((curAe.salaryCfg && curAe.salaryCfg.amount > 0) || curAe.cardOrder.length > 0 || curAe.safeMode || Object.keys(curAe.voiceLearn).length > 0 || curAe.invCard) {
+            queueCloudExtrasSync('appExtras', curAe);
+          }
+        }
+      }
+
+      try { localStorage.setItem(CLOUD_MIGRATED_KEY, '1'); } catch (e) {}
+    }
+
+
     function isSafeModeOn() { try { return localStorage.getItem('cutkif_safe_mode') === '1'; } catch (e) { return false; } }
     function toggleSafeMode() {
       const next = !isSafeModeOn();
       try { localStorage.setItem('cutkif_safe_mode', next ? '1' : '0'); } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
       const sw = document.getElementById('swSafeMode');
       if (sw) sw.classList.toggle('on', next);
       renderHome();
       showToast(next ? 'حالت موجودی قابل خرج (پس از کسر قفل‌شده‌ها) فعال شد' : 'نمایش موجودی واقعی کل کارت‌ها فعال شد');
     }
     function getLockedBills() { try { const a = JSON.parse(localStorage.getItem(LOCKED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-    function saveLockedBills(arr) { try { localStorage.setItem(LOCKED_KEY, JSON.stringify(arr)); } catch (e) {} }
+    function saveLockedBills(arr) { try { localStorage.setItem(LOCKED_KEY, JSON.stringify(arr)); } catch (e) {} queueCloudExtrasSync('lockedBills', arr); }
     function getActiveLockedBills() {
       const curM = monthKeyFromDate(todayJalali());
       return getLockedBills().filter(b => b.locked !== false && b.paidMonth !== curM);
@@ -4480,7 +4605,7 @@
     }
 
     function getGoals() { try { const a = JSON.parse(localStorage.getItem(GOALS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-    function saveGoals(arr) { try { localStorage.setItem(GOALS_KEY, JSON.stringify(arr)); } catch (e) {} }
+    function saveGoals(arr) { try { localStorage.setItem(GOALS_KEY, JSON.stringify(arr)); } catch (e) {} queueCloudExtrasSync('goals', arr); }
     function openGoalsSheet() {
       const sel = document.getElementById('goalCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
@@ -4550,6 +4675,7 @@
         const m = JSON.parse(localStorage.getItem(CNOTES_KEY) || '{}');
         m[c.name] = document.getElementById('cdQuickNote').value;
         localStorage.setItem(CNOTES_KEY, JSON.stringify(m));
+        queueCloudExtrasSync('clientNotes', m);
       } catch (e) {}
     }
 
@@ -4627,6 +4753,7 @@
         const m = getLearnedCatMap();
         m[key] = category;
         localStorage.setItem(VLEARN_KEY, JSON.stringify(m));
+        queueCloudExtrasSync('appExtras', getAppExtrasObj());
       } catch (e) {}
     }
 
