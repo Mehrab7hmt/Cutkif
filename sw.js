@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cutkif-shell-v28';
+const CACHE_NAME = 'cutkif-shell-v29';
 const ASSETS = [
   './',
   './index.html',

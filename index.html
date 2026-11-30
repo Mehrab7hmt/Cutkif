@@ -121,13 +121,13 @@
         <button type="button" class="mini-btn" onclick="closeSheet('goalsSheet')">بستن</button>
       </div>
       <div id="goalsList"></div>
-      <form onsubmit="submitGoal(event)" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:8px;">
+      <form onsubmit="submitGoal(event)" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:8px;"><input type="hidden" id="goalEditId" value="" />
         <div class="field" style="margin-bottom:8px;"><label>نام هدف (مثلاً خرید رم، لنز جدید)</label><input type="text" class="input" id="goalTitle" required /></div>
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field" style="margin-bottom:0;"><label>مبلغ هدف (تومان)</label><input type="text" inputmode="numeric" class="input" id="goalTarget" dir="ltr" placeholder="60,000,000" oninput="formatMoneyInput(this)" required /></div>
           <div class="field" style="margin-bottom:0;"><label>کارت متصل</label><select id="goalCard"></select></div>
         </div>
-        <button type="submit" class="btn btn-primary btn-sm">+ افزودن هدف جدید</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="goalSubmitBtn">+ افزودن هدف جدید</button>
       </form>
     </div>
   </div>
@@ -142,7 +142,7 @@
       </div>
       <div class="row-sub" style="margin-bottom:10px;">این مبالغ تا روز پرداخت روی کارت رزرو می‌مانند و با زدن «پرداخت شد» در گوگل شیت ثبت و آزاد می‌شوند.</div>
       <div id="lockedBillsList"></div>
-      <form onsubmit="submitLockedBill(event)" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:8px;">
+      <form onsubmit="submitLockedBill(event)" style="border-top:1px dashed var(--border);padding-top:10px;margin-top:8px;"><input type="hidden" id="lbEditId" value="" />
         <div class="two-col" style="margin-bottom:8px;">
           <div class="field" style="margin-bottom:0;"><label>عنوان (مثلاً قسط مهر، دارو)</label><input type="text" class="input" id="lbTitle" required /></div>
           <div class="field" style="margin-bottom:0;"><label>مبلغ (تومان)</label><input type="text" inputmode="numeric" class="input" id="lbAmount" dir="ltr" oninput="formatMoneyInput(this)" required /></div>
@@ -151,7 +151,7 @@
           <div class="field" style="margin-bottom:0;"><label>کارت مبدا</label><select id="lbCard"></select></div>
           <div class="field" style="margin-bottom:0;"><label>روز پرداخت در ماه (۱ تا ۳۰)</label><input type="text" inputmode="numeric" class="input" id="lbDay" dir="ltr" value="15" /></div>
         </div>
-        <button type="submit" class="btn btn-primary btn-sm">+ قفل کردن هزینه ثابت</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="lbSubmitBtn">+ قفل کردن هزینه ثابت</button>
       </form>
     </div>
   </div>
@@ -711,7 +711,18 @@
       <form onsubmit="submitPayment(event)">
         <input type="hidden" id="pEditId" value="" />
         <div class="field"><label>کارفرما</label><select id="pClient" onchange="updateSettleBtn()" required></select></div>
-        <div class="field"><label>واریز به کارت</label><select id="pToAccount"></select></div>
+        <div class="field">
+          <label>وضعیت پول در کارت بانکی</label>
+          <div class="pills" id="pDepositModePills">
+            <button type="button" class="pill active" data-val="new" onclick="setPaymentDepositMode('new')">واریز جدید به کارت</button>
+            <button type="button" class="pill" data-val="existing" onclick="setPaymentDepositMode('existing')">قبلاً توی کارت بوده (پیش‌پرداخت)</button>
+          </div>
+          <input type="hidden" id="pDepositMode" value="new" />
+        </div>
+        <div class="field" id="pToAccountWrap"><label>واریز به کارت</label><select id="pToAccount"></select></div>
+        <div id="pExistingHint" style="display:none;font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 11px;margin-bottom:10px;line-height:1.6;">
+          این مبلغ فقط به عنوان <strong>پیش‌پرداخت / واریزی قبلی</strong> در حساب کارفرما ثبت می‌شود (تا وقتی کارش تحویل شد از آن کسر شود) و <strong>دوباره به موجودی کارتت اضافه نمی‌شود</strong>.
+        </div>
         <div class="field">
           <label>تاریخ واریز</label>
           <div class="date-chips">
@@ -745,7 +756,7 @@
         <h3 class="sheet-title" id="subSheetTitle">افزودن اشتراک ماهانه</h3>
         <button type="button" class="mini-btn" onclick="closeSheet('subSheet')">بستن</button>
       </div>
-      <form onsubmit="submitSub(event)">
+      <form onsubmit="submitSub(event)"><input type="hidden" id="subEditId" value="" />
         <div class="field">
           <label>نام اشتراک (مثلاً: کلاد، نتفلیکس، اینترنت، باشگاه)</label>
           <input type="text" class="input" id="subTitle" required />
@@ -774,7 +785,7 @@
           <label>کارت پرداخت (اختیاری)</label>
           <select id="subCard"></select>
         </div>
-        <button type="submit" class="btn btn-primary btn-sm">ذخیره اشتراک</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="subSubmitBtn">ذخیره اشتراک</button>
       </form>
     </div>
   </div>
@@ -994,7 +1005,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>CutKif • نسخه ۲۸ (اشتراک ارزی + سهمیه روزانه)</span>
+            <span>CutKif • نسخه ۲۹ (ویرایش کامل + پیش‌پرداخت کارفرما)</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>
@@ -2707,6 +2718,7 @@
       } else if (kind === 'payment') {
         document.getElementById('pEditId').value = '';
         document.getElementById('paySheetTitle').textContent = 'ثبت دریافتی از کارفرما';
+        setPaymentDepositMode('new');
         document.getElementById('pSubmitBtn').textContent = 'ثبت دریافتی';
         document.getElementById('pDate').value = d;
         document.getElementById('pAmount').value = '';
@@ -3132,18 +3144,40 @@
         box.textContent = 'نرخ فعلی ' + (cur === 'EUR' ? 'یورو' : 'دلار') + ': ' + fmt(rate) + ' تومان';
       }
     }
-    function openSubModal() {
+    function openSubModal(isEdit) {
       const sel = document.getElementById('subCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
       if (sel) sel.innerHTML = '<option value="">بدون کارت مشخص</option>' + accs.map(a => '<option value="' + escapeHtml(a.name) + '">' + escapeHtml(a.name) + '</option>').join('');
-      document.getElementById('subTitle').value = '';
-      document.getElementById('subAmount').value = '';
-      document.getElementById('subRenewDay').value = '1';
-      setSubCurrency('IRT');
+      if (!isEdit) {
+        document.getElementById('subEditId').value = '';
+        document.getElementById('subSheetTitle').textContent = 'افزودن اشتراک ماهانه';
+        document.getElementById('subSubmitBtn').textContent = 'ذخیره اشتراک';
+        document.getElementById('subTitle').value = '';
+        document.getElementById('subAmount').value = '';
+        document.getElementById('subRenewDay').value = '1';
+        setSubCurrency('IRT');
+      }
       openSheet('subSheet');
+    }
+    function editSub(id) {
+      const s = getSubs().find(x => x.id === id);
+      if (!s) return;
+      openSubModal(true);
+      document.getElementById('subEditId').value = s.id;
+      document.getElementById('subSheetTitle').textContent = 'ویرایش اشتراک';
+      document.getElementById('subSubmitBtn').textContent = 'ذخیره تغییرات اشتراک';
+      document.getElementById('subTitle').value = s.title || '';
+      const cur = s.currency || 'IRT';
+      setSubCurrency(cur);
+      if (cur === 'IRT') setMoneyInput('subAmount', s.amount || 0);
+      else document.getElementById('subAmount').value = String(s.amount || '');
+      document.getElementById('subRenewDay').value = String(s.renewDay || 1);
+      if (s.card) document.getElementById('subCard').value = s.card;
+      updateSubTomanPreview();
     }
     function submitSub(e) {
       e.preventDefault();
+      const editId = (document.getElementById('subEditId') || {}).value || '';
       const title = document.getElementById('subTitle').value.trim();
       const cur = document.getElementById('subCurrency').value || 'IRT';
       const rawVal = document.getElementById('subAmount').value;
@@ -3152,10 +3186,17 @@
       const card = document.getElementById('subCard').value || '';
       if (!title || amt <= 0) return;
       const list = getSubs();
-      list.push({ id: genId('sub'), title: title, amount: amt, currency: cur, renewDay: renewDay, card: card, active: true });
+      if (editId) {
+        const idx = list.findIndex(x => x.id === editId);
+        if (idx >= 0) list[idx] = Object.assign({}, list[idx], { title: title, amount: amt, currency: cur, renewDay: renewDay, card: card });
+        else list.push({ id: editId, title: title, amount: amt, currency: cur, renewDay: renewDay, card: card, active: true });
+      } else {
+        list.push({ id: genId('sub'), title: title, amount: amt, currency: cur, renewDay: renewDay, card: card, active: true });
+      }
       saveSubs(list);
+      document.getElementById('subEditId').value = '';
       closeSheet('subSheet');
-      showToast('اشتراک «' + title + '» اضافه و در شیت ذخیره شد');
+      showToast(editId ? ('اشتراک «' + title + '» ویرایش شد') : ('اشتراک «' + title + '» اضافه و در شیت ذخیره شد'));
     }
     function deleteSub(id) {
       saveSubs(getSubs().filter(s => s.id !== id));
@@ -3233,7 +3274,7 @@
             '</div>' +
             '<div style="display:flex;gap:5px;flex-shrink:0;">' +
               '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="paySubNow(\'' + s.id + '\')">پرداخت شد</button>' +
-              '<button type="button" class="mini-btn" onclick="deleteSub(\'' + s.id + '\')">حذف</button>' +
+              '<button type="button" class="mini-btn" onclick="editSub(\'' + s.id + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteSub(\'' + s.id + '\')">حذف</button>' +
             '</div>' +
           '</div>';
         }).join('') + '</div>';
@@ -3319,7 +3360,7 @@
             return '<div class="goal-card">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
                 '<div><div style="font-size:13.5px;font-weight:700;">' + escapeHtml(g.title) + '</div><div style="font-size:11px;color:var(--muted);">متصل به کارت ' + escapeHtml(g.card) + '</div></div>' +
-                '<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:12px;font-weight:700;color:var(--primary);">' + toFa(pct) + '٪</span><button type="button" class="mini-btn" onclick="deleteGoal(\'' + g.id + '\')">حذف</button></div>' +
+                '<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:12px;font-weight:700;color:var(--primary);">' + toFa(pct) + '٪</span><button type="button" class="mini-btn" onclick="editGoal(\'' + g.id + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteGoal(\'' + g.id + '\')">حذف</button></div>' +
               '</div>' +
               '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%"></div></div>' +
               '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">' +
@@ -3341,11 +3382,11 @@
             return '<div class="row-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
               '<div style="min-width:0;">' +
                 '<div style="font-size:13px;font-weight:700;">' + escapeHtml(b.title) + (paid ? ' <span style="color:var(--success);font-size:11px;">(پرداخت شد ✓)</span>' : '') + '</div>' +
-                '<div style="font-size:11px;color:var(--muted);">کارت ' + escapeHtml(b.card) + (b.dueDay ? (' • روز ' + toFa(b.dueDay) + ' ماه') : '') + ' • ' + maskAmt(fmt(b.amount)) + ' ت</div>' +
+                '<div style="font-size:11px;color:var(--muted);">کارت ' + escapeHtml(b.card) + ((b.payDay || b.dueDay) ? (' • روز ' + toFa(b.payDay || b.dueDay) + ' ماه') : '') + ' • ' + maskAmt(fmt(b.amount)) + ' ت</div>' +
               '</div>' +
               '<div style="display:flex;gap:5px;flex-shrink:0;">' +
                 (!paid ? '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="payLockedBill(\'' + b.id + '\')">پرداخت شد</button>' : '') +
-                '<button type="button" class="mini-btn" onclick="deleteLockedBill(\'' + b.id + '\')">حذف</button>' +
+                '<button type="button" class="mini-btn" onclick="editLockedBill(\'' + b.id + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteLockedBill(\'' + b.id + '\')">حذف</button>' +
               '</div>' +
             '</div>';
           }).join('') + '</div>';
@@ -3985,6 +4026,7 @@
       document.getElementById('pSubmitBtn').textContent = 'ذخیره تغییرات';
       document.getElementById('pClient').value = p.client;
       document.getElementById('pToAccount').value = p.toAccount || '';
+      setPaymentDepositMode(p.toAccount ? 'new' : 'existing');
       document.getElementById('pDate').value = p.date;
       document.getElementById('pMethod').value = p.method || 'کارت به کارت';
       setMoneyInput('pAmount', p.amount);
@@ -3993,13 +4035,23 @@
       openSheet('paymentSheet');
     }
 
+    function setPaymentDepositMode(mode) {
+      const m = mode === 'existing' ? 'existing' : 'new';
+      const inp = document.getElementById('pDepositMode'); if (inp) inp.value = m;
+      document.querySelectorAll('#pDepositModePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === m));
+      const wrap = document.getElementById('pToAccountWrap'); if (wrap) wrap.style.display = m === 'new' ? '' : 'none';
+      const hint = document.getElementById('pExistingHint'); if (hint) hint.style.display = m === 'existing' ? 'block' : 'none';
+    }
     function submitPayment(e) {
       e.preventDefault();
       const editId = document.getElementById('pEditId').value;
       const date = normalizeDateStr(document.getElementById('pDate').value);
       const amount = parseNum(document.getElementById('pAmount').value);
       if (!date || amount <= 0) return showToast('تاریخ و مبلغ معتبر وارد کن');
-      const toAccount = document.getElementById('pToAccount').value;
+      const depMode = (document.getElementById('pDepositMode') || {}).value || 'new';
+      const toAccount = depMode === 'existing' ? '' : document.getElementById('pToAccount').value;
+      let notes = document.getElementById('pNotes').value.trim();
+      if (depMode === 'existing' && !notes) notes = 'پیش‌پرداخت قبلی (لحاظ‌شده در موجودی کارت)';
       const payload = {
         id: editId || genId('py'),
         client: document.getElementById('pClient').value,
@@ -4008,10 +4060,10 @@
         date: date,
         method: document.getElementById('pMethod').value.trim(),
         amount: amount,
-        notes: document.getElementById('pNotes').value.trim()
+        notes: notes
       };
       closeSheet('paymentSheet');
-      enqueueOp(editId ? 'updatePayment' : 'addPayment', payload, editId ? 'واریزی و موجودی کارت بروزرسانی شد' : 'دریافتی ثبت شد');
+      enqueueOp(editId ? 'updatePayment' : 'addPayment', payload, editId ? 'واریزی بروزرسانی شد' : (depMode === 'existing' ? 'پیش‌پرداخت قبلی در حساب کارفرما ثبت شد' : 'دریافتی ثبت شد'));
     }
 
     function handleDeletePayment(id) {
@@ -5222,7 +5274,14 @@
     function getTotalLockedThisMonth() {
       return getActiveLockedBills().reduce((s, b) => s + (Number(b.amount) || 0), 0);
     }
-    function openLockedBillsSheet() {
+    function openLockedBillsSheet(isEdit) {
+      if (!isEdit) {
+        const lid = document.getElementById('lbEditId'); if (lid) lid.value = '';
+        const lt = document.getElementById('lbTitle'); if (lt) lt.value = '';
+        const la = document.getElementById('lbAmount'); if (la) la.value = '';
+        const ld = document.getElementById('lbDay'); if (ld) ld.value = '15';
+        const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = '🔒 قفل کردن مبلغ';
+      }
       const sel = document.getElementById('lbCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
       sel.innerHTML = accs.map(a => '<option value="' + escapeHtml(a.name) + '">' + escapeHtml(a.name) + '</option>').join('');
@@ -5250,21 +5309,44 @@
         '</div>';
       }).join('');
     }
+    function editLockedBill(id) {
+      const b = getLockedBills().find(x => x.id === id);
+      if (!b) return;
+      openLockedBillsSheet(true);
+      document.getElementById('lbEditId').value = b.id;
+      document.getElementById('lbTitle').value = b.title || '';
+      setMoneyInput('lbAmount', b.amount || 0);
+      if (b.card) document.getElementById('lbCard').value = b.card;
+      document.getElementById('lbDay').value = String(b.payDay || b.dueDay || 15);
+      const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = 'ذخیره تغییرات';
+    }
     function submitLockedBill(e) {
       e.preventDefault();
+      const editId = (document.getElementById('lbEditId') || {}).value || '';
       const title = document.getElementById('lbTitle').value.trim();
       const amount = parseNum(document.getElementById('lbAmount').value);
       const card = document.getElementById('lbCard').value;
-      const payDay = Math.min(30, Math.max(1, parseInt(normFa(document.getElementById('lbDay').value), 10) || 15));
+      const payDay = Math.min(30, Math.max(1, parseInt(toEn(normFa(document.getElementById('lbDay').value)), 10) || 15));
       if (!title || amount <= 0) return;
       const list = getLockedBills();
-      list.push({ id: genId('lb'), title, amount, card, payDay, locked: true, paidMonth: '' });
+      if (editId) {
+        const idx = list.findIndex(x => x.id === editId);
+        if (idx >= 0) {
+          list[idx] = Object.assign({}, list[idx], { title, amount, card, payDay });
+        } else {
+          list.push({ id: editId, title, amount, card, payDay, locked: true, paidMonth: '' });
+        }
+      } else {
+        list.push({ id: genId('lb'), title, amount, card, payDay, locked: true, paidMonth: '' });
+      }
       saveLockedBills(list);
+      document.getElementById('lbEditId').value = '';
       document.getElementById('lbTitle').value = '';
       document.getElementById('lbAmount').value = '';
+      const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = '🔒 قفل کردن مبلغ';
       renderLockedBillsList();
       renderHome();
-      showToast('مبلغ روی کارت ' + card + ' قفل شد');
+      showToast(editId ? 'مبلغ قفل‌شده ویرایش شد' : ('مبلغ روی کارت ' + card + ' قفل شد'));
     }
     function payLockedBill(id) {
       const curM = monthKeyFromDate(todayJalali());
@@ -5289,7 +5371,13 @@
 
     function getGoals() { try { const a = JSON.parse(localStorage.getItem(GOALS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
     function saveGoals(arr) { try { localStorage.setItem(GOALS_KEY, JSON.stringify(arr)); } catch (e) {} queueCloudExtrasSync('goals', arr); if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane(); }
-    function openGoalsSheet() {
+    function openGoalsSheet(isEdit) {
+      if (!isEdit) {
+        const gid = document.getElementById('goalEditId'); if (gid) gid.value = '';
+        const gt = document.getElementById('goalTitle'); if (gt) gt.value = '';
+        const gtg = document.getElementById('goalTarget'); if (gtg) gtg.value = '';
+        const gb = document.getElementById('goalSubmitBtn'); if (gb) gb.textContent = '+ افزودن هدف جدید';
+      }
       const sel = document.getElementById('goalCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
       sel.innerHTML = accs.map(a => '<option value="' + escapeHtml(a.name) + '">' + escapeHtml(a.name) + '</option>').join('');
@@ -5328,19 +5416,38 @@
         '</div>';
       }).join('');
     }
+    function editGoal(id) {
+      const g = getGoals().find(x => x.id === id);
+      if (!g) return;
+      openGoalsSheet(true);
+      document.getElementById('goalEditId').value = g.id;
+      document.getElementById('goalTitle').value = g.title || '';
+      setMoneyInput('goalTarget', g.target || 0);
+      if (g.card) document.getElementById('goalCard').value = g.card;
+      const gb = document.getElementById('goalSubmitBtn'); if (gb) gb.textContent = 'ذخیره تغییرات هدف';
+    }
     function submitGoal(e) {
       e.preventDefault();
+      const editId = (document.getElementById('goalEditId') || {}).value || '';
       const title = document.getElementById('goalTitle').value.trim();
       const target = parseNum(document.getElementById('goalTarget').value);
       const card = document.getElementById('goalCard').value;
       if (!title || target <= 0) return;
       const list = getGoals();
-      list.push({ id: genId('gl'), title, target, card });
+      if (editId) {
+        const idx = list.findIndex(x => x.id === editId);
+        if (idx >= 0) list[idx] = { id: editId, title, target, card };
+        else list.push({ id: editId, title, target, card });
+      } else {
+        list.push({ id: genId('gl'), title, target, card });
+      }
       saveGoals(list);
+      document.getElementById('goalEditId').value = '';
       document.getElementById('goalTitle').value = '';
       document.getElementById('goalTarget').value = '';
+      const gb = document.getElementById('goalSubmitBtn'); if (gb) gb.textContent = '+ افزودن هدف جدید';
       renderGoalsList();
-      showToast('هدف پس‌انداز اضافه شد');
+      showToast(editId ? 'هدف پس‌انداز ویرایش شد' : 'هدف پس‌انداز اضافه شد');
     }
     function deleteGoal(id) {
       saveGoals(getGoals().filter(x => x.id !== id));
