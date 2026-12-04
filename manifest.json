@@ -39,6 +39,17 @@
   ],
   "shortcuts": [
     {
+      "name": "ورود از پیامک بانک",
+      "short_name": "پیامک",
+      "url": "./index.html?a=sms",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "ثبت روز ضبط",
       "short_name": "روز ضبط",
       "url": "./index.html?a=batch",
@@ -71,5 +82,14 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }

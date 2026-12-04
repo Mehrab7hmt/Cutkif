@@ -1219,6 +1219,18 @@
     .fx-bar { padding: 10px 12px; border-radius: 15px; margin-bottom: 12px; }
     .voice-fab { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
+    /* v50: ورود از پیامک بانک */
+    .sms-card { padding: 11px 12px; }
+    .sms-card.sms-off { opacity: 0.55; }
+    .sms-card.sms-bad { border-style: dashed; }
+    .sms-inc { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 800; cursor: pointer; min-width: 0; }
+    .sms-inc input { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
+    .sms-type { flex-wrap: nowrap; gap: 4px; }
+    .sms-type .pill { flex: 0 0 auto; padding: 5px 11px; }
+    .sms-raw { white-space: pre-wrap; font-size: 11px; color: var(--muted); background: var(--surface-2); border-radius: 9px; padding: 7px 9px; margin-top: 6px; direction: rtl; unicode-bidi: plaintext; }
+    .sms-details { margin-top: 6px; }
+    .sms-details summary { font-size: 11px; color: var(--muted); cursor: pointer; }
+    #smsCommitBtn:disabled { opacity: 0.5; }
   </style>
 </head>
 <body>
@@ -1812,6 +1824,11 @@
           <span class="qt-title">روز ضبط</span>
           <span class="qt-sub">ثبت چند ویدیو، ساعت ضبط و تجهیزات</span>
         </button>
+        <button class="quick-tile featured" onclick="closeSheet('quickSheet'); openSmsImport('')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+          <span class="qt-title">ورود از پیامک بانک</span>
+          <span class="qt-sub">پیامک را بچسبان یا از پیام‌ها «اشتراک‌گذاری» کن؛ تراکنش خودش ساخته می‌شود</span>
+        </button>
         <button class="quick-tile" onclick="openActionForm('work')">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="7" y1="2" x2="7" y2="22"/></svg>
           <span class="qt-title">ثبت کار جدید</span><span class="qt-sub">با مهلت تحویل اختیاری</span>
@@ -1837,6 +1854,27 @@
           <span class="qt-title">هزینه‌های ثابت ماهانه</span><span class="qt-sub">اینترنت، قسط، اشتراک‌ها</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== شیت ورود تراکنش از پیامک بانک ==================== -->
+  <div class="sheet-backdrop" id="smsImportSheet" onclick="backdropClose(event, 'smsImportSheet')">
+    <div class="sheet-box">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title">ورود تراکنش از پیامک بانک</h3>
+        <button type="button" class="mini-btn" onclick="closeSheet('smsImportSheet')">بستن</button>
+      </div>
+      <div class="row-sub" style="margin-bottom:8px;line-height:1.7;">یک یا چند پیامک بانکی را اینجا بچسبان (بین پیامک‌ها یک خط خالی بگذار). پیامک‌های رمز و کد تایید خودکار نادیده گرفته می‌شوند و متن پیامک جایی ارسال نمی‌شود.</div>
+      <textarea class="input" id="smsInput" rows="5" dir="auto" style="resize:vertical;line-height:1.6;font-size:12.5px;" placeholder="مثلاً:&#10;بانک ملت&#10;مبلغ:1,500,000-&#10;مانده:12,340,000&#10;1405/09/12-14:30" oninput="saveSmsDraft()"></textarea>
+      <div class="btn-row" style="margin:8px 0 10px;">
+        <button type="button" class="btn btn-soft btn-sm" onclick="pasteSmsFromClipboard()">چسباندن از کلیپ‌بورد</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="runSmsParse()">تحلیل پیامک‌ها</button>
+        <button type="button" class="btn btn-soft btn-sm" style="flex:0 0 auto;" onclick="clearSmsImport()">پاک</button>
+      </div>
+      <div id="smsSummary" class="row-sub" style="display:none;margin-bottom:8px;font-weight:700;"></div>
+      <div id="smsResults"></div>
+      <button type="button" class="btn btn-primary" id="smsCommitBtn" style="display:none;margin-top:4px;" onclick="commitSmsItems()">ثبت موارد انتخاب‌شده</button>
     </div>
   </div>
 
@@ -2368,7 +2406,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>Jib • نسخه ۴۹</span>
+            <span>Jib • نسخه ۵۱</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>
@@ -2413,6 +2451,7 @@
     </div>
   </div>
 
+  <script src="sms-parser.js"></script>
   <script>
     const SNAP_KEY = 'cutkif_snap_v3';
     const QUEUE_KEY = 'cutkif_queue_v3';
@@ -2570,12 +2609,15 @@
       document.getElementById(inputId).value = jalaliFromOffset(offsetDays);
     }
 
-    function normalizeDateStr(str) {
+    function normalizeDateStr(str, strict) {
       const s = normFa(str);
       const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
       if (!m) return '';
-      const mo = Math.min(Math.max(parseInt(m[2], 10), 1), 12);
-      const dy = Math.min(Math.max(parseInt(m[3], 10), 1), 31);
+      const mo = parseInt(m[2], 10);
+      let dy = parseInt(m[3], 10);
+      if (!(mo >= 1 && mo <= 12) || !(dy >= 1)) return '';
+      const ml = jalaliMonthDays(parseInt(m[1], 10), mo);
+      if (dy > ml) { if (strict) return ''; dy = ml; }
       return m[1] + '/' + String(mo).padStart(2, '0') + '/' + String(dy).padStart(2, '0');
     }
 
@@ -2892,12 +2934,15 @@
       }
     }
 
+    let __txVer = 0;
     function recalcDerived(s) {
+      __txVer++;
       s.clients.forEach(c => {
         const ws = s.workItems.filter(w => w.client === c.name);
         const ps = s.payments.filter(p => p.client === c.name);
-        c.deliveredCount = ws.filter(w => w.type === 'ویدیو' && w.status === 'تحویل شده').length;
-        c.pendingCount = ws.filter(w => w.type === 'ویدیو' && (w.status === 'ضبط شده' || w.status === 'در حال ادیت')).length;
+        const qtySum = arr => arr.reduce((n, w) => n + (Number(w.qty) || 1), 0);
+        c.deliveredCount = qtySum(ws.filter(w => w.type === 'ویدیو' && w.status === 'تحویل شده'));
+        c.pendingCount = qtySum(ws.filter(w => w.type === 'ویدیو' && (w.status === 'ضبط شده' || w.status === 'در حال ادیت')));
         c.billedTotal = ws.filter(w => w.status === 'تحویل شده' || w.status === 'انجام شده').reduce((sum, w) => sum + w.amount, 0);
         c.pendingTotal = ws.filter(w => w.status === 'ضبط شده' || w.status === 'در حال ادیت').reduce((sum, w) => sum + w.amount, 0);
         c.paidTotal = ps.reduce((sum, p) => sum + p.amount, 0);
@@ -3569,9 +3614,26 @@
 
     function handleDeleteCurrentClient() {
       const c = state.clients.find(x => x.id === activeClientId);
-      if (!c || !confirm('کارفرمای «' + c.name + '» از داشبورد حذف شود؟')) return;
+      if (!c) return;
+      const nW = state.workItems.filter(w => w.client === c.name).length;
+      const nP = state.payments.filter(x => x.client === c.name).length;
+      const nT = state.transactions.filter(t => t.client === c.name).length;
+      const hasData = nW + nP + nT > 0;
+      const msg = 'کارفرمای «' + c.name + '» حذف شود؟' + (hasData
+        ? ('\n\nهمراه آن پاک می‌شود: ' + toFa(nW) + ' کار، ' + toFa(nP) + ' دریافتی و ' + toFa(nT) + ' تراکنش مرتبط (موجودی کارت‌ها هم اصلاح می‌شود).\nاین کار برگشت‌پذیر نیست.')
+        : '');
+      if (!confirm(msg)) return;
       closeSheet('clientDetailSheet');
-      enqueueOp('deleteClient', { id: c.id }, 'کارفرما حذف شد');
+      // حذف سوابق با همان عملیات‌های استاندارد تا سرور هم دقیقاً همین را اعمال کند (بدون داده یتیم)
+      const wIds = state.workItems.filter(w => w.client === c.name).map(w => w.id);
+      const pIds = state.payments.filter(x => x.client === c.name).map(x => x.id);
+      const gone = new Set();
+      state.transactions.forEach(t => { if (t.refId && (wIds.includes(t.refId) || pIds.includes(t.refId))) gone.add(t.id); });
+      const tIds = state.transactions.filter(t => t.client === c.name && !gone.has(t.id)).map(t => t.id);
+      wIds.forEach(id => enqueueOp('deleteWorkItem', { id: id }, ''));
+      pIds.forEach(id => enqueueOp('deletePayment', { id: id }, ''));
+      tIds.forEach(id => enqueueOp('deleteTransaction', { id: id }, ''));
+      enqueueOp('deleteClient', { id: c.id }, hasData ? 'کارفرما و همه سوابقش حذف شد' : 'کارفرما حذف شد');
     }
 
     // ==================== بوم فاکتور گرافیکی (بدون همپوشانی + فونت بارگذاری‌شده + مانده قبل) ====================
@@ -4249,42 +4311,97 @@
       });
     }
 
-    function isReimbursementTx(t) {
-      if (!t || t.type !== 'درآمد') return false;
-      if (t.category === 'بازپرداخت هزینه') return true;
-      const n = normFa((t.notes || '') + ' ' + (t.category || ''));
-      if (n.includes('بازپرداخت')) return true;
-      const subs = getSubs();
-      if (subs.some(s => Array.isArray(s.reimbursedTxIds) && s.reimbursedTxIds.includes(t.id))) return true;
-      const mentionsSub = n.includes('اشتراک') || subs.some(s => s.companyCovered && s.title && n.includes(normFa(s.title)));
-      if (mentionsSub) {
-        const tm = monthKeyFromDate(t.date);
-        const hasMatchingExp = (state.transactions || []).some(e =>
-          e.type === 'هزینه' && e.amount === t.amount && monthKeyFromDate(e.date) === tm
-        );
-        if (hasMatchingExp || n.includes('هزینه اشتراک')) return true;
+    // ==================== v51: مدل دقیق اشتراک شرکتی ====================
+    // هر ماهِ یک اشتراک شرکتی دقیقاً یکی از این وضعیت‌هاست (در sub.history[ماه] با شناسه تراکنش‌ها):
+    //  company    → شرکت مستقیم پرداخت کرد: هیچ تراکنشی نیست، اثر ۰
+    //  awaiting   → من پرداخت کردم و شرکت باید برگرداند: پول از حساب کم شده ولی «طلب از شرکت» است، نه خرج من
+    //  reimbursed → شرکت برگرداند: پرداخت و بازپرداخت هم را خنثی می‌کنند (نه خرج، نه درآمد) حتی اگر در روز/ماه دیگری باشند
+    //  personal   → شرکت نمی‌پردازد (یا اشتراک شخصی است): فقط همین حالت خرج من حساب می‌شود
+    function getSubHistory(sub) {
+      const h = (sub && sub.history && typeof sub.history === 'object') ? Object.assign({}, sub.history) : {};
+      // سازگاری با داده‌های قبلی که فقط ماه آخر را نگه می‌داشتند
+      if (sub && sub.paidMonth && !h[sub.paidMonth]) {
+        const reimbIds = (sub.reimbursedMonth === sub.paidMonth && Array.isArray(sub.reimbursedTxIds)) ? sub.reimbursedTxIds.slice() : [];
+        const reimbAmt = (sub.reimbursedMonth === sub.paidMonth) ? (Number(sub.reimbursedAmount) || 0) : 0;
+        let status = 'personal';
+        if (sub.companyDirectPaidMonth === sub.paidMonth) status = 'company';
+        else if (sub.companyCovered) status = reimbIds.length ? 'reimbursed' : 'awaiting';
+        h[sub.paidMonth] = { status: status, paidTxId: sub.lastPaidTxId || '', paidAmount: Number(sub.lastPaidAmount) || 0, paidCard: sub.lastPaidCard || '', reimbTxIds: reimbIds, reimbAmount: reimbAmt };
       }
-      return false;
+      return h;
+    }
+    let __coIdxCache = { key: '', idx: null };
+    function getCompanyLinkIndex() {
+      const raw = (function () { try { return localStorage.getItem(SUBS_KEY) || ''; } catch (e) { return ''; } })();
+      const txs = (state && state.transactions) || [];
+      const key = raw + '|' + txs.length + '|' + __txVer;
+      if (__coIdxCache.key === key && __coIdxCache.idx) return __coIdxCache.idx;
+      const idx = { exp: {}, reimb: {} };
+      const byId = {};
+      txs.forEach(t => { byId[t.id] = t; });
+      getSubs().forEach(sub => {
+        const h = getSubHistory(sub);
+        Object.keys(h).forEach(ym => {
+          const e = h[ym] || {};
+          const reimbIds = (Array.isArray(e.reimbTxIds) ? e.reimbTxIds : []).filter(id => byId[id]);
+          const reimbSum = reimbIds.reduce((a, id) => a + (Number(byId[id].amount) || 0), 0);
+          reimbIds.forEach(id => { idx.reimb[id] = { subId: sub.id, title: sub.title, ym: ym, paidTxId: e.paidTxId || '' }; });
+          if (e.paidTxId && byId[e.paidTxId]) {
+            const paid = Number(byId[e.paidTxId].amount) || 0;
+            let status = e.status || 'personal';
+            if (status !== 'personal' && reimbSum > 0) status = 'reimbursed';
+            // سهمی از پرداخت که «خرج من» نیست
+            const covered = status === 'awaiting' ? paid : (status === 'reimbursed' ? Math.min(paid, reimbSum) : 0);
+            idx.exp[e.paidTxId] = { subId: sub.id, title: sub.title, ym: ym, status: status, covered: covered, reimbSum: reimbSum, reimbTxIds: reimbIds };
+          }
+        });
+      });
+      __coIdxCache = { key: key, idx: idx };
+      return idx;
     }
 
-    function isCompanyReimbursedExpenseTx(t) {
-      if (!t || t.type !== 'هزینه') return false;
-      const tm = monthKeyFromDate(t.date);
-      const subs = getSubs();
-      const linkedSub = subs.find(s => s.lastPaidTxId === t.id && s.reimbursedMonth === tm && (Number(s.reimbursedAmount) || 0) >= t.amount);
-      if (linkedSub) return true;
+    function isReimbursementTx(t) {
+      if (!t || t.type !== 'درآمد') return false;
+      if (getCompanyLinkIndex().reimb[t.id]) return true;
+      if (t.category === 'بازپرداخت هزینه') return true;
       const n = normFa((t.notes || '') + ' ' + (t.category || ''));
-      const mentionsSub = n.includes('اشتراک') || subs.some(s => s.companyCovered && s.title && n.includes(normFa(s.title)));
-      if (mentionsSub) {
-        return (state.transactions || []).some(r =>
-          isReimbursementTx(r) && r.amount === t.amount && monthKeyFromDate(r.date) === tm
-        );
-      }
-      return false;
+      return n.includes('بازپرداخت');
+    }
+    // پرداختی که (تمام یا بخشی از آن) خرج من نیست: منتظر بازپرداخت یا بازپرداخت‌شده
+    function companyCoveredAmount(t) {
+      if (!t || t.type !== 'هزینه') return 0;
+      const e = getCompanyLinkIndex().exp[t.id];
+      return e ? Math.min(Number(t.amount) || 0, e.covered) : 0;
+    }
+    function isCompanyReimbursedExpenseTx(t) {
+      return companyCoveredAmount(t) >= (Number(t && t.amount) || 0) && (Number(t && t.amount) || 0) > 0;
+    }
+    function getCompanyLinkInfo(t) {
+      if (!t) return null;
+      const idx = getCompanyLinkIndex();
+      return idx.exp[t.id] ? Object.assign({ role: 'paid' }, idx.exp[t.id]) : (idx.reimb[t.id] ? Object.assign({ role: 'reimb' }, idx.reimb[t.id]) : null);
+    }
+    // درآمد واقعی (بدون بازپرداخت و بدون برگشت قرض)
+    function realIncomeOf(txs) {
+      return (txs || []).filter(t => t.type === 'درآمد' && !isReimbursementTx(t) && t.category !== 'قرض و دنگ').reduce((a, t) => a + (Number(t.amount) || 0), 0);
+    }
+    // خرج خالص (اشتراک شرکتی و بازپرداخت‌ها کسر شده) — تنها فرمول مجاز برای «خرج»
+    function netExpenseOf(txs, catFilter) {
+      const r = computeNetExpensesByCat(txs || []);
+      if (!catFilter) return r.total;
+      return Object.keys(r.byCat).filter(catFilter).reduce((a, c) => a + r.byCat[c], 0);
+    }
+    // طلب از شرکت: اشتراک‌هایی که من پرداخت کردم و هنوز برنگشته
+    function getCompanyReceivable() {
+      const idx = getCompanyLinkIndex();
+      let sum = 0;
+      Object.keys(idx.exp).forEach(id => { const e = idx.exp[id]; if (e.status === 'awaiting') sum += e.covered; });
+      return sum;
     }
 
     function renderTxCardHtml(t) {
-      const isReimb = isReimbursementTx(t);
+      const coLink = getCompanyLinkInfo(t);
+      const isReimb = isReimbursementTx(t) || !!(coLink && coLink.role === 'paid' && coLink.covered > 0);
       const isInc = t.type === 'درآمد' && !isReimb, isTr = t.type === 'انتقال';
       const col = isReimb ? 'var(--primary)' : (isInc ? 'var(--success)' : (isTr ? 'var(--primary)' : 'var(--danger)'));
       const icoCls = (isReimb || isTr) ? 'tx-ico-tr' : (isInc ? 'tx-ico-inc' : 'tx-ico-exp');
@@ -4298,7 +4415,9 @@
       const sign = isReimb ? '↺ ' : (isInc ? '+' : (isTr ? '⇄ ' : '−'));
       const flow = isTr ? escapeHtml(t.fromAccount) + ' ← ' + escapeHtml(t.toAccount) : escapeHtml(isInc ? t.toAccount : t.fromAccount);
       const safeId = escapeHtml(t.id).replace(/'/g, "\'");
-      const titleTxt = escapeHtml(t.category || t.type) + (t.client ? ' • ' + escapeHtml(t.client) : '');
+      const coTag = !coLink ? '' : (coLink.role === 'reimb' ? 'بازپرداخت شرکت (درآمد نیست)'
+        : (coLink.status === 'awaiting' ? 'طلب از شرکت (خرج تو نیست)' : (coLink.covered >= t.amount ? 'تسویه شرکتی (اثر ۰)' : (coLink.covered > 0 ? 'بخشی بازپرداخت شد' : ''))));
+      const titleTxt = (coTag ? escapeHtml(coTag) : escapeHtml(t.category || t.type)) + (t.client ? ' • ' + escapeHtml(t.client) : '');
       const subTxt = t.notes ? (flow + ' • ' + escapeHtml(t.notes)) : flow;
       return (
         '<div class="row-card tx-row-tap" onclick="openTxDetailSheet(\'' + safeId + '\')">' +
@@ -4387,28 +4506,17 @@
     }
 
     function computeNetExpensesByCat(scopeTxs) {
+      const idx = getCompanyLinkIndex();
       const exps = (scopeTxs || []).filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ');
-      const reimbs = (scopeTxs || []).filter(t => isReimbursementTx(t));
-      const subReimbByTxId = {};
-      let linkedReimbUsed = 0;
-      getSubs().forEach(s => {
-        if (s.lastPaidTxId && Number(s.reimbursedAmount) > 0) {
-          subReimbByTxId[s.lastPaidTxId] = (subReimbByTxId[s.lastPaidTxId] || 0) + Number(s.reimbursedAmount);
-        }
-      });
+      // بازپرداخت‌های متصل به اشتراک، با پرداخت خودشان خنثی شده‌اند؛ فقط بازپرداخت‌های آزاد از خرج کم می‌شوند
+      const freeReimbs = (scopeTxs || []).filter(t => isReimbursementTx(t) && !idx.reimb[t.id]);
       const byCat = {};
       exps.forEach(t => {
         const c = t.category || 'سایر';
-        let eff = t.amount;
-        if (subReimbByTxId[t.id]) {
-          const cut = Math.min(eff, subReimbByTxId[t.id]);
-          eff -= cut;
-          linkedReimbUsed += cut;
-        }
+        const eff = (Number(t.amount) || 0) - companyCoveredAmount(t);
         if (eff > 0) byCat[c] = (byCat[c] || 0) + eff;
       });
-      const totalReimbInScope = reimbs.reduce((s, t) => s + t.amount, 0);
-      let remReimb = Math.max(0, totalReimbInScope - linkedReimbUsed);
+      let remReimb = freeReimbs.reduce((a, t) => a + (Number(t.amount) || 0), 0);
       if (remReimb > 0 && byCat['قسط و قبض']) {
         const cut = Math.min(byCat['قسط و قبض'], remReimb);
         byCat['قسط و قبض'] -= cut;
@@ -4416,7 +4524,7 @@
         if (byCat['قسط و قبض'] <= 0) delete byCat['قسط و قبض'];
       }
       if (remReimb > 0) {
-        Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]).forEach(c => {
+        Object.keys(byCat).sort((x, y) => byCat[y] - byCat[x]).forEach(c => {
           if (remReimb <= 0) return;
           const cut = Math.min(byCat[c], remReimb);
           byCat[c] -= cut;
@@ -4424,7 +4532,7 @@
           if (byCat[c] <= 0) delete byCat[c];
         });
       }
-      const total = Object.values(byCat).reduce((s, v) => s + v, 0);
+      const total = Object.values(byCat).reduce((a, v) => a + v, 0);
       return { byCat: byCat, total: total };
     }
 
@@ -4434,9 +4542,7 @@
       const curM = selectedMonth || monthKeyFromDate(todayJalali());
       const prevM = prevMonthKey(curM);
       const netExpFor = (ym) => {
-        const exp = state.transactions.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === ym).reduce((s, t) => s + t.amount, 0);
-        const reimb = state.transactions.filter(t => isReimbursementTx(t) && monthKeyFromDate(t.date) === ym).reduce((s, t) => s + t.amount, 0);
-        return Math.max(0, exp - reimb);
+        return netExpenseOf(state.transactions.filter(t => monthKeyFromDate(t.date) === ym));
       };
       const curExp = netExpFor(curM);
       const prevExp = netExpFor(prevM);
@@ -4458,6 +4564,7 @@
     function openTxDetailSheet(id) {
       const t = state.transactions.find(x => x.id === id);
       if (!t) return;
+      const coLinkD = getCompanyLinkInfo(t);
       const isReimb = isReimbursementTx(t);
       const isInc = t.type === 'درآمد' && !isReimb, isTr = t.type === 'انتقال';
       const col = isReimb ? 'var(--primary)' : (isInc ? 'var(--success)' : (isTr ? 'var(--primary)' : 'var(--danger)'));
@@ -4468,7 +4575,7 @@
       if (!body) return;
       body.innerHTML =
         '<div class="tx-det-hero">' +
-          '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(isReimb ? 'بازپرداخت شرکتی' : t.type) + (t.category ? (' • ' + escapeHtml(t.category)) : '') + '</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);">' + escapeHtml(isReimb ? 'بازپرداخت شرکتی (درآمد نیست)' : (coLinkD && coLinkD.role === 'paid' ? (coLinkD.status === 'awaiting' ? 'پرداخت اشتراک شرکتی • طلب از شرکت' : (coLinkD.covered >= t.amount ? 'پرداخت اشتراک شرکتی • بازپرداخت شد' : t.type)) : t.type)) + (t.category ? (' • ' + escapeHtml(t.category)) : '') + '</div>' +
           '<div class="tx-det-amt" style="color:' + col + ';">' + sign + maskAmt(fmt(t.amount)) + ' <span style="font-size:13px;font-weight:500;">تومان</span></div>' +
           '<div style="font-size:11.5px;color:var(--muted);">' + toFa(escapeHtml(t.date || '')) + '</div>' +
         '</div>' +
@@ -4842,12 +4949,46 @@
       else subsExcludedIds.clear();
       renderWalletSubsPane();
     }
-    function paySubNow(id) {
+    // ---- تاریخچه ماهانه اشتراک (منبع حقیقت) + فیلدهای قدیمی برای سازگاری ----
+    const SUB_MONTH_BLANK = { status: 'personal', paidTxId: '', paidAmount: 0, paidCard: '', reimbTxIds: [], reimbAmount: 0, reimbCard: '' };
+    function subSyncLegacy(sub) {
+      const h = sub.history || {};
+      const ym = Object.keys(h).sort().pop() || '';
+      const e = ym ? h[ym] : null;
+      sub.paidMonth = e ? ym : '';
+      sub.lastPaidTxId = e ? (e.paidTxId || '') : '';
+      sub.lastPaidAmount = e ? (Number(e.paidAmount) || 0) : 0;
+      sub.lastPaidCard = e ? (e.paidCard || '') : '';
+      sub.companyDirectPaidMonth = (e && e.status === 'company') ? ym : '';
+      const rIds = e && Array.isArray(e.reimbTxIds) ? e.reimbTxIds.slice() : [];
+      sub.reimbursedMonth = rIds.length ? ym : '';
+      sub.reimbursedAmount = e ? (Number(e.reimbAmount) || 0) : 0;
+      sub.reimbursedTxIds = rIds;
+      sub.reimbursedCard = e ? (e.reimbCard || '') : '';
+    }
+    function subHistSet(sub, ym, patch) {
+      const h = getSubHistory(sub);
+      h[ym] = Object.assign({}, SUB_MONTH_BLANK, h[ym] || {}, patch);
+      const keys = Object.keys(h).sort();
+      while (keys.length > 24) delete h[keys.shift()];
+      sub.history = h;
+      subSyncLegacy(sub);
+    }
+    function subHistDel(sub, ym) {
+      const h = getSubHistory(sub);
+      delete h[ym];
+      sub.history = h;
+      subSyncLegacy(sub);
+    }
+    function subMonthEntry(sub, ym) { return getSubHistory(sub)[ym] || null; }
+
+    // پرداخت اشتراک از حساب خودم. برای اشتراک شرکتی: mode = 'awaiting' (شرکت برمی‌گرداند) یا 'personal' (شرکت نمی‌پردازد)
+    function paySubNow(id, mode) {
       const list = getSubs();
       const sub = list.find(s => s.id === id);
       if (!sub) return;
       const curM = monthKeyFromDate(todayJalali());
-      if (sub.paidMonth === curM) return;
+      if (subMonthEntry(sub, curM)) return;
       const toman = subAmountToToman(sub);
       if (toman <= 0) {
         showToast('ابتدا نرخ روز ارز را بروزرسانی یا دستی وارد کن');
@@ -4855,17 +4996,16 @@
       }
       const acc = sub.card || (getOrderedCards(state.accounts.filter(a => !a.archived))[0] || {}).name || '';
       if (!acc) { showToast('ابتدا یک کارت بانکی تعریف کن'); return; }
+      const status = sub.companyCovered ? (mode === 'personal' ? 'personal' : 'awaiting') : 'personal';
       const txId = genId('tx');
-      const note = 'تمدید اشتراک ' + sub.title + (sub.currency !== 'IRT' ? (' (' + formatSubOrigPrice(sub) + ')') : '');
+      const note = (status === 'awaiting' ? 'پرداخت اشتراک شرکتی ' : 'تمدید اشتراک ') + sub.title + (sub.currency !== 'IRT' ? (' (' + formatSubOrigPrice(sub) + ')') : '');
       enqueueOp('addTransaction', {
         id: txId, date: todayJalali(), type: 'هزینه', category: 'قسط و قبض',
         fromAccount: acc, toAccount: '', client: '', amount: toman, notes: note
-      }, 'هزینه اشتراک «' + sub.title + '» (' + fmt(toman) + ' ت) ثبت شد');
-      sub.paidMonth = curM;
-      sub.companyDirectPaidMonth = '';
-      sub.lastPaidTxId = txId;
-      sub.lastPaidAmount = toman;
-      sub.lastPaidCard = acc;
+      }, status === 'awaiting'
+        ? ('پرداخت «' + sub.title + '» ثبت شد؛ تا بازپرداخت شرکت، طلب از شرکت حساب می‌شود (خرج تو نیست)')
+        : ('هزینه اشتراک «' + sub.title + '» (' + fmt(toman) + ' ت) ثبت شد'));
+      subHistSet(sub, curM, { status: status, paidTxId: txId, paidAmount: toman, paidCard: acc, reimbTxIds: [], reimbAmount: 0, reimbCard: '' });
       saveSubs(list);
     }
     function markSubCompanyDirectPaid(id) {
@@ -4873,41 +5013,52 @@
       const sub = list.find(s => s.id === id);
       if (!sub) return;
       const curM = monthKeyFromDate(todayJalali());
-      if (sub.paidMonth === curM) return;
-      sub.paidMonth = curM;
-      sub.companyDirectPaidMonth = curM;
-      sub.lastPaidTxId = '';
-      sub.lastPaidAmount = 0;
-      sub.lastPaidCard = '';
-      sub.reimbursedMonth = '';
-      sub.reimbursedAmount = 0;
-      sub.reimbursedTxIds = [];
+      if (subMonthEntry(sub, curM)) return;
+      subHistSet(sub, curM, { status: 'company' });
       saveSubs(list);
-      showToast('اشتراک «' + sub.title + '» توسط شرکت تسویه شد (اثر روی حساب: ۰ تومان)');
+      showToast('اشتراک «' + sub.title + '» را شرکت مستقیم پرداخت کرد (نه خرج تو، نه درآمد)');
     }
     function undoSubCompanyDirectPaid(id) {
       const list = getSubs();
       const sub = list.find(s => s.id === id);
       if (!sub) return;
-      sub.paidMonth = '';
-      sub.companyDirectPaidMonth = '';
+      const curM = monthKeyFromDate(todayJalali());
+      const e = subMonthEntry(sub, curM);
+      if (e && e.status === 'company') subHistDel(sub, curM);
       saveSubs(list);
-      showToast('وضعیت تسویه شرکتی لغو شد');
+      showToast('وضعیت پرداخت شرکتی لغو شد');
+    }
+    // شرکت این ماه را نمی‌پردازد → پرداخت، خرج شخصی من می‌شود (و برعکس)
+    function setSubCompanyRefusedOn(id) { setSubCompanyRefused(id, true); }
+    function setSubCompanyRefusedOff(id) { setSubCompanyRefused(id, false); }
+    function setSubCompanyRefused(id, refused) {
+      const list = getSubs();
+      const sub = list.find(s => s.id === id);
+      if (!sub) return;
+      const curM = monthKeyFromDate(todayJalali());
+      const e = subMonthEntry(sub, curM);
+      if (!e || !e.paidTxId) return;
+      if ((e.reimbTxIds || []).length) return showToast('اول بازپرداخت را لغو کن');
+      subHistSet(sub, curM, { status: refused ? 'personal' : 'awaiting' });
+      saveSubs(list);
+      showToast(refused ? ('«' + sub.title + '» این ماه خرج شخصی تو حساب شد') : ('«' + sub.title + '» دوباره منتظر بازپرداخت شرکت است'));
     }
     function applySubReimbursementRecord(subId, amt, txId, cardName) {
       const list = getSubs();
       const sub = list.find(s => s.id === subId);
       if (!sub) return false;
+      const h = getSubHistory(sub);
+      // آخرین ماهی که من پرداخت کرده‌ام و کامل برنگشته (اولویت با ماه جاری)
       const curM = monthKeyFromDate(todayJalali());
-      if (sub.reimbursedMonth !== curM) {
-        sub.reimbursedMonth = curM;
-        sub.reimbursedAmount = 0;
-        sub.reimbursedTxIds = [];
-      }
-      sub.reimbursedAmount = (Number(sub.reimbursedAmount) || 0) + (Number(amt) || 0);
-      if (!Array.isArray(sub.reimbursedTxIds)) sub.reimbursedTxIds = [];
-      if (txId) sub.reimbursedTxIds.push(txId);
-      sub.reimbursedCard = cardName || sub.reimbursedCard || sub.card || '';
+      const open = Object.keys(h).sort().reverse().filter(ym => h[ym].paidTxId && h[ym].status !== 'company' && (Number(h[ym].reimbAmount) || 0) < (Number(h[ym].paidAmount) || 0));
+      const ym = open.includes(curM) ? curM : (open[0] || curM);
+      const e = h[ym] || {};
+      subHistSet(sub, ym, {
+        status: 'reimbursed',
+        reimbTxIds: (Array.isArray(e.reimbTxIds) ? e.reimbTxIds : []).concat(txId ? [txId] : []),
+        reimbAmount: (Number(e.reimbAmount) || 0) + (Number(amt) || 0),
+        reimbCard: cardName || e.reimbCard || sub.card || ''
+      });
       saveSubs(list);
       return true;
     }
@@ -4916,12 +5067,12 @@
       const list = getSubs();
       const sub = list.find(s => s.id === id);
       if (!sub) return;
-      const txIds = Array.isArray(sub.reimbursedTxIds) ? sub.reimbursedTxIds.slice() : [];
-      const exactReimb = Number(sub.reimbursedAmount) || 0;
-      sub.reimbursedMonth = '';
-      sub.reimbursedAmount = 0;
-      sub.reimbursedTxIds = [];
-      sub.reimbursedCard = '';
+      const curM = monthKeyFromDate(todayJalali());
+      const e = subMonthEntry(sub, curM);
+      if (!e) return;
+      const txIds = Array.isArray(e.reimbTxIds) ? e.reimbTxIds.slice() : [];
+      const exactReimb = Number(e.reimbAmount) || 0;
+      subHistSet(sub, curM, { status: sub.companyCovered ? 'awaiting' : 'personal', reimbTxIds: [], reimbAmount: 0, reimbCard: '' });
       saveSubs(list);
       let deletedCount = 0;
       txIds.forEach(tid => {
@@ -4930,26 +5081,21 @@
           deletedCount++;
         }
       });
-      showToast(deletedCount > 0 ? ('بازپرداخت ' + fmt(exactReimb) + ' ت لغو شد و به حالت پرداخت شخصی برگشت') : 'وضعیت بازپرداخت لغو شد');
+      showToast(deletedCount > 0 ? ('بازپرداخت ' + fmt(exactReimb) + ' ت لغو شد؛ دوباره منتظر بازپرداخت شرکت است') : 'وضعیت بازپرداخت لغو شد');
     }
 
     function unpaySubNow(id) {
       const list = getSubs();
       const sub = list.find(s => s.id === id);
       if (!sub) return;
-      const txId = sub.lastPaidTxId || '';
-      const reimbIds = Array.isArray(sub.reimbursedTxIds) ? sub.reimbursedTxIds.slice() : [];
-      const exactAmt = Number(sub.lastPaidAmount) || 0;
-      const cardName = sub.lastPaidCard || sub.card || '';
+      const curM = monthKeyFromDate(todayJalali());
+      const e = subMonthEntry(sub, curM) || {};
+      const txId = e.paidTxId || '';
+      const reimbIds = Array.isArray(e.reimbTxIds) ? e.reimbTxIds.slice() : [];
+      const exactAmt = Number(e.paidAmount) || 0;
+      const cardName = e.paidCard || sub.card || '';
       const hasTx = txId && state.transactions.some(t => t.id === txId);
-      sub.paidMonth = '';
-      sub.lastPaidTxId = '';
-      sub.lastPaidAmount = 0;
-      sub.lastPaidCard = '';
-      sub.reimbursedMonth = '';
-      sub.reimbursedAmount = 0;
-      sub.reimbursedTxIds = [];
-      sub.reimbursedCard = '';
+      subHistDel(sub, curM);
       saveSubs(list);
       reimbIds.forEach(rid => {
         if (rid && state.transactions.some(t => t.id === rid)) enqueueOp('deleteTransaction', { id: rid }, '');
@@ -4990,7 +5136,8 @@
       if (kpiBox) {
         kpiBox.innerHTML =
           '<div class="kpi-card"><div class="kpi-label">انتخابی (' + toFa(selectedSubs.length) + ' از ' + toFa(subs.length) + ') • ' + perLbl + '</div><div class="kpi-val" style="color:var(--danger);">' + maskAmt(fmt(selMonthly * subsCalcPeriod)) + ' <span style="font-size:10px;">تومان</span></div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">' + (hasCompanySubs ? ('سهم شخصی تو • ' + perLbl) : ('جمع کل • ' + perLbl)) + '</div><div class="kpi-val" style="color:var(--warn);">' + maskAmt(fmt(personalMonthly * subsCalcPeriod)) + ' <span style="font-size:10px;">تومان</span></div></div>';
+          '<div class="kpi-card"><div class="kpi-label">' + (hasCompanySubs ? ('سهم شخصی تو • ' + perLbl) : ('جمع کل • ' + perLbl)) + '</div><div class="kpi-val" style="color:var(--warn);">' + maskAmt(fmt(personalMonthly * subsCalcPeriod)) + ' <span style="font-size:10px;">تومان</span></div></div>' +
+          (getCompanyReceivable() > 0 ? '<div class="kpi-card" style="grid-column:1/-1;"><div class="kpi-label">طلب از شرکت (پرداخت‌شده، هنوز برنگشته)</div><div class="kpi-val" style="color:var(--primary);">' + maskAmt(fmt(getCompanyReceivable())) + ' <span style="font-size:10px;">تومان</span></div></div>' : '');
       }
       if (fxBox) {
         fxBox.innerHTML =
@@ -5014,49 +5161,53 @@
           const toman = subAmountToToman(s);
           const periodAmt = toman * subsCalcPeriod;
           const isFx = s.currency && s.currency !== 'IRT';
-          const isCompanyDirect = s.companyDirectPaidMonth === curM;
-          const isPaid = s.paidMonth === curM;
-          const paidAmt = isCompanyDirect ? 0 : (Number(s.lastPaidAmount) || toman);
-          const reimbAmt = (s.reimbursedMonth === curM) ? (Number(s.reimbursedAmount) || 0) : 0;
-          const isReimbursed = isPaid && !isCompanyDirect && reimbAmt > 0;
-          const netCost = isCompanyDirect ? 0 : Math.max(0, paidAmt - reimbAmt);
-          const isFullyReimbursed = isReimbursed && netCost === 0;
+          const me = subMonthEntry(s, curM);
+          const st = me ? (me.status === 'personal' || me.status === 'company' ? me.status : ((Number(me.reimbAmount) || 0) > 0 ? 'reimbursed' : 'awaiting')) : '';
+          const paidAmt = me ? (Number(me.paidAmount) || toman) : 0;
+          const reimbAmt = me ? (Number(me.reimbAmount) || 0) : 0;
+          const netCost = Math.max(0, paidAmt - reimbAmt);
           const isSel = !subsExcludedIds.has(s.id);
           const dLeft = daysUntilRenewDay(s.renewDay);
           const renewTxt = dLeft === 0 ? 'تمدید امروز!' : (toFa(dLeft) + ' روز تا تمدید');
+          const B = (lbl, fn, col) => '<button type="button" class="mini-btn"' + (col ? ' style="color:' + col + ';"' : '') + ' onclick="' + fn + '(\'' + s.id + '\')">' + lbl + '</button>';
+          const BX = (lbl, code) => '<button type="button" class="mini-btn btn-unpaid-red" onclick="' + code + '">' + lbl + '</button>';
+          const sid = "'" + s.id + "'";
 
-          let statusPill = '';
-          if (isCompanyDirect) statusPill = '<span class="sub-reimb-pill">✓ شرکت پرداخت کرد</span>';
-          else if (isFullyReimbursed) statusPill = '<span class="sub-reimb-pill">✓ بازپرداخت شد</span>';
-          else if (isReimbursed) statusPill = '<span class="sub-partial-pill">سهم تو: ' + maskAmt(fmt(netCost)) + ' ت</span>';
-          else if (isPaid) statusPill = '<span style="font-size:10.5px;color:var(--success);font-weight:700;">✓ پرداخت شخصی</span>';
-
-          let subDetailLine = '';
-          if (isCompanyDirect) {
-            subDetailLine = '<span style="color:var(--primary);font-weight:600;">پرداخت مستقیم شرکت • اثر روی حساب تو: ۰ ت</span>';
-          } else if (isFullyReimbursed) {
-            subDetailLine = '<span style="color:var(--success);font-weight:600;">هزینه خالص تو: ۰ ت</span> • برگشت ' + maskAmt(fmt(reimbAmt)) + ' ت به ' + escapeHtml(s.reimbursedCard || s.lastPaidCard || s.card || 'کارت');
-          } else if (isReimbursed) {
-            subDetailLine = 'پرداخت ' + maskAmt(fmt(paidAmt)) + ' ت • بازپرداخت ' + maskAmt(fmt(reimbAmt)) + ' ت';
-          } else if (isPaid && paidAmt > 0) {
-            subDetailLine = 'کسرشده از حساب تو: ' + maskAmt(fmt(paidAmt)) + ' ت از ' + escapeHtml(s.lastPaidCard || s.card || '');
-          } else {
+          let statusPill = '', subDetailLine = '', primaryBtns = '';
+          if (!st) {
             subDetailLine = 'روز ' + toFa(s.renewDay || 1) + ' (' + renewTxt + ')' + (s.card ? (' • ' + escapeHtml(s.card)) : '');
-          }
-
-          let primaryBtns = '';
-          if (isCompanyDirect) {
-            primaryBtns = '<button type="button" class="mini-btn btn-unpaid-red" onclick="undoSubCompanyDirectPaid(\'' + s.id + '\')">لغو تسویه شرکتی</button>';
-          } else if (isFullyReimbursed) {
-            primaryBtns = '<button type="button" class="mini-btn btn-unpaid-red" onclick="undoSubReimburse(\'' + s.id + '\')">لغو بازپرداخت</button>';
-          } else if (isReimbursed) {
-            primaryBtns = '<div style="display:flex;gap:4px;"><button type="button" class="mini-btn" style="color:var(--primary);border-color:rgba(79,124,255,0.35);" onclick="openReimburseModal(\'sub\',\'' + s.id + '\')">بازپرداخت</button><button type="button" class="mini-btn btn-unpaid-red" onclick="undoSubReimburse(\'' + s.id + '\')">لغو بازپرداخت</button></div>';
-          } else if (isPaid) {
-            primaryBtns = '<div style="display:flex;gap:4px;"><button type="button" class="mini-btn" style="color:var(--primary);border-color:rgba(79,124,255,0.35);" onclick="openReimburseModal(\'sub\',\'' + s.id + '\')">بازپرداخت</button><button type="button" class="mini-btn btn-unpaid-red" onclick="unpaySubNow(\'' + s.id + '\')">پرداخت نشده</button></div>';
-          } else if (s.companyCovered) {
-            primaryBtns = '<div style="display:flex;gap:4px;"><button type="button" class="mini-btn" style="color:var(--primary);border-color:rgba(79,124,255,0.35);" onclick="markSubCompanyDirectPaid(\'' + s.id + '\')">تسویه شرکتی (اثر ۰)</button><button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="paySubNow(\'' + s.id + '\')">پرداخت از حسابم</button></div>';
+            primaryBtns = s.companyCovered
+              ? '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+                  B('شرکت پرداخت کرد', 'markSubCompanyDirectPaid', 'var(--primary)') +
+                  '<button type="button" class="mini-btn" style="color:var(--success);" onclick="paySubNow(' + sid + ',\'awaiting\')">من پرداختم، شرکت برمی‌گرداند</button>' +
+                  '<button type="button" class="mini-btn" onclick="paySubNow(' + sid + ',\'personal\')">شرکت نمی‌پردازد</button>' +
+                '</div>'
+              : '<button type="button" class="mini-btn" style="color:var(--success);" onclick="paySubNow(' + sid + ')">پرداخت شد</button>';
+          } else if (st === 'company') {
+            statusPill = '<span class="sub-reimb-pill">✓ شرکت پرداخت کرد</span>';
+            subDetailLine = '<span style="color:var(--primary);font-weight:600;">نه خرج تو، نه درآمد • اثر روی حساب: ۰ ت</span>';
+            primaryBtns = BX('لغو', 'undoSubCompanyDirectPaid(' + sid + ')');
+          } else if (st === 'awaiting') {
+            statusPill = '<span class="sub-partial-pill">منتظر بازپرداخت</span>';
+            subDetailLine = 'پرداخت ' + maskAmt(fmt(paidAmt)) + ' ت از ' + escapeHtml(me.paidCard || s.card || '') + ' • <span style="color:var(--primary);">طلب از شرکت، خرج تو نیست</span>';
+            primaryBtns = '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+              '<button type="button" class="mini-btn" style="color:var(--primary);" onclick="openReimburseModal(\'sub\',' + sid + ')">بازپرداخت رسید</button>' +
+              B('شرکت نمی‌پردازد', 'setSubCompanyRefusedOn') +
+              BX('لغو پرداخت', 'unpaySubNow(' + sid + ')') + '</div>';
+          } else if (st === 'reimbursed') {
+            statusPill = netCost === 0 ? '<span class="sub-reimb-pill">✓ بازپرداخت شد</span>' : '<span class="sub-partial-pill">سهم تو: ' + maskAmt(fmt(netCost)) + ' ت</span>';
+            subDetailLine = netCost === 0
+              ? '<span style="color:var(--success);font-weight:600;">نه خرج تو، نه درآمد</span> • ' + maskAmt(fmt(reimbAmt)) + ' ت به ' + escapeHtml(me.reimbCard || me.paidCard || s.card || 'کارت') + ' برگشت'
+              : 'پرداخت ' + maskAmt(fmt(paidAmt)) + ' ت • بازپرداخت ' + maskAmt(fmt(reimbAmt)) + ' ت • منتظر ' + maskAmt(fmt(netCost)) + ' ت دیگر';
+            primaryBtns = '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+              (netCost > 0 ? '<button type="button" class="mini-btn" style="color:var(--primary);" onclick="openReimburseModal(\'sub\',' + sid + ')">بازپرداخت بقیه</button>' : '') +
+              BX('لغو بازپرداخت', 'undoSubReimburse(' + sid + ')') + '</div>';
           } else {
-            primaryBtns = '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="paySubNow(\'' + s.id + '\')">پرداخت شد</button>';
+            statusPill = '<span style="font-size:10.5px;color:var(--success);font-weight:700;">✓ پرداخت شد</span>';
+            subDetailLine = 'خرج تو: ' + maskAmt(fmt(paidAmt)) + ' ت از ' + escapeHtml(me.paidCard || s.card || '') + (s.companyCovered ? ' • شرکت این ماه نپرداخت' : '');
+            primaryBtns = '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+              (s.companyCovered ? B('شرکت بالاخره برمی‌گرداند', 'setSubCompanyRefusedOff', 'var(--primary)') : '') +
+              BX('پرداخت نشده', 'unpaySubNow(' + sid + ')') + '</div>';
           }
 
           return '<div class="row-card fintech-item">' +
@@ -5348,33 +5499,29 @@
 
     function reconcileSubsWithTransactions() {
       if (!state || !Array.isArray(state.transactions)) return;
+      // تا وقتی داده سرور نرسیده، چیزی را «حذف‌شده» فرض نکن
+      if (!state.transactions.length) return;
       const list = getSubs();
-      const curM = monthKeyFromDate(todayJalali());
+      const byId = {};
+      state.transactions.forEach(t => { byId[t.id] = t; });
       let changed = false;
-      list.forEach(s => {
-        if (s.paidMonth === curM && s.lastPaidTxId) {
-          const paidTx = state.transactions.find(t => t.id === s.lastPaidTxId);
-          if (!paidTx) {
-            s.paidMonth = ''; s.lastPaidTxId = ''; s.lastPaidAmount = 0; s.lastPaidCard = '';
-            s.reimbursedMonth = ''; s.reimbursedAmount = 0; s.reimbursedTxIds = [];
-            changed = true;
-          } else if (Number(paidTx.amount) !== Number(s.lastPaidAmount)) {
-            s.lastPaidAmount = Number(paidTx.amount) || 0;
-            changed = true;
-          }
-        }
-        if (s.reimbursedMonth === curM && Array.isArray(s.reimbursedTxIds) && s.reimbursedTxIds.length) {
-          const alive = s.reimbursedTxIds.filter(tid => state.transactions.some(t => t.id === tid));
-          const newReimbAmt = alive.reduce((sum, tid) => {
-            const tx = state.transactions.find(t => t.id === tid);
-            return sum + (tx ? (Number(tx.amount) || 0) : 0);
-          }, 0);
-          if (alive.length !== s.reimbursedTxIds.length || newReimbAmt !== (Number(s.reimbursedAmount) || 0)) {
-            s.reimbursedTxIds = alive;
-            s.reimbursedAmount = newReimbAmt;
-            if (!alive.length) s.reimbursedMonth = '';
-            changed = true;
-          }
+      list.forEach(sub => {
+        const h = getSubHistory(sub);
+        const before = JSON.stringify(h);
+        Object.keys(h).forEach(ym => {
+          const e = Object.assign({}, SUB_MONTH_BLANK, h[ym]);
+          if (e.status !== 'company' && e.paidTxId && !byId[e.paidTxId]) { delete h[ym]; return; }
+          if (e.paidTxId && byId[e.paidTxId]) e.paidAmount = Number(byId[e.paidTxId].amount) || 0;
+          const alive = (e.reimbTxIds || []).filter(id => byId[id]);
+          e.reimbTxIds = alive;
+          e.reimbAmount = alive.reduce((a, id) => a + (Number(byId[id].amount) || 0), 0);
+          if (e.status === 'reimbursed' && !alive.length) e.status = sub.companyCovered ? 'awaiting' : 'personal';
+          h[ym] = e;
+        });
+        if (JSON.stringify(h) !== before || !sub.history) {
+          sub.history = h;
+          subSyncLegacy(sub);
+          changed = true;
         }
       });
       if (changed) {
@@ -5464,7 +5611,8 @@
           lBox.innerHTML = '<div class="card empty-state" style="padding:16px;">هنوز مبلغ قفل‌شده‌ای ثبت نشده (مثلاً قسط وام یا دارو).</div>';
         } else {
           lBox.innerHTML = '<div class="tx-group-box">' + bills.map(b => {
-            const paid = b.paidMonth === curM;
+            const dueInf = billDueInfo(b);
+            const paid = dueInf.paid;
             const isLocked = b.locked !== false;
             const accObj = state.accounts.find(a => !a.archived && a.name === b.card);
             const accBal = accObj ? Math.max(0, accObj.currentBalance || 0) : 0;
@@ -5476,7 +5624,7 @@
                     '<span class="fintech-item-title">' + escapeHtml(b.title) + '</span>' +
                     (paid ? '<span class="sub-reimb-pill">✓ پرداخت شد</span>' : (isLocked ? '<span class="sub-partial-pill">قفل روی کارت</span>' : '<span class="sub-co-tag">فقط یادآور</span>')) +
                   '</div>' +
-                  '<div class="fintech-item-sub">کارت ' + escapeHtml(b.card) + ((b.payDay || b.dueDay) ? (' • روز ' + toFa(b.payDay || b.dueDay) + ' ماه') : '') + (deficit > 0 ? (' • <span style="color:var(--danger);font-weight:700;">کسری کارت: ' + maskAmt(fmt(deficit)) + ' ت</span>') : '') + '</div>' +
+                  '<div class="fintech-item-sub">کارت ' + escapeHtml(b.card) + ' • <span style="' + (!paid && dueInf.daysLeft < 0 ? 'color:var(--danger);font-weight:700;' : '') + '">' + billDueTag(dueInf) + '</span>' + (deficit > 0 ? (' • <span style="color:var(--danger);font-weight:700;">کسری کارت: ' + maskAmt(fmt(deficit)) + ' ت</span>') : '') + '</div>' +
                 '</div>' +
                 '<div class="fintech-item-amt" style="color:' + (paid ? 'var(--success)' : 'var(--warn)') + ';">' + maskAmt(fmt(b.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
               '</div>' +
@@ -5646,7 +5794,7 @@
       const calYm = jy + '/' + pad2(jm);
       getLockedBills().forEach(b => {
         if ((Number(b.payDay || b.dueDay) || 15) === jd) {
-          const isPaid = b.paidMonth === calYm;
+          const isPaid = isBillPaid(b, calYm);
           const kLbl = isPaid ? '✓ قسط پرداخت‌شده' : (b.locked === false ? 'یادآور قسط' : 'قفل‌شده');
           bills.push({ kind: kLbl, isPaid: isPaid, isCompany: false, title: b.title + ' (' + b.card + ')', amount: b.amount });
         }
@@ -5661,7 +5809,7 @@
         }
       });
       getReminders().forEach(r => {
-        if (r.dueDate === dStr && !r.done) tasks.push({ kind: 'یادآور', title: r.title, amount: r.amount || 0 });
+        if (r.dueDate === dStr && !r.done && !r.linkedBillId) tasks.push({ kind: 'یادآور', title: r.title, amount: r.amount || 0 });
       });
       const txs = (state.transactions || []).filter(t => t.date === dStr);
       return { bills, tasks, txs };
@@ -5720,41 +5868,28 @@
           tk.title,
           tk.amount ? '<strong style="font-size:12px;white-space:nowrap;">' + maskAmt(fmt(tk.amount)) + ' ت</strong>' : ''
         )));
-        const hiddenTxIds = new Set();
-        const subsAllCal = getSubs();
-        subsAllCal.forEach(s => {
-          const paidTx = selEv.txs.find(t => t.id === s.lastPaidTxId);
-          const rIds = Array.isArray(s.reimbursedTxIds) ? s.reimbursedTxIds : [];
-          const reimbTxs = selEv.txs.filter(t => rIds.includes(t.id));
-          if (paidTx && reimbTxs.length) {
-            const rSum = reimbTxs.reduce((a, b) => a + b.amount, 0);
-            if (rSum >= paidTx.amount) {
-              hiddenTxIds.add(paidTx.id);
-              reimbTxs.forEach(rt => hiddenTxIds.add(rt.id));
-              rows.push(mcalRow('تسویه شرکتی', 'var(--primary)', 'اشتراک ' + s.title + ' (اثر روی حساب: ۰)', '<strong style="font-size:12px;white-space:nowrap;color:var(--muted);">۰ ت</strong>'));
-            }
-          }
-        });
-        selEv.txs.forEach(rtx => {
-          if (hiddenTxIds.has(rtx.id)) return;
-          if (isReimbursementTx(rtx)) {
-            const matchExp = selEv.txs.find(etx => !hiddenTxIds.has(etx.id) && etx.type === 'هزینه' && etx.amount === rtx.amount);
-            if (matchExp) {
-              hiddenTxIds.add(rtx.id);
-              hiddenTxIds.add(matchExp.id);
-              rows.push(mcalRow('تسویه شرکتی', 'var(--primary)', matchExp.notes || rtx.notes || 'بازپرداخت‌شده', '<strong style="font-size:12px;white-space:nowrap;color:var(--muted);">۰ ت</strong>'));
-            }
-          }
-        });
+        const zeroAmt = '<strong style="font-size:12px;white-space:nowrap;color:var(--muted);">۰ ت</strong>';
         selEv.txs.forEach(tx => {
-          if (hiddenTxIds.has(tx.id)) return;
-          const isReimbTx = isReimbursementTx(tx);
-          const isCoReimbExp = isCompanyReimbursedExpenseTx(tx);
-          if (isCoReimbExp) {
-            rows.push(mcalRow('تسویه شرکتی', 'var(--primary)', tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:var(--muted);">۰ ت</strong>'));
+          const link = getCompanyLinkInfo(tx);
+          if (link && link.role === 'paid') {
+            if (link.status === 'reimbursed' && link.covered >= tx.amount) {
+              rows.push(mcalRow('تسویه شرکتی', 'var(--primary)', 'اشتراک ' + link.title + ' — پرداخت و بازپرداخت شد (نه خرج، نه درآمد)', zeroAmt));
+            } else if (link.status === 'awaiting' || link.status === 'reimbursed') {
+              const rest = tx.amount - link.covered;
+              rows.push(mcalRow('طلب از شرکت', 'var(--primary)', 'اشتراک ' + link.title + ' — منتظر بازپرداخت (' + maskAmt(fmt(link.status === 'awaiting' ? tx.amount : tx.amount - link.reimbSum)) + ' ت)', rest > 0 ? '<strong style="font-size:12px;white-space:nowrap;color:var(--danger);">−' + maskAmt(fmt(rest)) + ' ت</strong>' : zeroAmt));
+            } else {
+              rows.push(mcalRow('هزینه', 'var(--danger)', tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:var(--danger);">−' + maskAmt(fmt(tx.amount)) + ' ت</strong>'));
+            }
             return;
           }
-          const lbl = isReimbTx ? 'بازپرداخت شرکتی' : tx.type;
+          if (link && link.role === 'reimb') {
+            // اگر پرداختش هم همین روز است، همان یک ردیف «تسویه شرکتی» کافی است
+            if (selEv.txs.some(x => x.id === link.paidTxId)) return;
+            rows.push(mcalRow('بازپرداخت شرکت', 'var(--primary)', 'اشتراک ' + link.title + ' (جبران پرداخت قبلی — درآمد نیست)', zeroAmt));
+            return;
+          }
+          const isReimbTx = isReimbursementTx(tx);
+          const lbl = isReimbTx ? 'بازپرداخت' : tx.type;
           const col = isReimbTx ? 'var(--primary)' : (tx.type === 'درآمد' ? 'var(--success)' : (tx.type === 'انتقال' ? 'var(--primary)' : 'var(--danger)'));
           const sign = isReimbTx ? '↺ ' : (tx.type === 'درآمد' ? '+' : (tx.type === 'انتقال' ? '⇄ ' : '−'));
           rows.push(mcalRow(lbl, col, tx.notes || tx.category, '<strong style="font-size:12px;white-space:nowrap;color:' + col + ';">' + sign + maskAmt(fmt(tx.amount)) + ' ت</strong>'));
@@ -5776,9 +5911,9 @@
       const heroDeficit = Math.max(0, totalLocked - Math.max(0, totalBal));
       const heroDisp = safeOn ? Math.max(0, totalBal - totalLocked) : totalBal;
       const curM = monthKeyFromDate(todayJalali());
-      const mReimb = state.transactions.filter(x => isReimbursementTx(x) && monthKeyFromDate(x.date) === curM).reduce((s, x) => s + x.amount, 0);
-      const mInc = state.transactions.filter(x => x.type === 'درآمد' && !isReimbursementTx(x) && x.category !== 'قرض و دنگ' && monthKeyFromDate(x.date) === curM).reduce((s, x) => s + x.amount, 0);
-      const mExp = Math.max(0, state.transactions.filter(x => x.type === 'هزینه' && x.category !== 'قرض و دنگ' && monthKeyFromDate(x.date) === curM).reduce((s, x) => s + x.amount, 0) - mReimb);
+      const curMTxs = state.transactions.filter(x => monthKeyFromDate(x.date) === curM);
+      const mInc = realIncomeOf(curMTxs);
+      const mExp = netExpenseOf(curMTxs);
 
       const optAll = document.getElementById('safeOptAll');
       const optFree = document.getElementById('safeOptFree');
@@ -5880,23 +6015,22 @@
       try { localStorage.setItem(CLIENT_ORDER_KEY, JSON.stringify(ids)); } catch (e) {}
       queueCloudExtrasSync('appExtras', getAppExtrasObj());
     }
+    // پیش‌فرض: هر کس بدهی بیشتری دارد بالاتر. اگر کاربر با نگه‌داشتن و کشیدن چیده باشد، همان چیدمان (برای همه کارفرماها) اعمال می‌شود
     function getOrderedClients(list) {
       const order = getSavedClientOrder();
-      const idxMap = {};
-      order.forEach((id, i) => { idxMap[id] = i; });
-      const debtors = (list || []).filter(c => (Number(c.balance) || 0) > 0).sort((a, b) => {
+      const byDebt = (a, b) => {
         const diff = (Number(b.balance) || 0) - (Number(a.balance) || 0);
         if (diff !== 0) return diff;
         return String(a.name || '').localeCompare(String(b.name || ''), 'fa');
-      });
-      const settled = (list || []).filter(c => (Number(c.balance) || 0) <= 0).sort((a, b) => {
-        const hasA = (a.id in idxMap), hasB = (b.id in idxMap);
-        if (hasA && hasB) return idxMap[a.id] - idxMap[b.id];
-        if (hasA && !hasB) return -1;
-        if (!hasA && hasB) return 1;
-        return String(a.name || '').localeCompare(String(b.name || ''), 'fa');
-      });
-      return debtors.concat(settled);
+      };
+      const all = (list || []).slice();
+      if (!order.length) return all.sort(byDebt);
+      const idxMap = {};
+      order.forEach((id, i) => { idxMap[id] = i; });
+      const known = all.filter(c => c.id in idxMap).sort((a, b) => idxMap[a.id] - idxMap[b.id]);
+      // کارفرمای جدید (در چیدمان نیست): بدهکارها بالای لیست، بقیه پایین
+      const fresh = all.filter(c => !(c.id in idxMap)).sort(byDebt);
+      return fresh.filter(c => (Number(c.balance) || 0) > 0).concat(known, fresh.filter(c => (Number(c.balance) || 0) <= 0));
     }
     function resetClientOrderToDebt() {
       saveClientOrder([]);
@@ -5920,7 +6054,8 @@
           const ids = Array.from(box.querySelectorAll('[data-act="openClient"][data-draggable="1"]')).map(el => el.dataset.id).filter(Boolean);
           if (ids.length) {
             saveClientOrder(ids);
-            showToast('چیدمان کارفرماهای تسویه‌شده ذخیره شد');
+            renderClients();
+            showToast('چیدمان کارفرماها ذخیره شد');
           }
         }
         movedOrder = false;
@@ -6009,8 +6144,7 @@
       renderClients();
     }
     function moveClientOrder(id, delta) {
-      const settled = getOrderedClients(state.clients).filter(c => (Number(c.balance) || 0) <= 0);
-      const ids = settled.map(c => c.id);
+      const ids = getOrderedClients(state.clients).map(c => c.id);
       const idx = ids.indexOf(id);
       const next = idx + delta;
       if (idx < 0 || next < 0 || next >= ids.length) return;
@@ -6037,9 +6171,9 @@
         const pkgHtml = prof.monthlyPackageQuota > 0
           ? '<span class="badge ' + (monthVids > prof.monthlyPackageQuota ? 'badge-warn' : 'badge-blue') + '">پکیج: ' + toFa(monthVids) + '/' + toFa(prof.monthlyPackageQuota) + '</span>'
           : '';
-        const isSettledDrag = (Number(c.balance) || 0) <= 0;
-        const settledList = orderedClients.filter(x => (Number(x.balance) || 0) <= 0);
-        const sIdx = isSettledDrag ? settledList.findIndex(x => x.id === c.id) : -1;
+        const isSettledDrag = true;
+        const settledList = orderedClients;
+        const sIdx = cIdx;
         return (
           '<div class="card clickable" data-act="openClient" data-id="' + escapeHtml(c.id) + '" data-draggable="' + (isSettledDrag ? '1' : '0') + '">' +
             '<div class="client-head">' +
@@ -6154,7 +6288,7 @@
       const workInc = scope.filter(t => t.type === 'درآمد' && (t.category === 'درآمد پروژه' || t.client)).reduce((s, t) => s + t.amount, 0);
       const workExp = byCat['تجهیزات و کار'] || 0;
       const billExp = byCat['قسط و قبض'] || 0;
-      const totInc = scope.filter(t => t.type === 'درآمد' && !isReimbursementTx(t) && t.category !== 'قرض و دنگ').reduce((s, t) => s + t.amount, 0);
+      const totInc = realIncomeOf(scope);
       const dailyExp = Math.max(0, netCats.total - workExp - billExp);
       const netAllExp = netCats.total;
       const netSave = totInc - netAllExp;
@@ -6415,7 +6549,7 @@
     function submitBatchShoot(e) {
       e.preventDefault();
       const client = document.getElementById('bClient').value;
-      const date = normalizeDateStr(document.getElementById('bDate').value);
+      const date = normalizeDateStr(document.getElementById('bDate').value, true);
       if (!client || !date) return showToast('کارفرما و تاریخ معتبر (YYYY/MM/DD) وارد کن');
 
       const hours = parseNum(document.getElementById('bHours').value);
@@ -6426,7 +6560,8 @@
       const vCount = Math.min(Math.max(Math.round(parseNum(document.getElementById('bVidCount').value)), 0), 30);
       const vPrefix = normFa(document.getElementById('bVidPrefix').value) || 'ریلز';
       const vPrice = parseNum(document.getElementById('bVidPrice').value);
-      const dueDate = normalizeDateStr(document.getElementById('bDueDate').value);
+      const dueDate = normalizeDateStr(document.getElementById('bDueDate').value, true);
+      if (!dueDate && normFa(document.getElementById('bDueDate').value).trim()) return showToast('تاریخ تحویل معتبر نیست');
       const notes = document.getElementById('bNotes').value.trim();
 
       const items = [];
@@ -6472,8 +6607,9 @@
     function submitWork(e) {
       e.preventDefault();
       const editId = document.getElementById('wEditId').value;
-      const date = normalizeDateStr(document.getElementById('wDate').value);
+      const date = normalizeDateStr(document.getElementById('wDate').value, true);
       if (!date) return showToast('فرمت تاریخ باید YYYY/MM/DD باشد');
+      if (normFa(document.getElementById('wDueDate').value).trim() && !normalizeDateStr(document.getElementById('wDueDate').value, true)) return showToast('تاریخ تحویل معتبر نیست');
       const paidSelf = !editId && document.getElementById('wPaidSelf').checked;
       const payload = {
         id: editId || genId('wk'),
@@ -6484,7 +6620,7 @@
         qty: parseNum(document.getElementById('wQty').value) || 1,
         status: document.getElementById('wStatus').value,
         amount: parseNum(document.getElementById('wAmount').value),
-        dueDate: normalizeDateStr(document.getElementById('wDueDate').value),
+        dueDate: normalizeDateStr(document.getElementById('wDueDate').value, true),
         notes: document.getElementById('wNotes').value.trim(),
         paidFromAccount: paidSelf ? document.getElementById('wPaidCard').value : '',
         linkedTxId: paidSelf ? genId('tx') : ''
@@ -6526,7 +6662,7 @@
     function submitPayment(e) {
       e.preventDefault();
       const editId = document.getElementById('pEditId').value;
-      const date = normalizeDateStr(document.getElementById('pDate').value);
+      const date = normalizeDateStr(document.getElementById('pDate').value, true);
       const amount = parseNum(document.getElementById('pAmount').value);
       const clientName = document.getElementById('pClient').value;
       if (!clientName) return showToast('ابتدا یک کارفرما اضافه کن');
@@ -6583,7 +6719,7 @@
     function submitTx(e) {
       e.preventDefault();
       const editId = document.getElementById('txEditId').value;
-      const date = normalizeDateStr(document.getElementById('txDate').value);
+      const date = normalizeDateStr(document.getElementById('txDate').value, true);
       const amount = parseNum(document.getElementById('txAmount').value);
       if (!date || amount <= 0) return showToast('تاریخ و مبلغ معتبر وارد کن');
       const type = document.getElementById('txType').value;
@@ -6604,7 +6740,7 @@
     function submitTransfer(e) {
       e.preventDefault();
       const editId = document.getElementById('trEditId').value;
-      const date = normalizeDateStr(document.getElementById('trDate').value);
+      const date = normalizeDateStr(document.getElementById('trDate').value, true);
       const fromAcc = document.getElementById('trFrom').value;
       const toAcc = document.getElementById('trTo').value;
       const amount = parseNum(document.getElementById('trAmount').value);
@@ -6888,9 +7024,8 @@
       const pendingVids = works.filter(w => w.type === 'ویدیو' && w.status === 'در حال ادیت').length;
       const salaryInc = txs.filter(t => t.type === 'درآمد' && t.category === 'حقوق ماهانه').reduce((s, t) => s + t.amount, 0);
       const projInc = txs.filter(t => t.type === 'درآمد' && (t.category === 'درآمد پروژه' || t.client)).reduce((s, t) => s + t.amount, 0);
-      const reimbInc = txs.filter(t => isReimbursementTx(t)).reduce((s, t) => s + t.amount, 0);
-      const totalInc = txs.filter(t => t.type === 'درآمد' && !isReimbursementTx(t) && t.category !== 'قرض و دنگ').reduce((s, t) => s + t.amount, 0);
-      const totalExp = Math.max(0, txs.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ').reduce((s, t) => s + t.amount, 0) - reimbInc);
+      const totalInc = realIncomeOf(txs);
+      const totalExp = netExpenseOf(txs);
       const netSave = totalInc - totalExp;
 
       const byClient = {};
@@ -7003,13 +7138,14 @@
       e.preventDefault();
       const title = document.getElementById('remTitle').value.trim();
       const amount = parseNum(document.getElementById('remAmount').value);
-      const dueDate = normalizeDateStr(document.getElementById('remDueDate').value);
+      const dueDate = normalizeDateStr(document.getElementById('remDueDate').value, true);
       const card = document.getElementById('remCard').value;
       const linkVal = (document.getElementById('remLinkRef') || {}).value || '';
       const linkedBillId = linkVal.startsWith('lb:') ? linkVal.slice(3) : '';
       const linkedWorkId = linkVal.startsWith('work:') ? linkVal.slice(5) : '';
       const locked = !linkedBillId && !!(document.getElementById('remLocked') && document.getElementById('remLocked').checked && amount > 0 && card);
-      if (!title || !dueDate) return;
+      if (!title) return showToast('عنوان یادآور را وارد کن');
+      if (!dueDate) return showToast('تاریخ سررسید معتبر نیست (مثلاً ۱۴۰۵/۰۹/۱۵)');
       const list = getReminders();
       list.push({ id: genId('rem'), title, amount, dueDate, card, locked, linkedBillId, linkedWorkId, done: false });
       saveReminders(list);
@@ -7028,7 +7164,7 @@
       if (item.linkedBillId) {
         const curM = monthKeyFromDate(todayJalali());
         const b = getLockedBills().find(x => x.id === item.linkedBillId);
-        if (b && b.paidMonth !== curM && logExpense) {
+        if (b && billUnpaidMonths(b).length && logExpense) {
           payLockedBill(b.id);
           return;
         }
@@ -7067,16 +7203,18 @@
       if (!el) return;
       const curM = monthKeyFromDate(todayJalali());
       const alerts = [];
-      getReminders().filter(r => !r.done && daysUntilJalali(r.dueDate) <= 2).forEach(r => {
+      reconcileLockedBillsWithTransactions();
+      linkDuplicateBillReminders();
+      getReminders().filter(r => !r.done && !r.linkedBillId && daysUntilJalali(r.dueDate) <= 2).forEach(r => {
         alerts.push({ d: daysUntilJalali(r.dueDate), title: r.title, amount: r.amount || 0, act: "switchView('tasks'); setTasksSubTab('reminders');" });
       });
       getSubs().filter(s => s.active !== false && s.paidMonth !== curM).forEach(s => {
         const d = daysUntilRenewDay(s.renewDay);
         if (d <= 2) alerts.push({ d: d, title: (s.companyCovered ? 'تمدید اشتراک شرکتی ' : 'تمدید اشتراک ') + s.title + (s.currency !== 'IRT' ? (' (' + formatSubOrigPrice(s) + ')') : ''), amount: s.companyCovered ? 0 : subAmountToToman(s), act: "switchView('wallet'); setWalletSubTab('subs');" });
       });
-      getLockedBills().filter(b => b.paidMonth !== curM).forEach(b => {
-        const d = daysUntilRenewDay(b.payDay || b.dueDay || 15);
-        if (d <= 2) alerts.push({ d: d, title: 'سررسید ' + b.title, amount: b.amount || 0, act: "switchView('wallet'); setWalletSubTab('plan');" });
+      getLockedBills().forEach(b => {
+        const inf = billDueInfo(b);
+        if (!inf.paid && inf.daysLeft <= 2) alerts.push({ d: inf.daysLeft, title: (inf.daysLeft < 0 ? 'عقب‌افتاده: ' : 'سررسید ') + b.title, amount: (b.amount || 0) * inf.overdueMonths, act: "switchView('wallet'); setWalletSubTab('plan');" });
       });
       if (!alerts.length) { el.innerHTML = ''; return; }
       alerts.sort((a, b) => a.d - b.d);
@@ -7094,9 +7232,10 @@
     function renderReminders() {
       renderTasksTodayFocus();
       const curM = monthKeyFromDate(todayJalali());
-      const monthlyPending = getLockedBills().filter(b => b.paidMonth !== curM).sort((a, b) => daysUntilRenewDay(a.payDay || a.dueDay || 15) - daysUntilRenewDay(b.payDay || b.dueDay || 15));
+      linkDuplicateBillReminders();
+      const monthlyPending = getLockedBills().map(b => Object.assign({}, b, { _inf: billDueInfo(b) })).filter(b => !b._inf.paid).sort((a, b) => a._inf.daysLeft - b._inf.daysLeft);
       const list = getReminders();
-      const pending = list.filter(r => !r.done).sort((a, b) => daysUntilJalali(a.dueDate) - daysUntilJalali(b.dueDate));
+      const pending = list.filter(r => !r.done && !r.linkedBillId).sort((a, b) => daysUntilJalali(a.dueDate) - daysUntilJalali(b.dueDate));
       const totalOpen = monthlyPending.length + pending.length;
       const badge = document.getElementById('remCountBadge');
       if (badge) badge.textContent = totalOpen ? ('(' + toFa(totalOpen) + ')') : '';
@@ -7110,9 +7249,9 @@
       if (monthlyPending.length) {
         out += '<div class="tx-group-date"><span>اقساط ماهانه (همگام با برنامه‌ریز مالی)</span><span>' + toFa(monthlyPending.length) + ' مورد</span></div><div class="tx-group-box">' +
           monthlyPending.map(b => {
-            const d = daysUntilRenewDay(b.payDay || b.dueDay || 15);
-            const col = d === 0 ? 'var(--danger)' : (d <= 3 ? 'var(--warn)' : 'var(--primary)');
-            const tag = d === 0 ? 'سررسید امروز' : (toFa(d) + ' روز تا روز ' + toFa(b.payDay || b.dueDay || 15));
+            const d = b._inf.daysLeft;
+            const col = d <= 0 ? 'var(--danger)' : (d <= 3 ? 'var(--warn)' : 'var(--primary)');
+            const tag = billDueTag(b._inf);
             const isLocked = b.locked !== false;
             return '<div class="row-card fintech-item">' +
               '<div class="fintech-item-top">' +
@@ -7259,6 +7398,8 @@
     function normalizeColloquialNums(txt) {
       let s = ' ' + normFa(txt).replace(/,/g, '').replace(/٬/g, '') + ' ';
       s = s.replace(/(\d+)\s*[/٫]\s*(\d+)(?=\s*(?:میلیون|ملیون|هزار|تومن|تومان|تون))/g, '$1.$2');
+      // اختصار محاوره‌ای: «۲م» / «۲ م» = ۲ میلیون ، «۵۰۰ت» = ۵۰۰ تومن
+      s = s.replace(/(\d+(?:\.\d+)?)\s*م(?=\s|$)/g, '$1 میلیون ').replace(/(\d+(?:\.\d+)?)\s*ت(?=\s|$)/g, '$1 تومن ');
       // تبدیل اعداد حروفی رایج فارسی محاوره‌ای به عدد
       const tens = [
         ['بیست\\s*و\\s*پنج', '25'], ['بیست\\s*و\\s*چهار', '24'], ['بیست\\s*و\\s*سه', '23'], ['بیست\\s*و\\s*دو', '22'], ['بیست\\s*و\\s*یک', '21'],
@@ -7278,6 +7419,10 @@
         .replace(/نیم\s*میلیون/g, ' 500000 تومان ');
       for (const [pat, rep] of tens) {
         s = s.replace(new RegExp('(?:^|\\s)(?:' + pat + ')(?=\\s+(?:میلیون|ملیون|هزار|تومن|تومان|تون|و\\s))', 'g'), ' ' + rep);
+      }
+      // بخش دوم مبلغ ترکیبی بدون واحد: «دو میلیون و پونصد» ، «یک میلیون و دویست»
+      for (const [pat, rep] of tens) {
+        s = s.replace(new RegExp('((?:میلیون|ملیون)\\s*و\\s*)(?:' + pat + ')(?=\\s|$)', 'g'), '$1' + rep + ' ');
       }
       s = s.replace(/\b([1-9]00)\s+و\s+(\d{1,2})\b/g, (_, h, t) => String(parseInt(h, 10) + parseInt(t, 10)));
       return s;
@@ -7301,7 +7446,18 @@
         return val < 5000 ? Math.round(val * 1000) : Math.round(val);
       }
       const mNum = s.match(/\b(\d{4,9})\b/);
-      return mNum ? parseInt(mNum[1], 10) : 0;
+      if (mNum) return parseInt(mNum[1], 10);
+      // عدد ۱ تا ۳ رقمی بدون واحد = هزار تومان («۵۰۰ از بلو ناهار») — به‌جز تعداد، روز، ساعت و تاریخ
+      const cands = [];
+      const reB = /(^|[^\d\/.])(\d{1,3})(?![\d\/.])(?!\s*(?:تا|عدد|روز|ماه|نفر|ساعت|دقیقه|ریلز|ویدیو|کلیپ|قسط|بار|سال|درصد|٪))/g;
+      let mb;
+      while ((mb = reB.exec(s))) {
+        const before = s.slice(Math.max(0, mb.index - 8), mb.index + mb[1].length);
+        if (/(?:روز|ساعت|تاریخ)\s*$/.test(before)) continue;
+        const v = parseInt(mb[2], 10);
+        if (v >= 5) cands.push(v);
+      }
+      return cands.length ? Math.max(...cands) * 1000 : 0;
     }
 
     function shiftJalaliDate(baseStr, deltaDays) {
@@ -7428,7 +7584,7 @@
     }
 
     function parseSingleVoiceClause(rawClause) {
-      const txt = normFa(rawClause).trim();
+      const txt = normFa(rawClause).replace(/پس\s+انداز/g, 'پس‌انداز').trim();
       if (!txt || txt.length < 3) return null;
 
       const d = detectVoiceDate(txt);
@@ -7482,8 +7638,8 @@
       // -۳.۸۲) پرسش کلی اقساط، مبالغ قفل‌شده و یادآورهای این ماه («این ماه چه قسط‌هایی دارم؟» / «چقدر قفل شده؟» / «یادآورهام چیه؟»)
       if (/(?:قسط|اقساط|قفل\s*شده|قفل‌شده|یادآور)/.test(txt) && /(?:چی|چیه|چقد|چقدر|کدوم|کی|دارم|داریم|لیست|نشون|بگو)/.test(txt) && !/(?:ثبت|اضافه|قفل کن|پرداخت شد)/.test(txt)) {
         const curM = monthKeyFromDate(todayJalali());
-        const unpaidBills = getLockedBills().filter(b => b.paidMonth !== curM);
-        const openRems = getReminders().filter(r => !r.done);
+        const unpaidBills = getLockedBills().filter(b => !billDueInfo(b).paid);
+        const openRems = getReminders().filter(r => !r.done && !r.linkedBillId);
         const totLk = getTotalLockedThisMonth();
         if (!unpaidBills.length && !openRems.length) {
           return { kind: 'qa', answer: 'هیچ قسط یا یادآور باز و پرداخت‌نشده‌ای برای این ماه نداری ✓' };
@@ -7562,8 +7718,7 @@
 
         // پ) میانگین خرج روزانه
         if (txt.includes('میانگین')) {
-          const reimb = scope.filter(t => isReimbursementTx(t)).reduce((s, t) => s + t.amount, 0);
-          const exps = Math.max(0, scope.filter(t => t.type === 'هزینه').reduce((s, t) => s + t.amount, 0) - reimb);
+          const exps = netExpenseOf(scope);
           const p = parseJalaliParts(todayStr) || [1405, 1, 1];
           let days = Math.max(1, p[2]);
           if (periodLabel === 'امروز' || periodLabel === 'دیروز') days = 1;
@@ -7603,9 +7758,14 @@
           subjectLbl = 'خرج «' + qCat + '»';
         }
         let total = filtered.reduce((s, t) => s + t.amount, 0);
-        if (!isIncQ && !qCat && !(noteKeyword && noteKeyword.length >= 2)) {
-          const scopeReimb = scope.filter(t => isReimbursementTx(t) && (!matchedAcc || t.toAccount === matchedAcc)).reduce((s, t) => s + t.amount, 0);
-          total = Math.max(0, total - scopeReimb);
+        if (!isIncQ) {
+          // سهم اشتراک شرکتی (منتظر یا بازپرداخت‌شده) خرج تو نیست
+          total = filtered.reduce((s, t) => s + Math.max(0, t.amount - companyCoveredAmount(t)), 0);
+          if (!qCat && !(noteKeyword && noteKeyword.length >= 2)) {
+            const idx = getCompanyLinkIndex();
+            const scopeReimb = scope.filter(t => isReimbursementTx(t) && !idx.reimb[t.id] && (!matchedAcc || t.toAccount === matchedAcc)).reduce((s, t) => s + t.amount, 0);
+            total = Math.max(0, total - scopeReimb);
+          }
         }
         return {
           kind: 'qa',
@@ -7654,9 +7814,9 @@
       if (/(?:وضعیتم چطور|اوضاع مالی|جمع‌بندی|جمع بندی|گزارش کلی|حالم چطور|خلاصه وضعیت)/.test(txt)) {
         const curM = monthKeyFromDate(todayJalali());
         const da = computeDailyAllowance();
-        const mReimb = state.transactions.filter(t => isReimbursementTx(t) && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0);
-        const mInc = state.transactions.filter(t => t.type === 'درآمد' && !isReimbursementTx(t) && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0);
-        const mExp = Math.max(0, state.transactions.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0) - mReimb);
+        const curMTxs = state.transactions.filter(t => monthKeyFromDate(t.date) === curM);
+        const mInc = realIncomeOf(curMTxs);
+        const mExp = netExpenseOf(curMTxs);
         const owed = state.clients.filter(c => c.balance > 0).reduce((s, c) => s + c.balance, 0);
         const dueToday = state.workItems.filter(w => w.status !== 'تحویل شده' && w.status !== 'انجام شده' && w.status !== 'لغو شده' && w.dueDate && daysUntilJalali(w.dueDate) <= 0).length;
         const lines = [
@@ -7685,16 +7845,18 @@
         };
       }
 
-            const isQuestionIntent = /(?:چقدره|چقدر|چنده|چندمه|چندم|چند تا|چندتا|موجودی|طلبکارم|طلب دارم|بدهکار|باید.*بده|می‌خوام|میخوام|چیا دارم|چیاست|چیا هستن|چیا هست|چه کار|چه ویدیو|چه قسط|چه اشتراک|چه روزی|اولویت|در چه حال|گزارش|بیشترین|کمتر|بیشتر از ماه قبل|پیش‌بینی|پیش بینی|آخرین|آخرم|آخر\s|آخر$|چی بود|کی بود|کیه|کی هست|کی تمدید|نرخ دلار|نرخ یورو|نرخ ارز|یادداشت.*چیه|یادداشت.*چی|یادآوری|یادآور|تاریخ امروز|کیا|کدوم|کدام|مونده|پرداخت نشده|حسابام|کارت‌هام|کارتام)/.test(txt)
-        && !/(?:بکن|بذار|بگذار|قفل کن|واریز کن|واریز شد|انتقال بده|ثبت کن|پرداخت شد|اضافه کن)/.test(txt);
+      // «یادآور فردا تمدید دامنه ۵۰۰» = ساختن یادآور، نه پرسش
+      const isReminderCreateIntent = /^(?:یه\s*|یک\s*)?(?:یادآور|یادآوری|یادم\s*بنداز)(?:\s|$)/.test(txt) && !/(?:چی|چیه|چیا|دارم|داریم|کدوم|لیست|نشون|چند)/.test(txt);
+            const isQuestionIntent = /(?:چقدره|چقدر|چنده|چندمه|چندم|چند تا|چندتا|موجودی|طلبکارم|طلب دارم|بدهکار|باید.*بده|می‌خوام|میخوام|چیا دارم|چیاست|چیا هستن|چیا هست|چه کار|چه ویدیو|چه قسط|چه اشتراک|چه روزی|اولویت|در چه حال|گزارش|بیشترین|کمتر|بیشتر از ماه قبل|پیش‌بینی|پیش بینی|آخرین|آخرم|آخر\s|آخر$|چی بود|کی بود|کیه|کی هست|کی تمدید|نرخ دلار|نرخ یورو|نرخ ارز|بدهکاره|بدهکارن|یادداشت.*چیه|یادداشت.*چی|یادآوری|یادآور|تاریخ امروز|کیا|(?<!هر\s?)کدوم|کدام|مونده|پرداخت نشده|حسابام|کارت‌هام|کارتام)/.test(txt)
+        && !/(?:بکن|بذار|بگذار|قفل کن|واریز کن|واریز شد|انتقال بده|ثبت کن|پرداخت شد|اضافه کن)/.test(txt)
+        && !isReminderCreateIntent
+        && !(matchedClient && amt > 0 && /(?:ریلز|ویدیو|کلیپ|ضبط|ریخت|واریز|داد)/.test(txt));
 
       if (isQuestionIntent) {
         const curM = monthKeyFromDate(todayJalali());
         const prevM = prevMonthKey(curM);
         const monthNetExp = (ym) => {
-          const e = state.transactions.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === ym).reduce((s, t) => s + t.amount, 0);
-          const rb = state.transactions.filter(t => isReimbursementTx(t) && monthKeyFromDate(t.date) === ym).reduce((s, t) => s + t.amount, 0);
-          return Math.max(0, e - rb);
+          return netExpenseOf(state.transactions.filter(t => monthKeyFromDate(t.date) === ym));
         };
 
         // ۰) تاریخ امروز («امروز چندمه؟» / «تاریخ امروز چنده؟» / «امروز چه روزیه؟»)
@@ -7813,7 +7975,12 @@
         }
 
         // خ) جمع طلب از همه کارفرماها
-        if (/(?:همه کارفرما|کل طلب|از کارفرماها|جمع طلب|طلب کل|بدهکارا|کیا.*بدهکار|کدوم.*بدهکار|کارفرما.*بدهکار|بهم بدهکارن|بهم بدهکارند)/.test(txt)) {
+        // خ.۰) طلب از شرکت بابت اشتراک‌های شرکتی که خودم پرداخت کردم
+        if (/شرکت/.test(txt) && /(?:طلب|بدهکار|برگردون|بازپرداخت|بده)/.test(txt)) {
+          const rc = getCompanyReceivable();
+          return { kind: 'qa', answer: rc > 0 ? ('طلب تو از شرکت (اشتراک‌هایی که خودت پرداختی و هنوز برنگشته): ' + maskAmt(fmt(rc)) + ' تومان') : 'از شرکت طلبی نداری؛ همه اشتراک‌های شرکتی تسویه شده‌اند ✓', actions: [{ label: 'اشتراک‌ها ←', code: 'openSubs' }] };
+        }
+        if (/(?:همه کارفرما|کل طلب|از کارفرماها|جمع طلب|طلب کل|بدهکارا|کیا.*بدهکار|کی.*بدهکار|کدوم.*بدهکار|کارفرما.*بدهکار|بهم بدهکار|طلب\s*دارم\s*از\s*کی|از\s*کی.*طلب)/.test(txt) && !matchedClient) {
           const debtors = state.clients.filter(c => c.balance > 0).sort((a, b) => b.balance - a.balance);
           if (!debtors.length) return { kind: 'qa', answer: 'از هیچ کارفرمایی طلب نداری؛ همه تسویه هستند ✓' };
           const sum = debtors.reduce((s, c) => s + c.balance, 0);
@@ -7913,16 +8080,15 @@
 
         // ژ) خرج شخصی، خرج یک کارت مشخص، کل خرج، درآمد و سود این ماه
         if (/(?:خرج شخصی|هزینه شخصی)/.test(txt)) {
-          const mReimb = state.transactions.filter(t => isReimbursementTx(t) && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0);
-          const pExp = Math.max(0, state.transactions.filter(t => t.type === 'هزینه' && t.category !== 'تجهیزات و کار' && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0) - mReimb);
+          const pExp = netExpenseOf(state.transactions.filter(t => monthKeyFromDate(t.date) === curM), c => c !== 'تجهیزات و کار');
           return { kind: 'qa', answer: 'خرج شخصی خالص این ماه: ' + maskAmt(fmt(pExp)) + ' تومان' };
         }
         if (matchedAcc && /(?:خرج|هزینه)/.test(txt)) {
-          const cExp = state.transactions.filter(t => t.type === 'هزینه' && t.fromAccount === matchedAcc && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0);
+          const cExp = state.transactions.filter(t => t.type === 'هزینه' && t.fromAccount === matchedAcc && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + Math.max(0, t.amount - companyCoveredAmount(t)), 0);
           return { kind: 'qa', answer: 'خرج این ماه از کارت ' + matchedAcc + ': ' + maskAmt(fmt(cExp)) + ' تومان' };
         }
         if (/(?:درآمد|سود)/.test(txt) && !/(?:آخرین|آخرم|بیشترین)/.test(txt)) {
-          const mInc = state.transactions.filter(t => t.type === 'درآمد' && !isReimbursementTx(t) && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0);
+          const mInc = realIncomeOf(state.transactions.filter(t => monthKeyFromDate(t.date) === curM));
           const mExp = monthNetExp(curM);
           if (/(?:سود)/.test(txt)) return { kind: 'qa', answer: 'پس‌انداز / سود خالص این ماه: ' + maskAmt(fmtSigned(mInc - mExp)) + ' تومان (درآمد: ' + fmt(mInc) + ' | خرج: ' + fmt(mExp) + ')' };
           return { kind: 'qa', answer: 'کل درآمد این ماه: ' + maskAmt(fmt(mInc)) + ' تومان' };
@@ -7967,6 +8133,11 @@
         const subsAll = getSubs();
         const hitSub = subsAll.find(s => txt.includes(normFa(s.title))) || (fuzzyFindName(txt, subsAll.map(s => s.title)) ? subsAll.find(s => s.title === fuzzyFindName(txt, subsAll.map(x => x.title))) : null);
         if (hitSub) {
+          const _curMv = monthKeyFromDate(todayJalali());
+          const _hv = getSubHistory(hitSub);
+          const _openPaid = Object.keys(_hv).some(ym => _hv[ym].paidTxId && _hv[ym].status !== 'company' && (Number(_hv[ym].reimbAmount) || 0) < (Number(_hv[ym].paidAmount) || 0));
+          // من چیزی نپرداخته‌ام → یعنی شرکت مستقیم پرداخت کرده (نه بازپرداخت، نه درآمد)
+          if (hitSub.companyCovered && !_openPaid && !_hv[_curMv]) return { kind: 'subCompany', subId: hitSub.id, title: hitSub.title };
           const rAmt = amt > 0 ? amt : (Number(hitSub.lastPaidAmount) || subAmountToToman(hitSub));
           if (rAmt > 0) {
             return { kind: 'tx', date: d, type: 'درآمد', category: 'بازپرداخت هزینه', amount: rAmt, account: matchedAcc || hitSub.lastPaidCard || hitSub.card || defCard, notes: 'بازپرداخت اشتراک ' + hitSub.title, linkedSubId: hitSub.id };
@@ -8034,7 +8205,7 @@
       if (/(?:قفل کن|قفل|رزرو کن|رزرو)/.test(txt) && amt > 0) {
         const dayM = txt.match(/روز\s*(\d{1,2})/);
         const payDay = dayM ? Math.min(30, Math.max(1, parseInt(dayM[1], 10))) : 15;
-        const title = (' ' + txt + ' ')
+        const title = (' ' + normalizeColloquialNums(txt) + ' ')
           .replace(/(\d+(?:\.\d+)?)\s*(?:میلیون|ملیون|هزار\s*(?:تومان|تومن|تون)?|تومن|تومان|تون)?/g, ' ')
           .replace(/(?:^|\s)(?:یک|یه|دو|سه|چهار|پنج|قفل|کن|رزرو|برای|روی|تو|توی|از|کارت|بانک|بلو|مهر|مسکن|روز|هر\s*ماه)(?=\s|$)/g, ' ')
           .replace(/\s+/g, ' ').trim();
@@ -8077,10 +8248,14 @@
       }
 
       // ۳) انتقال کارت‌به‌کارت
-      if ((txt.includes('انتقال') || txt.includes('کارت به کارت') || txt.includes('کارت‌به‌کارت')) && amt > 0) {
-        const fromM = txt.match(/از\s+(?:کارت\s+|بانک\s+)?([^\s]+)/);
-        const toM = txt.match(/(?:به|تو|توی)\s+(?:کارت\s+|بانک\s+)?([^\s]+)/);
-        const findAcc = (w) => w ? accList.find(a => a.includes(w) || w.includes(a.split(' ')[0])) : '';
+      if (amt > 0 && !matchedClient) {
+        const fromM = txt.match(/از\s+(?:کارت\s+|بانک\s+|حساب\s+)?([^\s]+)/);
+        const toM = txt.match(/(?:به|تو|توی|رو|روی)\s+(?:کارت\s+|بانک\s+|حساب\s+|باکس\s+)?([^\s]+)/);
+        const findAcc = (w) => {
+          if (!w) return '';
+          w = w.replace(/^(?:بلوبانک|بلو\s*بانک)$/, 'بلو');
+          return accList.find(a => a === w) || accList.find(a => a.includes(w) || w.includes(a.split(' ')[0])) || '';
+        };
         const fa = fromM ? findAcc(fromM[1]) : '';
         const ta = toM ? findAcc(toM[1]) : '';
         if (fa && ta && fa !== ta) {
@@ -8089,7 +8264,7 @@
       }
 
       // ۴) دریافتی از کارفرما
-      if (matchedClient && (txt.includes('واریز') || txt.includes('داد') || txt.includes('دریافتی') || txt.includes('تسویه') || txt.includes('پرداخت کرد')) && amt > 0) {
+      if (matchedClient && /(?:واریز|داد|دریافتی|تسویه|پرداخت کرد|ریخت|ریختن|فرستاد|زد به|کارت به کارت کرد)/.test(txt) && !/(?:ریلز|ویدیو|کلیپ)/.test(txt) && amt > 0) {
         return { kind: 'payment', date: d, client: matchedClient, amount: amt, toAccount: defCard, notes: '' };
       }
 
@@ -8250,7 +8425,7 @@
     }
 
     function renderAiPreviewList() {
-      const kindLabels = { work: 'کار / ویدیو', payment: 'دریافتی کارفرما', tx: 'تراکنش مالی', transfer: 'کارت‌به‌کارت', reminder: 'یادآور / قسط', setBalance: 'تنظیم موجودی کارت', lockedBill: '🔒 قفل هزینه ثابت', goal: 'هدف پس‌انداز', sub: 'اشتراک ماهانه', deliverClient: 'ثبت تحویل کار', paySub: 'پرداخت اشتراک', payLocked: 'پرداخت قسط قفل‌شده', clientNote: 'یادداشت کارفرما', undoLastTx: 'حذف آخرین ثبت', editLastTx: 'اصلاح آخرین ثبت', addDebt: 'ثبت قرض / دنگ', settleDebt: 'تسویه قرض', boxAdjust: 'باکس هدف' };
+      const kindLabels = { work: 'کار / ویدیو', payment: 'دریافتی کارفرما', tx: 'تراکنش مالی', transfer: 'کارت‌به‌کارت', reminder: 'یادآور / قسط', setBalance: 'تنظیم موجودی کارت', lockedBill: '🔒 قفل هزینه ثابت', goal: 'هدف پس‌انداز', sub: 'اشتراک ماهانه', deliverClient: 'ثبت تحویل کار', paySub: 'پرداخت اشتراک', subCompany: 'پرداخت شرکتی اشتراک', payLocked: 'پرداخت قسط قفل‌شده', clientNote: 'یادداشت کارفرما', undoLastTx: 'حذف آخرین ثبت', editLastTx: 'اصلاح آخرین ثبت', addDebt: 'ثبت قرض / دنگ', settleDebt: 'تسویه قرض', boxAdjust: 'باکس هدف' };
       const accNames = getOrderedCards(state.accounts.filter(a => !a.archived)).map(a => a.name);
       document.getElementById('aiPreviewList').innerHTML = aiParsedItems.map((it, idx) => {
         const kLbl = kindLabels[it.kind] || it.kind;
@@ -8265,6 +8440,7 @@
         else if (it.kind === 'goal') desc = (it.title || '') + ' • متصل به ' + (it.card || '');
         else if (it.kind === 'sub') desc = (it.title || '') + ' • ' + formatSubOrigPrice(it) + ' • روز ' + toFa(it.renewDay || 1);
         else if (it.kind === 'deliverClient') desc = 'تغییر وضعیت ویدیوهای در حال ادیت ' + (it.client || '') + ' به تحویل‌شده';
+        else if (it.kind === 'subCompany') desc = 'اشتراک «' + (it.title || '') + '» را شرکت مستقیم پرداخت کرد (اثر ۰)';
         else if (it.kind === 'paySub') desc = 'ثبت پرداخت اشتراک «' + (it.title || '') + '» از ' + (it.card || '');
         else if (it.kind === 'payLocked') desc = 'ثبت پرداخت قفل‌شده «' + (it.title || '') + '» از ' + (it.card || '');
         else if (it.kind === 'clientNote') desc = 'یادداشت برای ' + (it.client || '') + ': ' + (it.note || '');
@@ -8387,7 +8563,7 @@
           }
         } else if (it.kind === 'lockedBill' && it.title && Number(it.amount) > 0) {
           const lb = getLockedBills();
-          lb.push({ id: genId('lb'), title: it.title, amount: Number(it.amount), card: it.card || defCard, payDay: it.payDay || 15, locked: true, paidMonth: '' });
+          lb.push({ id: genId('lb'), title: it.title, amount: Number(it.amount), card: it.card || defCard, payDay: it.payDay || 15, locked: true, paidMonth: '', startMonth: monthKeyFromDate(todayJalali()) });
           saveLockedBills(lb);
           count++;
         } else if (it.kind === 'goal' && it.title && Number(it.amount) > 0) {
@@ -8408,6 +8584,9 @@
           }
         } else if (it.kind === 'paySub' && it.subId) {
           paySubNow(it.subId);
+          count++;
+        } else if (it.kind === 'subCompany' && it.subId) {
+          markSubCompanyDirectPaid(it.subId);
           count++;
         } else if (it.kind === 'payLocked' && it.lockId) {
           payLockedBill(it.lockId);
@@ -8635,9 +8814,79 @@
     }
     function getLockedBills() { try { const a = JSON.parse(localStorage.getItem(LOCKED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
     function saveLockedBills(arr) { try { localStorage.setItem(LOCKED_KEY, JSON.stringify(arr)); } catch (e) {} queueCloudExtrasSync('lockedBills', arr); if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane(); }
-    function getActiveLockedBills() {
+    // ==================== v51: قسط ماهانه = یک منبع حقیقت (قفل + یادآور + پرداخت) ====================
+    // b.paidMonths = { 'YYYY/MM': txId } (پرداخت هر ماه جداگانه؛ پرداخت دیرهنگام به ماه خودش ثبت می‌شود)
+    // 'ext:' جلوی txId یعنی تراکنش از جای دیگری (مثلاً پیامک بانک) آمده و با لغو پرداخت حذف نمی‌شود
+    function nextMonthKey(ym) {
+      const pr = String(ym || '').split('/').map(Number);
+      if (!pr[0] || !pr[1]) return ym;
+      return pr[1] === 12 ? ((pr[0] + 1) + '/01') : (pr[0] + '/' + pad2(pr[1] + 1));
+    }
+    function billPaidMonths(b) {
+      const m = (b && b.paidMonths && typeof b.paidMonths === 'object') ? Object.assign({}, b.paidMonths) : {};
+      if (b && b.paidMonth && !m[b.paidMonth]) m[b.paidMonth] = b.lastPaidTxId || 'legacy';
+      return m;
+    }
+    function isBillPaid(b, ym) { return !!billPaidMonths(b)[ym]; }
+    function billDueDateFor(b, ym) {
+      const pr = String(ym).split('/').map(Number);
+      const day = Math.min(jalaliMonthDays(pr[0], pr[1]), Math.max(1, Number(b.payDay || b.dueDay) || 15));
+      return ym + '/' + pad2(day);
+    }
+    // ماه‌های پرداخت‌نشده‌ای که الان باید پرداخت شوند: ماه قبل (اگر عقب افتاده) + ماه جاری
+    function billUnpaidMonths(b) {
       const curM = monthKeyFromDate(todayJalali());
-      return getLockedBills().filter(b => b.locked !== false && b.paidMonth !== curM);
+      const prevM = prevMonthKey(curM);
+      const start = b.startMonth || curM;
+      const out = [];
+      if (prevM >= start && !isBillPaid(b, prevM)) out.push(prevM);
+      if (curM >= start && !isBillPaid(b, curM)) out.push(curM);
+      return out;
+    }
+    // وضعیت سررسید بعدی: { ym, dueDate, daysLeft (منفی = عقب‌افتاده), paid (این ماه پرداخت شده؟), overdueMonths }
+    function billDueInfo(b) {
+      const curM = monthKeyFromDate(todayJalali());
+      const unpaid = billUnpaidMonths(b);
+      if (unpaid.length) {
+        const ym = unpaid[0];
+        const dueDate = billDueDateFor(b, ym);
+        return { ym: ym, dueDate: dueDate, daysLeft: daysUntilJalali(dueDate), paid: false, overdueMonths: unpaid.length };
+      }
+      const ym = (b.startMonth && b.startMonth > curM) ? b.startMonth : nextMonthKey(curM);
+      const dueDate = billDueDateFor(b, ym);
+      return { ym: ym, dueDate: dueDate, daysLeft: daysUntilJalali(dueDate), paid: true, overdueMonths: 0 };
+    }
+    function billDueTag(info) {
+      if (info.paid) return 'پرداخت‌شده ✓ • بعدی ' + toFa(info.dueDate);
+      if (info.daysLeft < 0) return toFa(Math.abs(info.daysLeft)) + ' روز عقب افتاده (' + (JALALI_MONTHS[Number(info.ym.split('/')[1]) - 1] || '') + ')' + (info.overdueMonths > 1 ? ' • ' + toFa(info.overdueMonths) + ' قسط' : '');
+      if (info.daysLeft === 0) return 'سررسید امروز';
+      return toFa(info.daysLeft) + ' روز تا ' + toFa(info.dueDate);
+    }
+    function billLockedAmount(b) {
+      if (b.locked === false || !isCardActiveName(b.card)) return 0;
+      return (Number(b.amount) || 0) * billUnpaidMonths(b).length;
+    }
+    function getActiveLockedBills() {
+      return getLockedBills().filter(b => b.locked !== false && billUnpaidMonths(b).length > 0);
+    }
+    // یادآورهای مستقلی که در واقع همان قسط ماهانه‌اند (مبلغ و کارت یکی، روز یکی یا اسم شبیه) → به قسط وصل می‌شوند تا دوبار شمرده/پرداخت نشوند
+    let __remBillLinked = false;
+    function linkDuplicateBillReminders() {
+      if (__remBillLinked) return;
+      const bills = getLockedBills();
+      const rems = getReminders();
+      if (!bills.length || !rems.length) return;
+      __remBillLinked = true;
+      const words = t => normFa(t || '').split(/\s+/).filter(w => w.length >= 3 && !/^(قسط|وام|بانک|ماهانه)$/.test(w));
+      let changed = false;
+      rems.forEach(r => {
+        if (r.done || r.linkedBillId || r.linkedWorkId || !(Number(r.amount) > 0)) return;
+        const rDay = (parseJalaliParts(r.dueDate) || [])[2];
+        const hit = bills.find(b => Number(b.amount) === Number(r.amount) && (!r.card || !b.card || r.card === b.card) &&
+          (Number(b.payDay || b.dueDay || 15) === rDay || words(r.title).some(w => words(b.title).includes(w))));
+        if (hit) { r.linkedBillId = hit.id; r.locked = false; changed = true; }
+      });
+      if (changed) saveReminders(rems);
     }
     function getLockedReminders() {
       return getReminders().filter(r => !r.done && !r.linkedBillId && !!r.locked && (Number(r.amount) || 0) > 0 && r.card);
@@ -8648,12 +8897,12 @@
     }
     function getLockedForCard(cardName) {
       if (!isCardActiveName(cardName)) return 0;
-      const mSum = getActiveLockedBills().filter(b => b.card === cardName).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const mSum = getLockedBills().filter(b => b.card === cardName).reduce((s, b) => s + billLockedAmount(b), 0);
       const rSum = getLockedReminders().filter(r => r.card === cardName).reduce((s, r) => s + (Number(r.amount) || 0), 0);
       return mSum + rSum;
     }
     function getTotalLockedThisMonth() {
-      const mSum = getActiveLockedBills().filter(b => isCardActiveName(b.card)).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const mSum = getLockedBills().reduce((s, b) => s + billLockedAmount(b), 0);
       const rSum = getLockedReminders().filter(r => isCardActiveName(r.card)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
       return mSum + rSum;
     }
@@ -8662,14 +8911,20 @@
       const list = getLockedBills();
       const curM = monthKeyFromDate(todayJalali());
       let changed = false;
+      if (!state.transactions.length) return;
       list.forEach(b => {
-        if (b.paidMonth === curM && b.lastPaidTxId) {
-          const tx = state.transactions.find(t => t.id === b.lastPaidTxId);
-          if (!tx) {
-            b.paidMonth = '';
-            b.lastPaidTxId = '';
-            changed = true;
-          }
+        const pm = billPaidMonths(b);
+        const before = JSON.stringify(pm);
+        Object.keys(pm).forEach(ym => {
+          const id = String(pm[ym] || '').replace(/^ext:/, '');
+          if (id && id !== 'legacy' && !state.transactions.some(t => t.id === id)) delete pm[ym];
+        });
+        if (!b.startMonth) { b.startMonth = Object.keys(pm).sort()[0] || curM; changed = true; }
+        if (JSON.stringify(pm) !== before || !b.paidMonths) {
+          b.paidMonths = pm;
+          const last = Object.keys(pm).sort().pop() || '';
+          b.paidMonth = last; b.lastPaidTxId = last ? String(pm[last]).replace(/^ext:/, '') : '';
+          changed = true;
         }
       });
       if (changed) {
@@ -8713,12 +8968,14 @@
         return;
       }
       box.innerHTML = list.map(b => {
-        const isPaid = b.paidMonth === curM;
+        const info = billDueInfo(b);
+        const isPaid = info.paid;
         return '<div class="row-card">' +
-          '<div class="row-head"><span class="row-title">🔒 ' + escapeHtml(b.title) + '</span><strong style="color:' + (isPaid ? 'var(--success)' : 'var(--warn)') + ';">' + (isPaid ? 'پرداخت‌شده این ماه ✓' : (maskAmt(fmt(b.amount)) + ' تومان')) + '</strong></div>' +
-          '<div class="row-sub">کارت: ' + escapeHtml(b.card) + ' • روز پرداخت: ' + toFa(b.payDay || 1) + ' هر ماه</div>' +
+          '<div class="row-head"><span class="row-title">' + (b.locked !== false ? '🔒 ' : '') + escapeHtml(b.title) + '</span><strong style="color:' + (isPaid ? 'var(--success)' : 'var(--warn)') + ';">' + (isPaid ? 'پرداخت‌شده این ماه ✓' : (maskAmt(fmt(b.amount)) + ' تومان')) + '</strong></div>' +
+          '<div class="row-sub">کارت: ' + escapeHtml(b.card) + ' • روز ' + toFa(b.payDay || 1) + ' هر ماه • <span style="color:' + (!isPaid && info.daysLeft < 0 ? 'var(--danger)' : 'var(--muted)') + ';">' + billDueTag(info) + '</span></div>' +
           '<div class="btn-row" style="margin-top:7px;">' +
-            (!isPaid ? '<button type="button" class="btn btn-primary btn-sm" onclick="payLockedBill(\'' + escapeHtml(b.id) + '\')">پرداخت شد + کسر از کارت</button>' : '') +
+            (!isPaid ? '<button type="button" class="btn btn-primary btn-sm" onclick="payLockedBill(\'' + escapeHtml(b.id) + '\')">پرداخت شد + کسر از کارت</button>' : '<button type="button" class="mini-btn btn-unpaid-red" onclick="unpayLockedBill(\'' + escapeHtml(b.id) + '\')">پرداخت نشده</button>') +
+            '<button type="button" class="mini-btn" onclick="editLockedBill(\'' + escapeHtml(b.id) + '\')">ویرایش</button>' +
             '<button type="button" class="mini-btn del" onclick="deleteLockedBill(\'' + escapeHtml(b.id) + '\')">حذف</button>' +
           '</div>' +
         '</div>';
@@ -8751,10 +9008,10 @@
         if (idx >= 0) {
           list[idx] = Object.assign({}, list[idx], { title, amount, card, payDay, locked });
         } else {
-          list.push({ id: editId, title, amount, card, payDay, locked, paidMonth: '' });
+          list.push({ id: editId, title, amount, card, payDay, locked, paidMonth: '', startMonth: monthKeyFromDate(todayJalali()) });
         }
       } else {
-        list.push({ id: genId('lb'), title, amount, card, payDay, locked, paidMonth: '' });
+        list.push({ id: genId('lb'), title, amount, card, payDay, locked, paidMonth: '', startMonth: monthKeyFromDate(todayJalali()) });
       }
       saveLockedBills(list);
       document.getElementById('lbEditId').value = '';
@@ -8767,44 +9024,71 @@
       renderReminders();
       showToast(editId ? 'قسط ماهانه ویرایش شد' : (locked ? ('قسط ثبت و روی کارت ' + card + ' قفل شد') : 'قسط ماهانه (بدون قفل موجودی) ثبت شد'));
     }
-    function payLockedBill(id) {
+    // پرداخت قسط — تنها مسیر پرداخت (از لیست، یادآور، صدا، تقویم و پیامک)
+    // opts.txId: تراکنش موجود (مثلاً از پیامک) به‌جای ساخت تراکنش جدید؛ opts.ym: ماه مشخص
+    function payLockedBill(id, opts) {
+      opts = opts || {};
       const curM = monthKeyFromDate(todayJalali());
       const list = getLockedBills();
       const b = list.find(x => x.id === id);
-      if (!b || b.paidMonth === curM) return;
-      const txId = genId('tx');
-      enqueueOp('addTransaction', {
-        id: txId, date: todayJalali(), type: 'هزینه', category: 'قسط و قبض',
-        amount: b.amount, fromAccount: b.card, toAccount: '', notes: b.title
-      }, 'پرداخت قسط ثبت و قفل این ماه آزاد شد');
-      b.paidMonth = curM;
-      b.lastPaidTxId = txId;
+      if (!b) return false;
+      const unpaid = billUnpaidMonths(b);
+      const ym = opts.ym || unpaid[0] || '';
+      if (!ym || isBillPaid(b, ym)) { showToast('قسط «' + b.title + '» این ماه قبلاً پرداخت شده'); return false; }
+      let txRef = '';
+      if (opts.txId) {
+        txRef = 'ext:' + opts.txId;
+      } else {
+        const txId = genId('tx');
+        const mName = JALALI_MONTHS[Number(ym.split('/')[1]) - 1] || '';
+        enqueueOp('addTransaction', {
+          id: txId, date: todayJalali(), type: 'هزینه', category: 'قسط و قبض',
+          amount: b.amount, fromAccount: b.card, toAccount: '', client: '', notes: b.title + (ym !== curM ? (' (قسط ' + mName + ')') : '')
+        }, ym !== curM ? ('قسط ' + mName + ' «' + b.title + '» پرداخت شد') : 'پرداخت قسط ثبت و قفل این ماه آزاد شد');
+        txRef = txId;
+      }
+      const pm = billPaidMonths(b);
+      pm[ym] = txRef;
+      b.paidMonths = pm;
+      b.paidMonth = Object.keys(pm).sort().pop();
+      b.lastPaidTxId = String(pm[b.paidMonth]).replace(/^ext:/, '');
+      if (!b.startMonth) b.startMonth = ym;
       saveLockedBills(list);
+      // یادآورهای متصل به این قسط (تا همین ماه) هم انجام‌شده می‌شوند
       const rems = getReminders();
       let remChanged = false;
       rems.forEach(r => {
-        if (!r.done && r.linkedBillId === b.id && monthKeyFromDate(r.dueDate) === curM) {
-          r.done = true; remChanged = true;
-        }
+        if (!r.done && r.linkedBillId === b.id && monthKeyFromDate(r.dueDate) <= ym) { r.done = true; remChanged = true; }
       });
       if (remChanged) saveReminders(rems);
+      if (opts.txId) showToast('قسط «' + b.title + '» با همین تراکنش پرداخت‌شده علامت خورد');
       renderLockedBillsList();
       renderHome();
       renderReminders();
       renderHomeDueBanner();
+      return true;
     }
     function unpayLockedBill(id) {
       const list = getLockedBills();
       const b = list.find(x => x.id === id);
       if (!b) return;
-      const txId = b.lastPaidTxId || '';
-      b.paidMonth = '';
-      b.lastPaidTxId = '';
+      const pm = billPaidMonths(b);
+      const ym = Object.keys(pm).sort().pop();
+      if (!ym) return;
+      const ref = String(pm[ym] || '');
+      delete pm[ym];
+      b.paidMonths = pm;
+      b.paidMonth = Object.keys(pm).sort().pop() || '';
+      b.lastPaidTxId = b.paidMonth ? String(pm[b.paidMonth]).replace(/^ext:/, '') : '';
       saveLockedBills(list);
-      if (txId && state.transactions.some(t => t.id === txId)) {
-        enqueueOp('deleteTransaction', { id: txId }, 'پرداخت قسط لغو و مبلغ به کارت برگشت');
+      const rems = getReminders();
+      let rc = false;
+      rems.forEach(r => { if (r.done && r.linkedBillId === b.id && monthKeyFromDate(r.dueDate) === ym) { r.done = false; rc = true; } });
+      if (rc) saveReminders(rems);
+      if (!ref.startsWith('ext:') && ref !== 'legacy' && state.transactions.some(t => t.id === ref)) {
+        enqueueOp('deleteTransaction', { id: ref }, 'پرداخت قسط لغو و مبلغ به کارت برگشت');
       } else {
-        showToast('وضعیت پرداخت قسط لغو شد');
+        showToast(ref.startsWith('ext:') ? 'قسط پرداخت‌نشده شد (تراکنش بانکی خودش باقی ماند)' : 'وضعیت پرداخت قسط لغو شد');
       }
       renderLockedBillsList();
       renderHome();
@@ -8813,6 +9097,8 @@
     }
     function deleteLockedBill(id) {
       saveLockedBills(getLockedBills().filter(x => x.id !== id));
+      const rems = getReminders();
+      if (rems.some(r => r.linkedBillId === id)) saveReminders(rems.map(r => r.linkedBillId === id ? Object.assign({}, r, { linkedBillId: '' }) : r));
       renderLockedBillsList();
       renderHome();
       renderReminders();
@@ -9014,6 +9300,402 @@
       } catch (e) {}
     }
 
+    // ==================== v50: ورود تراکنش از پیامک بانک (چسباندن / اشتراک‌گذاری) ====================
+    const SMS_SEEN_KEY = 'jib_sms_seen_v1';      // اثرانگشت پیامک‌های ثبت‌شده (ضد تکرار)
+    const SMS_MAP_KEY = 'jib_sms_acc_map_v1';    // یادگیری: بانک + ۴ رقم آخر → نام کارت در Jib
+    const SMS_DRAFT_KEY = 'jib_sms_draft_v1';    // متن چسبانده‌شده تا بسته‌شدن اپ گم نشود
+    let smsItems = [];
+
+    function smsGetJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; } }
+    function smsSetJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+    function getSmsSeen() { const a = smsGetJson(SMS_SEEN_KEY, []); return Array.isArray(a) ? a : []; }
+    function getSmsAccMap() { const m = smsGetJson(SMS_MAP_KEY, {}); return (m && typeof m === 'object') ? m : {}; }
+    // سرنخ پیامک‌های رمز (مبلغ، کارت مقصد، پذیرنده) تا ۴۸ ساعت نگه داشته می‌شود؛ خود رمز هرگز ذخیره نمی‌شود
+    const SMS_HINT_KEY = 'jib_sms_hints_v1';
+    function getSmsHints() {
+      const a = smsGetJson(SMS_HINT_KEY, []);
+      const now = Date.now();
+      return (Array.isArray(a) ? a : []).filter(h => h && h.amount > 0 && now - (h.ts || 0) < 48 * 3600 * 1000);
+    }
+    function addSmsHints(list) {
+      if (!list.length) return;
+      const all = getSmsHints();
+      list.forEach(h => { if (!all.some(x => x.fp === h.fp)) all.push(h); });
+      smsSetJson(SMS_HINT_KEY, all.slice(-40));
+    }
+    // کارمزد مجاز بین مبلغ رمز/واریز و برداشت واقعی: حداکثر ۱٪ و حداکثر ۵۰ هزار تومان
+    function smsFeeOk(outAmt, baseAmt) { const d = outAmt - baseAmt; return d >= 0 && d <= Math.min(50000, Math.round(baseAmt * 0.01)); }
+    function smsAccountByCardTail(tail) {
+      if (!tail) return '';
+      const hits = state.accounts.filter(a => !a.archived && toEn(a.cardNumber || '').replace(/\D/g, '').slice(-4) === tail);
+      return hits.length === 1 ? hits[0].name : '';
+    }
+
+    function openSmsImport(text) {
+      const inp = document.getElementById('smsInput');
+      if (text) inp.value = text;
+      else if (!inp.value) { try { inp.value = localStorage.getItem(SMS_DRAFT_KEY) || ''; } catch (e) {} }
+      openSheet('smsImportSheet');
+      if (inp.value.trim()) runSmsParse();
+      else { smsItems = []; renderSmsResults(); setTimeout(() => inp.focus(), 80); }
+    }
+    function saveSmsDraft() { try { localStorage.setItem(SMS_DRAFT_KEY, document.getElementById('smsInput').value); } catch (e) {} }
+    function clearSmsImport() {
+      document.getElementById('smsInput').value = '';
+      saveSmsDraft();
+      smsItems = [];
+      renderSmsResults();
+    }
+    async function pasteSmsFromClipboard() {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (!txt || !txt.trim()) return showToast('کلیپ‌بورد خالی است');
+        const inp = document.getElementById('smsInput');
+        inp.value = inp.value.trim() ? (inp.value.trim() + '\n\n' + txt.trim()) : txt.trim();
+        saveSmsDraft();
+        runSmsParse();
+      } catch (e) {
+        showToast('مرورگر اجازه خواندن کلیپ‌بورد را نداد؛ داخل کادر نگه دار و «چسباندن» را بزن');
+      }
+    }
+
+    // تاریخ بدون سال («?/09/12») → سال جاری؛ اگر ماهش بعد از ماه جاری است یعنی سال قبل
+    function smsResolveDate(d) {
+      const today = todayJalali();
+      if (!d) return today;
+      if (d.startsWith('?/')) {
+        const tp = today.split('/').map(Number);
+        const mo = Number(d.slice(2, 4));
+        const y = mo > tp[1] ? tp[0] - 1 : tp[0];
+        return y + d.slice(1);
+      }
+      return normalizeDateStr(d) || today;
+    }
+
+    function smsMatchAccount(r) {
+      const accs = state.accounts.filter(a => !a.archived);
+      const tail = r.cardTail || r.accountTail || '';
+      const map = getSmsAccMap();
+      let learned = map[r.bankKey + '|' + tail] || (tail ? '' : map[r.bankKey + '|']);
+      if (!learned && tail) {
+        // پیامک بدون نام بانک (مثل مهر) یا برعکس: فقط با ۴ رقم آخر، اگر یکتا باشد
+        const hits = [...new Set(Object.keys(map).filter(k => k.split('|')[1] === tail).map(k => map[k]))];
+        if (hits.length === 1) learned = hits[0];
+      }
+      if (learned && accs.some(a => a.name === learned)) return { name: learned, how: 'یادگرفته' };
+      if (r.cardTail) {
+        const byCard = accs.filter(a => toEn(a.cardNumber || '').replace(/\D/g, '').slice(-4) === r.cardTail);
+        if (byCard.length === 1) return { name: byCard[0].name, how: '۴ رقم آخر کارت' };
+      }
+      if (r.bankKey) {
+        const byBank = accs.filter(a => a.type !== 'باکس بلو' && detectIranBankKey(a.name, a.cardNumber) === r.bankKey);
+        if (byBank.length === 1) return { name: byBank[0].name, how: 'نام بانک' };
+        if (byBank.length > 1) return { name: byBank[0].name, how: 'چند کارت از این بانک داری؛ بررسی کن', unsure: true };
+      }
+      return { name: '', how: 'کارت را انتخاب کن', unsure: true };
+    }
+
+    function runSmsParse() {
+      const raw = document.getElementById('smsInput').value;
+      saveSmsDraft();
+      if (!raw.trim()) { smsItems = []; renderSmsResults(); return showToast('اول پیامک را بچسبان'); }
+      if (typeof JibSms === 'undefined') return showToast('ماژول پیامک بارگذاری نشد؛ صفحه را یک‌بار تازه کن');
+      const seen = new Set(getSmsSeen());
+      smsItems = JibSms.parseMany(raw).map(r => {
+        const acc = r.ok ? smsMatchAccount(r) : { name: '', how: '' };
+        const date = smsResolveDate(r.date);
+        const isDupSms = seen.has(r.fingerprint);
+        const similar = r.ok ? state.transactions.find(t =>
+          t.amount === r.amount && t.date === date &&
+          (r.type === 'هزینه' ? t.fromAccount === acc.name : t.toAccount === acc.name)) : null;
+        // واریزی برابر با بدهی یک کارفرما → پیشنهاد اتصال به همان کارفرما
+        let client = '';
+        if (r.type === 'درآمد') {
+          const exact = state.clients.filter(c => c.balance > 0 && c.balance === r.amount);
+          if (exact.length === 1) client = exact[0].name;
+        }
+        const category = smsGuessCategory(r, client);
+        return {
+          r: r, include: r.ok && !isDupSms, type: r.type, amount: r.amount, account: acc.name, accHow: acc.how, accUnsure: !!acc.unsure,
+          date: date, category: category, client: client, note: r.description || '', dupSms: isDupSms, similar: !!similar,
+          pairWith: -1, asTransfer: false, trTo: '', fee: 0, hintText: '', billId: '', asBill: false
+        };
+      });
+      addSmsHints(smsItems.filter(it => it.r.otpHint).map(it => Object.assign({ fp: it.r.fingerprint, ts: Date.now() }, it.r.otpHint)));
+      smsPairTransfers();
+      smsApplyHints();
+      smsMatchBills();
+      renderSmsResults();
+    }
+
+    // دسته پیشنهادی بر اساس نوع جزئی تراکنش (وام، حقوق، سود…) و متن
+    function smsGuessCategory(r, client) {
+      if (r.type === 'هزینه') {
+        if (r.kind === 'loan' || r.kind === 'fee') return 'قسط و قبض';
+        return inferExpenseCategoryFromText(r.description) || 'سایر';
+      }
+      if (client) return 'درآمد پروژه';
+      if (r.kind === 'salary') return 'حقوق ماهانه';
+      if (r.kind === 'profit') return 'سود بانکی';
+      return 'درآمد متفرقه';
+    }
+
+    // یک برداشت و یک واریز هم‌مبلغ در یک روز روی دو کارت خودت → احتمالاً جابه‌جایی بین حساب‌های خودت است، نه خرج و درآمد
+    function smsPairTransfers() {
+      smsItems.forEach((a, i) => {
+        if (!a.r.ok || a.type !== 'هزینه' || a.pairWith >= 0) return;
+        const j = smsItems.findIndex((b, k) => k !== i && b.r.ok && b.type === 'درآمد' && b.pairWith < 0 && !b.client &&
+          smsFeeOk(a.amount, b.amount) && b.date === a.date && (!a.account || !b.account || a.account !== b.account));
+        if (j < 0) return;
+        a.pairWith = j; smsItems[j].pairWith = i;
+        a.asTransfer = smsItems[j].asTransfer = true;
+        a.fee = a.amount - smsItems[j].amount;
+      });
+    }
+
+    // برداشتی که قبلش پیامک رمز آمده: «انتقال به کارت خودت» → انتقال، «خرید از فلان‌جا» → توضیح و دسته
+    function smsApplyHints() {
+      const hints = getSmsHints();
+      smsItems.forEach(it => {
+        if (!it.r.ok || it.type !== 'هزینه' || it.pairWith >= 0) return;
+        const cands = hints.filter(h => smsFeeOk(it.amount, h.amount)).sort((x, y) => (it.amount - x.amount) - (it.amount - y.amount));
+        const h = cands[0];
+        if (!h) return;
+        if (h.kind === 'transfer') {
+          const own = smsAccountByCardTail(h.toCardTail);
+          if (own && own !== it.account) {
+            it.asTransfer = true; it.trTo = own; it.fee = it.amount - h.amount;
+            it.hintText = 'طبق پیامک رمز: انتقال به کارت ' + toFa(h.toCardTail) + ' (' + own + ')';
+          } else if (h.toCardTail) {
+            it.hintText = 'طبق پیامک رمز: انتقال به کارت ' + toFa(h.toCardTail);
+            if (!it.note) it.note = 'انتقال به کارت ' + h.toCardTail;
+            if (it.amount - h.amount > 0) it.fee = it.amount - h.amount;
+          }
+        } else if (h.kind === 'purchase' && h.merchant) {
+          it.hintText = 'طبق پیامک رمز: خرید از ' + h.merchant;
+          if (!it.note) it.note = h.merchant;
+          if (it.category === 'سایر') it.category = inferExpenseCategoryFromText(h.merchant) || 'سایر';
+          if (it.amount - h.amount > 0) it.fee = it.amount - h.amount;
+        }
+      });
+    }
+
+    // برداشتی که با قسط پرداخت‌نشده جور است (مبلغ برابر یا با کارمزد کم، روی همان کارت) → همان تراکنش، قسط را پرداخت‌شده می‌کند
+    function smsMatchBills() {
+      const used = new Set();
+      smsItems.forEach(it => {
+        if (!it.r.ok || it.type !== 'هزینه' || it.asTransfer) return;
+        const b = getLockedBills().find(x => !used.has(x.id) && billUnpaidMonths(x).length && smsFeeOk(it.amount, Number(x.amount) || 0) && (!it.account || !x.card || x.card === it.account));
+        if (!b) return;
+        used.add(b.id);
+        it.billId = b.id; it.asBill = true;
+        it.category = 'قسط و قبض';
+        if (!it.note || it.r.kind !== 'loan') it.note = b.title;
+        if (!it.account && b.card) { it.account = b.card; it.accHow = 'کارت قسط'; it.accUnsure = false; }
+      });
+    }
+    function smsToggleBill(i, on) { const it = smsItems[i]; if (it) { it.asBill = !!on; renderSmsResults(); } }
+
+    function smsToggleTransfer(i, on) {
+      const a = smsItems[i];
+      if (!a) return;
+      if (a.pairWith < 0) { if (a.trTo) a.asTransfer = !!on; renderSmsResults(); return; }
+      a.asTransfer = smsItems[a.pairWith].asTransfer = !!on;
+      renderSmsResults();
+    }
+
+    function smsSetField(idx, field, val) {
+      const it = smsItems[idx];
+      if (!it) return;
+      if (field === 'amount') it.amount = parseNum(val);
+      else if (field === 'include') it.include = !!val;
+      else if (field === 'type') {
+        it.type = val;
+        it.client = '';
+        it.category = smsGuessCategory(Object.assign({}, it.r, { type: val, description: it.note }), '');
+        if (it.pairWith >= 0) { const o = smsItems[it.pairWith]; if (o) { o.pairWith = -1; o.asTransfer = false; } it.pairWith = -1; it.asTransfer = false; }
+        renderSmsResults();
+        return;
+      } else if (field === 'client') {
+        it.client = val;
+        if (val) it.category = 'درآمد پروژه';
+        renderSmsResults();
+        return;
+      } else if (field === 'account') { it.account = val; it.accUnsure = false; it.accHow = 'انتخاب دستی'; renderSmsResults(); return; }
+      else it[field] = val;
+      updateSmsCommitBtn();
+    }
+
+    function updateSmsCommitBtn() {
+      const n = smsItems.filter(it => it.include && it.r.ok).length;
+      const btn = document.getElementById('smsCommitBtn');
+      btn.style.display = smsItems.some(it => it.r.ok) ? 'block' : 'none';
+      btn.textContent = n ? ('ثبت ' + toFa(n) + ' تراکنش انتخاب‌شده') : 'موردی انتخاب نشده';
+      btn.disabled = !n;
+    }
+
+    function renderSmsResults() {
+      const box = document.getElementById('smsResults');
+      const sum = document.getElementById('smsSummary');
+      if (!smsItems.length) { box.innerHTML = ''; sum.style.display = 'none'; updateSmsCommitBtn(); return; }
+      const okN = smsItems.filter(it => it.r.ok).length;
+      const otpN = smsItems.filter(it => it.r.ignored === 'otp').length;
+      sum.style.display = 'block';
+      sum.textContent = toFa(smsItems.length) + ' پیامک • ' + toFa(okN) + ' تراکنش شناسایی شد' + (otpN ? ' • ' + toFa(otpN) + ' پیامک رمز نادیده گرفته شد' : '');
+
+      const accs = state.accounts.filter(a => !a.archived);
+      box.innerHTML = smsItems.map((it, i) => {
+        const r = it.r;
+        if (!r.ok) {
+          if (r.ignored === 'balance-only') {
+            const m = smsMatchAccount(r);
+            const acc = m.name ? state.accounts.find(a => a.name === m.name) : null;
+            const diff = acc ? r.balance - acc.currentBalance : 0;
+            return '<div class="row-card sms-card sms-bad">' +
+              '<div class="row-sub" style="font-weight:700;">' + escapeHtml((r.bankName || 'بانک') + ' • فقط اعلام مانده') + '</div>' +
+              '<div class="row-sub" style="margin-top:4px;color:' + (!acc ? 'var(--muted)' : (diff === 0 ? 'var(--success)' : 'var(--warn)')) + ';">' +
+                'مانده طبق پیامک: ' + maskAmt(fmtSigned(r.balance)) +
+                (acc ? ' • ' + escapeHtml(acc.name) + ' در Jib: ' + maskAmt(fmtSigned(acc.currentBalance)) + (diff === 0 ? ' ✓' : ' (اختلاف ' + maskAmt(fmtSigned(diff)) + ')') : ' • کارت این بانک پیدا نشد') +
+              '</div>' +
+              '<details class="sms-details"><summary>متن پیامک</summary><div class="sms-raw">' + escapeHtml(r.raw) + '</div></details>' +
+            '</div>';
+          }
+          const why = r.ignored === 'otp' ? ((r.reasons[0] || 'پیامک رمز/کد تایید') + ' — نادیده گرفته شد') : (r.reasons.join(' • ') || 'قابل تشخیص نبود');
+          return '<div class="row-card sms-card sms-bad">' +
+            '<div class="row-sub" style="font-weight:700;color:' + (r.ignored === 'otp' ? 'var(--muted)' : 'var(--warn)') + ';">' + escapeHtml(why) + '</div>' +
+            '<div class="sms-raw">' + escapeHtml(r.raw) + '</div>' +
+          '</div>';
+        }
+        const isExp = it.type === 'هزینه';
+        const accOpts = '<option value="">— انتخاب کارت —</option>' + accs.map(a => '<option value="' + escapeHtml(a.name) + '"' + (a.name === it.account ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>').join('');
+        const cats = isExp ? getExpenseCats() : getIncomeCats();
+        const catOpts = cats.map(c => '<option value="' + escapeHtml(c) + '"' + (c === it.category ? ' selected' : '') + '>' + escapeHtml(c) + '</option>').join('');
+        const clientOpts = '<option value="">درآمد عادی (بدون کارفرما)</option>' + state.clients.map(c =>
+          '<option value="' + escapeHtml(c.name) + '"' + (c.name === it.client ? ' selected' : '') + '>' + escapeHtml(c.name) + (c.balance > 0 ? ' — بدهی ' + fmt(c.balance) : '') + '</option>').join('');
+
+        const pair = it.pairWith >= 0 ? smsItems[it.pairWith] : null;
+        const isTrHalf = !!(pair && it.asTransfer);
+        let trHtml = '';
+        if (!pair && it.trTo) {
+          trHtml = '<label class="sms-inc" style="margin-top:6px;font-size:12px;color:var(--primary);">' +
+            '<input type="checkbox" ' + (it.asTransfer ? 'checked' : '') + ' onchange="smsToggleTransfer(' + i + ', this.checked)" />' +
+            '<span>⇄ جابه‌جایی بین حساب‌های خودم (' + escapeHtml(it.account || '؟') + ' ← ' + escapeHtml(it.trTo) + ')</span></label>';
+        }
+        if (pair) {
+          const fromN = isExp ? it.account : pair.account, toN = isExp ? pair.account : it.account;
+          trHtml = '<label class="sms-inc" style="margin-top:6px;font-size:12px;color:var(--primary);">' +
+            '<input type="checkbox" ' + (it.asTransfer ? 'checked' : '') + ' onchange="smsToggleTransfer(' + i + ', this.checked)" />' +
+            '<span>⇄ جابه‌جایی بین حساب‌های خودم' + (it.asTransfer ? ' (' + escapeHtml(fromN || '؟') + ' ← ' + escapeHtml(toN || '؟') + ')' : '') + ' — با پیامک ' + toFa(it.pairWith + 1) + '</span></label>';
+        }
+        const billObj = it.billId ? getLockedBills().find(x => x.id === it.billId) : null;
+        const billHtml = billObj ? '<label class="sms-inc" style="margin-top:6px;font-size:12px;color:var(--success);">' +
+            '<input type="checkbox" ' + (it.asBill ? 'checked' : '') + ' onchange="smsToggleBill(' + i + ', this.checked)" />' +
+            '<span>پرداخت قسط «' + escapeHtml(billObj.title) + '» (' + billDueTag(billDueInfo(billObj)) + ')</span></label>' : '';
+        const infoHtml = billHtml + (it.hintText ? '<div class="row-sub" style="margin-top:4px;">💡 ' + escapeHtml(it.hintText) + '</div>' : '') +
+          (it.fee > 0 && isExp && it.asTransfer ? '<div class="row-sub" style="margin-top:2px;">کارمزد ' + maskAmt(fmt(it.fee)) + ' جدا ثبت می‌شود</div>' : '');
+        const warns = [];
+        if (it.dupSms) warns.push('این پیامک قبلاً ثبت شده است');
+        else if (it.similar) warns.push('تراکنشی با همین مبلغ و تاریخ روی این کارت داری؛ شاید تکراری باشد');
+        if (it.accUnsure) warns.push(it.accHow);
+        r.reasons.forEach(x => warns.push(x));
+
+        let balHtml = '';
+        if (r.balance !== null && it.account) {
+          const acc = state.accounts.find(a => a.name === it.account);
+          if (acc) {
+            const after = acc.currentBalance + (isExp ? -it.amount : it.amount);
+            const diff = r.balance - after;
+            balHtml = '<div class="row-sub" style="margin-top:4px;color:' + (diff === 0 ? 'var(--success)' : 'var(--warn)') + ';">' +
+              'مانده طبق پیامک: ' + maskAmt(fmtSigned(r.balance)) + ' • در Jib بعد از ثبت: ' + maskAmt(fmtSigned(after)) +
+              (diff === 0 ? ' ✓' : ' (اختلاف ' + maskAmt(fmtSigned(diff)) + ')') + '</div>';
+          }
+        }
+
+        return '<div class="row-card sms-card' + (it.include ? '' : ' sms-off') + '">' +
+          '<div class="row-top" style="align-items:center;">' +
+            '<label class="sms-inc"><input type="checkbox" ' + (it.include ? 'checked' : '') + ' onchange="smsSetField(' + i + ',\'include\',this.checked); this.closest(\'.sms-card\').classList.toggle(\'sms-off\', !this.checked)" />' +
+              '<span>' + escapeHtml(r.bankName || 'بانک نامشخص') + (r.cardTail ? ' • کارت ' + toFa(r.cardTail) : (r.accountTail ? ' • حساب ' + toFa(r.accountTail) : '')) + '</span></label>' +
+            '<div class="pills sms-type">' +
+              '<button type="button" class="pill' + (isExp ? ' active' : '') + '" onclick="smsSetField(' + i + ',\'type\',\'هزینه\')">خرج</button>' +
+              '<button type="button" class="pill' + (!isExp ? ' active' : '') + '" onclick="smsSetField(' + i + ',\'type\',\'درآمد\')">واریز</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="two-col" style="margin-top:8px;">' +
+            '<input type="text" inputmode="numeric" class="input" dir="ltr" value="' + (it.amount ? it.amount.toLocaleString('en-US') : '') + '" oninput="formatMoneyInput(this); smsSetField(' + i + ',\'amount\',this.value)" />' +
+            '<input type="text" class="input" dir="ltr" value="' + escapeHtml(it.date) + '" onchange="smsSetField(' + i + ',\'date\',this.value)" />' +
+          '</div>' +
+          '<div class="two-col" style="margin-top:6px;">' +
+            '<select onchange="smsSetField(' + i + ',\'account\',this.value)">' + accOpts + '</select>' +
+            (isTrHalf ? '<div class="row-sub" style="align-self:center;">انتقال (بدون دسته)</div>'
+              : (isExp || !it.client ? '<select onchange="smsSetField(' + i + ',\'category\',this.value)">' + catOpts + '</select>' : '<div class="row-sub" style="align-self:center;">ثبت به‌عنوان دریافتی کارفرما</div>')) +
+          '</div>' +
+          (!isExp && !isTrHalf ? '<select style="margin-top:6px;" onchange="smsSetField(' + i + ',\'client\',this.value)">' + clientOpts + '</select>' : '') +
+          trHtml + infoHtml +
+          '<input type="text" class="input" style="margin-top:6px;" placeholder="توضیح (اختیاری)" value="' + escapeHtml(it.note) + '" oninput="smsSetField(' + i + ',\'note\',this.value)" />' +
+          balHtml +
+          (warns.length ? '<div class="row-sub" style="margin-top:4px;color:var(--warn);">⚠ ' + warns.map(escapeHtml).join(' • ') + '</div>' : '') +
+          '<details class="sms-details"><summary>متن پیامک</summary><div class="sms-raw">' + escapeHtml(r.raw) + '</div></details>' +
+        '</div>';
+      }).join('');
+      updateSmsCommitBtn();
+    }
+
+    function commitSmsItems() {
+      const chosen = smsItems.filter(it => it.include && it.r.ok);
+      if (!chosen.length) return showToast('موردی برای ثبت انتخاب نشده');
+      const bad = chosen.find(it => !it.account || !(it.amount > 0) || !normalizeDateStr(it.date));
+      if (bad) return showToast('برای همه موارد انتخاب‌شده کارت، مبلغ و تاریخ معتبر لازم است');
+      const badTr = chosen.find(it => it.asTransfer && it.type === 'هزینه' && (!smsItems[it.pairWith] || !smsItems[it.pairWith].include || smsItems[it.pairWith].account === it.account));
+      if (chosen.some(it => it.asTransfer && it.trTo && it.pairWith < 0 && it.trTo === it.account)) return showToast('کارت مبدأ و مقصد انتقال نباید یکی باشد');
+      if (badTr) return showToast('برای انتقال، هر دو پیامک باید تیک داشته باشند و کارت مبدأ و مقصد فرق کنند');
+
+      const seen = getSmsSeen();
+      const map = getSmsAccMap();
+      chosen.forEach(it => {
+        const date = normalizeDateStr(it.date);
+        const note = (it.note || '').trim();
+        const pair = it.asTransfer ? smsItems[it.pairWith] : null;
+        if (pair && it.type === 'درآمد' && pair.include) {
+          // نیمه واریز انتقال: تراکنش را نیمه برداشت ثبت می‌کند
+        } else if (pair || (it.asTransfer && it.trTo)) {
+          const toName = pair ? pair.account : it.trTo;
+          const toObj = state.accounts.find(a => a.name === toName);
+          const fee = it.fee > 0 ? it.fee : 0;
+          enqueueOp('addTransaction', {
+            id: genId('tx'), date: date, type: 'انتقال', category: (toObj && toObj.type === 'باکس بلو') ? 'انتقال به باکس' : 'کارت به کارت',
+            fromAccount: it.account, toAccount: toName, client: '', amount: it.amount - fee, notes: note || 'انتقال (از پیامک بانک)'
+          });
+          if (fee) enqueueOp('addTransaction', {
+            id: genId('tx'), date: date, type: 'هزینه', category: 'سایر', fromAccount: it.account, toAccount: '', client: '', amount: fee, notes: 'کارمزد انتقال'
+          });
+        } else if (it.type === 'درآمد' && it.client) {
+          enqueueOp('addPayment', {
+            id: genId('py'), client: it.client, toAccount: it.account, linkedTxId: genId('tx'),
+            date: date, method: 'پیامک بانک', amount: it.amount, notes: note || ('واریزی از ' + it.client)
+          });
+        } else {
+          const id = genId('tx');
+          enqueueOp('addTransaction', {
+            id: id, date: date, type: it.type, category: it.category,
+            fromAccount: it.type === 'هزینه' ? it.account : '', toAccount: it.type === 'درآمد' ? it.account : '',
+            client: '', amount: it.amount, notes: note || (it.r.bankName ? 'پیامک ' + it.r.bankName : 'از پیامک بانک')
+          });
+          setLastTrackedTxId(id);
+          if (it.type === 'هزینه' && note) learnVoiceCategory(note, it.category);
+          if (it.asBill && it.billId) payLockedBill(it.billId, { txId: id });
+        }
+        seen.push(it.r.fingerprint);
+        const tail = it.r.cardTail || it.r.accountTail || '';
+        if (it.r.bankKey) map[it.r.bankKey + '|' + tail] = it.account;
+      });
+      smsSetJson(SMS_SEEN_KEY, seen.slice(-600));
+      smsSetJson(SMS_MAP_KEY, map);
+      const trN = chosen.filter(it => it.asTransfer && it.type === 'درآمد').length;
+      showToast(toFa(chosen.length - trN) + ' تراکنش از پیامک ثبت شد');
+      clearSmsImport();
+      closeSheet('smsImportSheet');
+    }
+
     loadStorage();
     try { if (localStorage.getItem('cutkif_start_priv') === '1') isPrivacyOn = true; } catch (e) {}
     applyTheme(getCurrentTheme(), false);
@@ -9026,6 +9708,15 @@
     try {
       const qa = new URLSearchParams(location.search).get('a');
       if (qa && ['batch', 'tx', 'payment'].includes(qa)) openActionForm(qa);
+      else if (qa === 'sms') openSmsImport('');
+      // Web Share Target: پیامک «اشتراک‌گذاری»‌شده از اپ پیام‌ها (اندروید)
+      const shared = new URLSearchParams(location.search);
+      const sharedText = [shared.get('title'), shared.get('text'), shared.get('url')].filter(Boolean).join('\n').trim();
+      if (sharedText) {
+        // اول آدرس را پاک کن، بعد شیت را باز کن (شیت خودش یک ورودی history اضافه می‌کند)
+        try { history.replaceState(history.state, '', location.pathname); } catch (e2) {}
+        openSmsImport(sharedText);
+      }
     } catch (e) {}
 
     syncNow(false);
