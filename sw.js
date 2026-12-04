@@ -1,9 +1,13 @@
-const CACHE_NAME = 'jib-shell-v51';
+const CACHE_NAME = 'jib-shell-v55';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './sms-parser.js',
+  './css/app.css',
+  './js/engine.js',
+  './js/app.js',
+  './js/features.js',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -34,7 +38,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) return;
 
-  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json');
+  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/sms-parser.js');
 
   // Network-First برای صفحه اصلی و مانیفست: همیشه آخرین نسخه گیت‌هاب بدون نیاز به پاک کردن کش
   if (isDoc && url.origin === location.origin) {
@@ -42,7 +46,8 @@ self.addEventListener('fetch', event => {
       fetch(req, { cache: 'no-cache' }).then(res => {
         if (res && res.status === 200) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          // کلید کش بدون query string: متن پیامکِ اشتراک‌گذاری‌شده (?text=...) هرگز در کش ذخیره نشود
+          caches.open(CACHE_NAME).then(c => c.put(url.origin + url.pathname, clone));
         }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }).then(c => c || caches.match('./index.html')))

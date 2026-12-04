@@ -53,7 +53,7 @@
     { key: 'enbank', name: 'اقتصاد نوین', re: /اقتصاد\s*نوین/ },
     { key: 'ayandeh', name: 'بانک آینده', re: /آینده|ayandeh/i },
     { key: 'shahr', name: 'بانک شهر', re: /بانک\s*شهر|شهر\s*بانک/ },
-    { key: 'day', name: 'بانک دی', re: /بانک\s*دی\b/ },
+    { key: 'day', name: 'بانک دی', re: /بانک\s*دی(?=$|[^آ-ی])/ },
     { key: 'sina', name: 'بانک سینا', re: /سینا/ },
     { key: 'karafarin', name: 'بانک کارآفرین', re: /کارآفرین|کار\s*آفرین/ },
     { key: 'iranzamin', name: 'بانک ایران‌زمین', re: /ایران\s*‌?زمین/ },
@@ -66,13 +66,33 @@
     { key: 'wepod', name: 'ویپاد', re: /ویپاد|wepod/i }
   ];
 
+  // اولویت: خط اول (معمولاً اسم بانک)، بعد عبارت صریح «بانک …»، بعد زودترین مچ در متن.
+  // تا کلمه‌ای داخل نام فروشگاه (مثل «فروشگاه رفاه») بانک را عوض نکند.
   function detectBank(t) {
-    for (const b of BANKS) if (b.re.test(t)) return b;
-    return null;
+    const text = String(t || '');
+    const lines = text.split('\n');
+    let first = '';
+    for (let i = 0; i < lines.length; i++) { if (lines[i].trim()) { first = lines[i]; break; } }
+    let best = null, bestIdx = Infinity;
+    for (const b of BANKS) {
+      const m = first.match(b.re);
+      if (m && m.index < bestIdx) { best = b; bestIdx = m.index; }
+    }
+    if (best) return best;
+    let bestExplicit = false;
+    for (const b of BANKS) {
+      const m = text.match(b.re);
+      if (!m) continue;
+      const explicit = /بانک|bank/i.test(m[0]) || /بانک\s*$/.test(text.slice(Math.max(0, m.index - 8), m.index));
+      if ((explicit && !bestExplicit) || (explicit === bestExplicit && m.index < bestIdx)) {
+        best = b; bestIdx = m.index; bestExplicit = explicit;
+      }
+    }
+    return best;
   }
 
   // ---------------- پیامک‌هایی که نباید پردازش شوند ----------------
-  const OTP_RE = /(رمز\s*(دوم|پویا|یکبار|یک\s*بار|اینترنتی)?|کد\s*(تایید|تأیید|فعال|ورود|امنیتی|یکبار)|پویا|یک\s*بار\s*مصرف|یکبارمصرف|\botp\b|password|verification|do not share|به\s*هیچ\s*کس\s*(ندهید|نگویید))/i;
+  const OTP_RE = /((?:^|[^آ-ی])رمز\s*(دوم|پویا|یکبار|یک\s*بار|اینترنتی)?|کد\s*(تایید|تأیید|فعال|ورود|امنیتی|یکبار)|پویا|یک\s*بار\s*مصرف|یکبارمصرف|\botp\b|password|verification|do not share|به\s*هیچ\s*کس\s*(ندهید|نگویید))/i;
 
   // ---------------- کلیدواژه‌های نوع تراکنش ----------------
   const EXPENSE_WORDS = /(پرید|کسر\s*شد|کم\s*شد|برداشت|خرید|بدهکار|پرداخت|کسر|انتقال\s*(وجه\s*)?از|انتقال\s*به\s*کارت|کارت\s*به\s*کارت\s*به|انتقال\s*داده|قسط|کارمزد|برات|چک\s*پرداختی|withdraw|purchase|debit)/i;
@@ -104,7 +124,9 @@
   // عدد با جداکننده یا بدون آن (حداقل ۴ رقم برای مبلغ تا با ساعت/تاریخ اشتباه نشود)
   const NUM = '(\\d{1,3}(?:,\\d{3})+|\\d{4,})';
 
-  const BALANCE_RE = new RegExp('(?:(?:مانده|موجودی)(?:\\s*(?:حساب|کارت|قابل\\s*برداشت))?(?:\\s*شما)?|balance|bal)\\s*[:=]?\\s*(-?)\\s*' + NUM + '\\s*(-?)', 'i');
+  // مانده ممکن است ۰ یا کمتر از ۴ رقم باشد
+  const BAL_NUM = '(\\d{1,3}(?:,\\d{3})+|\\d+)(?!\\d)';
+  const BALANCE_RE = new RegExp('(?:(?:مانده|موجودی)(?:\\s*(?:حساب|کارت|قابل\\s*برداشت))?(?:\\s*شما)?|balance|bal)\\s*[:=]?\\s*(-?)\\s*' + BAL_NUM + '\\s*(-?)', 'i');
 
   // ---------------- تحلیل یک پیامک ----------------
   function parse(input, opts) {
@@ -128,7 +150,7 @@
       return res;
     }
 
-    const bank = detectBank(t) || (sender ? detectBank(sender) : null);
+    const bank = (sender ? detectBank(sender) : null) || detectBank(t);
     if (bank) { res.bankKey = bank.key; res.bankName = bank.name; }
 
     if (/تومان|تومن/.test(t) && !/ریال/.test(t)) res.unit = 'تومان';
@@ -249,12 +271,19 @@
       all.sort((a, b) => b.v - a.v);
       return { value: all[0].v, sign: '', label: '', span: all[0].span };
     }
+    // د) مبالغ کوچک تومانی ۲ یا ۳ رقمی که واحد «تومان/تومن» دارند (مثلاً «برداشت 500 تومان»)
+    m = work.match(/(?:^|[^\d,])([+-]?)\s*(\d{2,3})\s*(تومان|تومن)/);
+    if (m) {
+      const v = toNumber(m[2]);
+      if (v > 0) return { value: v, sign: m[1] || '', label: '', span: m[0].replace(/^[^\d+-]/, '') };
+    }
     return { value: 0, sign: '', label: '', span: '' };
   }
 
   // از پیامک رمز فقط «سرنخ» برمی‌داریم (مبلغ، کارت مقصد، پذیرنده)، خود رمز هرگز ذخیره نمی‌شود
   function otpHint(t) {
-    let body = t.replace(/(رمز|کد)[^\n]*/g, ' ').replace(/#\d+|@\S+|اعتبار[^\n]*/g, ' ');
+    // فقط خودِ «رمز/کد … ۱۲۳۴۵۶» حذف شود؛ مبلغ و کارتِ ادامه همان خط بماند (پیامک تک‌خطی)
+    let body = t.replace(/(?:^|[^آ-ی])(?:رمز|کد)(?:(?!مبلغ|ریال|تومان|کارت)[^\d\n]){0,40}\d{4,8}(?![\d,])/g, ' ').replace(/#\d+|@\S+|اعتبار[^\n]*/g, ' ');
     // اول کارت مقصد را بردار تا با مبلغ اشتباه نشود
     const tr = body.match(/(?:انتقال|کارت\s*به\s*کارت)\s*به\s*(?:کارت\s*)?[:]?\s*(\d{4,6})?[*xX•.\-]+\s*(\d{4})/);
     if (tr) body = body.replace(tr[0], ' ');
@@ -324,7 +353,8 @@
     // فرم فشرده ملی/ملت: 0512-10:20 یا 0512-1020
     if (!out.date) {
       m = work.match(/(?:^|\s)(\d{2})(\d{2})[-_](\d{2}):?(\d{2})(?!\d)/);
-      if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12 && Number(m[2]) >= 1 && Number(m[2]) <= 31) {
+      if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12 && Number(m[2]) >= 1 && Number(m[2]) <= 31 &&
+          Number(m[3]) >= 0 && Number(m[3]) <= 23 && Number(m[4]) >= 0 && Number(m[4]) <= 59) {
         out.date = '?/' + m[1] + '/' + m[2];
         out.time = m[3] + ':' + m[4];
         out.spans.push(m[0].trim());
