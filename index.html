@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0B1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CutKif" />
+  <meta name="apple-mobile-web-app-title" content="جیب" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>CutKif — مدیریت مالی و پروژه‌ها</title>
+  <title>جیب — مدیریت هوشمند پول و کار</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1039,6 +1039,16 @@
       display: flex; gap: 6px; margin-top: 9px; padding-top: 8px;
       border-top: 1px solid var(--border); justify-content: flex-end;
     }
+    .client-card-drag-active {
+      transform: scale(1.02);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      border-color: var(--primary) !important;
+      position: relative;
+      z-index: 20;
+      opacity: 0.96;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
   
 
@@ -1113,6 +1123,7 @@
     .kpi-tap:active { transform: scale(0.98); }
     .bank-card { cursor: pointer; }
 
+
     /* ==================== v43 Pro Fintech UI/UX Designer Polish ==================== */
     body { padding-bottom: 112px; }
     .topbar { padding: 9px 14px; }
@@ -1131,7 +1142,7 @@
     .plan-section-head:first-child { margin-top: 4px; }
 
     .segmented { padding: 4px; border-radius: 14px; gap: 3px; border: 1px solid var(--border); }
-    .segmented.four .seg-btn { font-size: 11px; padding: 8px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .segmented.four .seg-btn { font-size: 10.5px; padding: 8px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .kpi-card { border-radius: 16px; padding: 12px 13px; }
     .kpi-row-3 { gap: 7px; }
@@ -1188,10 +1199,10 @@
     try { const savedTheme = localStorage.getItem('cutkif_theme'); if (savedTheme === 'light' || savedTheme === 'amoled') document.body.classList.add(savedTheme); } catch (e) {}
   </script>
 
-  
+  <!-- صفحه قفل رمز ۴ رقمی -->
   <div class="pin-overlay" id="pinOverlay">
-    <img class="brand-logo-img" id="pinLogoImg" src="icon-192.png" alt="CutKif" style="width:62px;height:62px;border-radius:18px;margin-bottom:12px;" />
-    <h2 style="margin:0;font-size:19px;font-weight:800;">ورود به CutKif</h2>
+    <img class="brand-logo-img" id="pinLogoImg" src="icon-192.png" alt="جیب" style="width:62px;height:62px;border-radius:18px;margin-bottom:12px;" />
+    <h2 style="margin:0;font-size:19px;font-weight:800;">ورود به جیب</h2>
     <div style="font-size:12.5px;color:var(--muted);margin-top:5px;" id="pinHint">رمز ۴ رقمی را وارد کن</div>
     <div class="pin-dots" id="pinDots">
       <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
@@ -1215,9 +1226,9 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-wrap">
-        <img class="brand-logo-img" id="headerLogoImg" src="icon-192.png" alt="CutKif" />
+        <img class="brand-logo-img" id="headerLogoImg" src="icon-192.png" alt="جیب" />
         <div class="brand-title-row">
-          <h1 class="brand-title">CutKif</h1>
+          <h1 class="brand-title">جیب</h1>
           <span class="sync-dot-mini" id="syncDot" title="آماده"></span>
           <span id="syncText" style="display:none;">آماده</span>
         </div>
@@ -1242,7 +1253,7 @@
   
   
   
-  
+  <!-- ==================== شیت دستیار صوتی/متنی هوشمند ==================== -->
   <div class="sheet-backdrop" id="aiVoiceSheet" onclick="backdropClose(event, 'aiVoiceSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1255,8 +1266,8 @@
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </button>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:12.5px;font-weight:800;">صحبت کن یا کوتاه بنویس</div>
-          <div class="row-sub" id="aiMicStatus" style="margin-top:2px;">آنی و آفلاین • خرج، واریز، قفل قسط، هدف یا پرسش موجودی</div>
+          <div style="font-size:12.5px;font-weight:800;">دستیار سریع (صوتی یا متنی)</div>
+          <div class="row-sub" id="aiMicStatus" style="margin-top:2px;">روی میکروفون بزن یا دستور بنویس</div>
         </div>
       </div>
       <div class="ai-input-row">
@@ -1282,7 +1293,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت اهداف پس‌انداز متصل به کارت ==================== -->
   <div class="sheet-backdrop" id="goalsSheet" onclick="backdropClose(event, 'goalsSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1311,7 +1322,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت مبالغ قفل‌شده (هزینه‌های ثابت ماهانه با روز پرداخت) ==================== -->
   <div class="sheet-backdrop" id="lockedBillsSheet" onclick="backdropClose(event, 'lockedBillsSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1330,12 +1341,13 @@
           <div class="field" style="margin-bottom:0;"><label>کارت مبدا</label><select id="lbCard"></select></div>
           <div class="field" style="margin-bottom:0;"><label>روز پرداخت در ماه (۱ تا ۳۰)</label><input type="text" inputmode="numeric" class="input" id="lbDay" dir="ltr" value="15" /></div>
         </div>
-        <button type="submit" class="btn btn-primary btn-sm" id="lbSubmitBtn">+ قفل کردن هزینه ثابت</button>
+        <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="lbLocked" checked /> مبلغ این قسط تا روز پرداخت روی کارت قفل شود (از «قابل خرج» کسر شود)</label>
+        <button type="submit" class="btn btn-primary btn-sm" id="lbSubmitBtn">ذخیره قسط ماهانه</button>
       </form>
     </div>
   </div>
 
-  
+  <!-- ==================== شیت خلاصه عملکرد ماهانه ==================== -->
   <div class="sheet-backdrop" id="monthlySummarySheet" onclick="backdropClose(event, 'monthlySummarySheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1351,7 +1363,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت افزودن یادآور قسط و سررسید ==================== -->
   <div class="sheet-backdrop" id="reminderSheet" onclick="backdropClose(event, 'reminderSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1369,12 +1381,13 @@
           </div>
         </div>
         <div class="field"><label>کارت پرداخت پیش‌فرض (برای ثبت سریع هنگام پرداخت)</label><select id="remCard"></select></div>
+        <label class="check-row" style="margin-bottom:10px;"><input type="checkbox" id="remLocked" /> مبلغ این یادآور تا روز سررسید روی کارت قفل شود</label>
         <button type="submit" class="btn btn-primary">ذخیره یادآور</button>
       </form>
     </div>
   </div>
 
-  
+  <!-- ==================== شیت تقویم کوچک ایرانی (Jalali Date Picker) ==================== -->
   <div class="sheet-backdrop" id="datePickerSheet" style="z-index:95;" onclick="backdropClose(event, 'datePickerSheet')">
     <div class="sheet-box" style="max-width:420px;">
       <div class="sheet-handle"></div>
@@ -1412,7 +1425,7 @@
   </div>
 
   <main class="container" id="appMain">
-    
+    <!-- ==================== ۱. خانه ==================== -->
     <section id="view-home" class="view active">
       <div id="homeSkeleton" aria-hidden="true">
         <div class="skel-block" style="height:132px;border-radius:22px;margin-bottom:14px;"></div>
@@ -1468,7 +1481,7 @@
       </div>
     </section>
 
-    
+    <!-- ==================== ۲. کارفرماها ==================== -->
     <section id="view-clients" class="view">
       <div class="sec-head" style="margin-top:2px;">
         <h2 class="sec-title">کارفرماها و پروژه‌ها</h2>
@@ -1480,7 +1493,7 @@
       <div id="clientsSubCards"></div>
     </section>
 
-    
+    <!-- ==================== ۲.۵ کارها و تحویل‌ها (Tasks) ==================== -->
     <section id="view-tasks" class="view">
       <div class="sec-head" style="margin-top:2px;">
         <h2 class="sec-title">کارها و یادآورها</h2>
@@ -1522,7 +1535,7 @@
       </div>
     </section>
 
-    
+    <!-- ==================== ۳. کیف پول ==================== -->
     <section id="view-wallet" class="view">
       <div class="sec-head" style="margin-top:2px;margin-bottom:10px;">
         <h2 class="sec-title">کیف پول</h2>
@@ -1531,7 +1544,7 @@
 
       <div class="segmented four" style="margin-bottom:12px;">
         <button type="button" class="seg-btn active" id="segWalletTx" onclick="setWalletSubTab('tx')">تراکنش‌ها</button>
-        <button type="button" class="seg-btn" id="segWalletPlan" onclick="setWalletSubTab('plan')">اهداف و قفل</button>
+        <button type="button" class="seg-btn" id="segWalletPlan" onclick="setWalletSubTab('plan')">برنامه‌ریز مالی</button>
         <button type="button" class="seg-btn" id="segWalletSubs" onclick="setWalletSubTab('subs')">اشتراک‌ها</button>
         <button type="button" class="seg-btn" id="segWalletReport" onclick="setWalletSubTab('report')">گزارش</button>
       </div>
@@ -1636,7 +1649,7 @@
     </button>
   </nav>
 
-  
+  <!-- ==================== شیت پرونده اختصاصی کارفرما ==================== -->
   <div class="sheet-backdrop" id="clientDetailSheet" onclick="backdropClose(event, 'clientDetailSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1671,7 +1684,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت تعرفه و پکیج اختصاصی کارفرما ==================== -->
   <div class="sheet-backdrop" id="clientProfileSheet" onclick="backdropClose(event, 'clientProfileSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1691,7 +1704,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت پیش‌نمایش و اشتراک‌گذاری عکس فاکتور ==================== -->
   <div class="sheet-backdrop" id="invoiceSheet" onclick="backdropClose(event, 'invoiceSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1737,7 +1750,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت تأیید قیمت هنگام تحویل ویدیو ==================== -->
   <div class="sheet-backdrop" id="deliverSheet" onclick="backdropClose(event, 'deliverSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1755,7 +1768,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت منوی ثبت سریع (+) ==================== -->
   <div class="sheet-backdrop" id="quickSheet" onclick="backdropClose(event, 'quickSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1794,7 +1807,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت ثبت یک‌جای روز ضبط ==================== -->
   <div class="sheet-backdrop" id="batchSheet" onclick="backdropClose(event, 'batchSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1839,7 +1852,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت ثبت/ویرایش کار تکی ==================== -->
   <div class="sheet-backdrop" id="workSheet" onclick="backdropClose(event, 'workSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1896,7 +1909,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت ثبت/ویرایش دریافتی از کارفرما ==================== -->
   <div class="sheet-backdrop" id="paymentSheet" onclick="backdropClose(event, 'paymentSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -1941,7 +1954,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت ثبت/ویرایش خرج یا درآمد ==================== -->
   <div class="sheet-backdrop" id="debtSheet" onclick="backdropClose(event, 'debtSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -2129,7 +2142,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت انتقال کارت‌به‌کارت ==================== -->
   <div class="sheet-backdrop" id="transferSheet" onclick="backdropClose(event, 'transferSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -2155,7 +2168,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت افزودن/ویرایش/بایگانی کارت یا باکس ==================== -->
   <div class="sheet-backdrop" id="accountSheet" onclick="backdropClose(event, 'accountSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -2192,7 +2205,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت افزودن کارفرما ==================== -->
   <div class="sheet-backdrop" id="clientSheet" onclick="backdropClose(event, 'clientSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -2204,7 +2217,7 @@
     </div>
   </div>
 
-  
+  <!-- ==================== شیت تنظیمات ==================== -->
   <div class="sheet-backdrop" id="settingsSheet" onclick="backdropClose(event, 'settingsSheet')">
     <div class="sheet-box">
       <div class="sheet-handle"></div>
@@ -3324,6 +3337,7 @@
       const newUrl = document.getElementById('cfgApiUrl').value.trim();
       const newKey = document.getElementById('cfgSecretKey').value.trim();
 
+
       // محافظت از داده‌های محلی هنگام اولین اتصال به سرور
       if (wasEmpty && newUrl && (state.transactions.length > 0 || state.payments.length > 0 || state.workItems.length > 1)) {
         if (!confirm('داده‌های محلی فعلی ممکن است با اطلاعات داخل گوگل شیت جایگزین شوند. آیا مطمئنی که می‌خواهی همگام‌سازی از شیت انجام شود؟')) {
@@ -3333,6 +3347,7 @@
 
       config.apiUrl = newUrl;
       config.secretKey = newKey;
+
 
       saveStorage();
       closeSheet('settingsSheet');
@@ -3346,7 +3361,7 @@
       if (!btn) return;
       const act = btn.dataset.act;
       const id = btn.dataset.id || '';
-      if (act === 'openClient') { openClientDetail(id); }
+      if (act === 'openClient') { if (Date.now() < (window._clientSuppressClickUntil || 0)) return; openClientDetail(id); }
       else if (act === 'editAcc') { e.stopPropagation(); openEditAccountById(id); }
       else if (act === 'cardExp') { e.stopPropagation(); quickCardExpenseById(id); }
       else if (act === 'cardTr') { e.stopPropagation(); quickCardTransferById(id); }
@@ -4202,15 +4217,18 @@
     }
 
     function renderTxCardHtml(t) {
-      const isInc = t.type === 'درآمد', isTr = t.type === 'انتقال';
-      const col = isInc ? 'var(--success)' : (isTr ? 'var(--primary)' : 'var(--danger)');
-      const icoCls = isInc ? 'tx-ico-inc' : (isTr ? 'tx-ico-tr' : 'tx-ico-exp');
-      const icoSvg = isInc
-        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
-        : (isTr
-          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>'
-          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>');
-      const sign = isInc ? '+' : (isTr ? '⇄ ' : '−');
+      const isReimb = t.type === 'درآمد' && t.category === 'بازپرداخت هزینه';
+      const isInc = t.type === 'درآمد' && !isReimb, isTr = t.type === 'انتقال';
+      const col = isReimb ? 'var(--primary)' : (isInc ? 'var(--success)' : (isTr ? 'var(--primary)' : 'var(--danger)'));
+      const icoCls = (isReimb || isTr) ? 'tx-ico-tr' : (isInc ? 'tx-ico-inc' : 'tx-ico-exp');
+      const icoSvg = isReimb
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+        : (isInc
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+          : (isTr
+            ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>'
+            : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'));
+      const sign = isReimb ? '↺ ' : (isInc ? '+' : (isTr ? '⇄ ' : '−'));
       const flow = isTr ? escapeHtml(t.fromAccount) + ' ← ' + escapeHtml(t.toAccount) : escapeHtml(isInc ? t.toAccount : t.fromAccount);
       const safeId = escapeHtml(t.id).replace(/'/g, "\'");
       const titleTxt = escapeHtml(t.category || t.type) + (t.client ? ' • ' + escapeHtml(t.client) : '');
@@ -4301,6 +4319,48 @@
       copyText(msg, 'متن دنگ و شماره کارت کپی شد');
     }
 
+    function computeNetExpensesByCat(scopeTxs) {
+      const exps = (scopeTxs || []).filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ');
+      const reimbs = (scopeTxs || []).filter(t => t.type === 'درآمد' && t.category === 'بازپرداخت هزینه');
+      const subReimbByTxId = {};
+      let linkedReimbUsed = 0;
+      getSubs().forEach(s => {
+        if (s.lastPaidTxId && Number(s.reimbursedAmount) > 0) {
+          subReimbByTxId[s.lastPaidTxId] = (subReimbByTxId[s.lastPaidTxId] || 0) + Number(s.reimbursedAmount);
+        }
+      });
+      const byCat = {};
+      exps.forEach(t => {
+        const c = t.category || 'سایر';
+        let eff = t.amount;
+        if (subReimbByTxId[t.id]) {
+          const cut = Math.min(eff, subReimbByTxId[t.id]);
+          eff -= cut;
+          linkedReimbUsed += cut;
+        }
+        if (eff > 0) byCat[c] = (byCat[c] || 0) + eff;
+      });
+      const totalReimbInScope = reimbs.reduce((s, t) => s + t.amount, 0);
+      let remReimb = Math.max(0, totalReimbInScope - linkedReimbUsed);
+      if (remReimb > 0 && byCat['قسط و قبض']) {
+        const cut = Math.min(byCat['قسط و قبض'], remReimb);
+        byCat['قسط و قبض'] -= cut;
+        remReimb -= cut;
+        if (byCat['قسط و قبض'] <= 0) delete byCat['قسط و قبض'];
+      }
+      if (remReimb > 0) {
+        Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]).forEach(c => {
+          if (remReimb <= 0) return;
+          const cut = Math.min(byCat[c], remReimb);
+          byCat[c] -= cut;
+          remReimb -= cut;
+          if (byCat[c] <= 0) delete byCat[c];
+        });
+      }
+      const total = Object.values(byCat).reduce((s, v) => s + v, 0);
+      return { byCat: byCat, total: total };
+    }
+
     function renderWalletSmartCompare(selectedMonth) {
       const el = document.getElementById('walletSmartCompare');
       if (!el) return;
@@ -4313,13 +4373,11 @@
       };
       const curExp = netExpFor(curM);
       const prevExp = netExpFor(prevM);
-      const curItems = state.transactions.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === curM);
-      if (!curItems.length) { el.innerHTML = ''; return; }
-      const byCat = {};
-      let rawTot = 0;
-      curItems.forEach(t => { const c = t.category || 'سایر'; byCat[c] = (byCat[c] || 0) + t.amount; rawTot += t.amount; });
-      const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
-      const topTxt = top ? ('بیشترین خرج: <strong>' + escapeHtml(top[0]) + '</strong> (' + toFa(Math.round((top[1] / Math.max(1, rawTot)) * 100)) + '٪)') : '';
+      const curScope = state.transactions.filter(t => monthKeyFromDate(t.date) === curM);
+      const netCat = computeNetExpensesByCat(curScope);
+      if (!netCat.total && prevExp <= 0) { el.innerHTML = ''; return; }
+      const top = Object.entries(netCat.byCat).sort((a, b) => b[1] - a[1])[0];
+      const topTxt = top ? ('بیشترین خرج: <strong>' + escapeHtml(top[0]) + '</strong> (' + toFa(Math.round((top[1] / Math.max(1, netCat.total)) * 100)) + '٪)') : '';
       let cmpTxt = '';
       if (prevExp > 0) {
         const pct = Math.round(((curExp - prevExp) / prevExp) * 100);
@@ -4736,10 +4794,37 @@
         fromAccount: acc, toAccount: '', client: '', amount: toman, notes: note
       }, 'هزینه اشتراک «' + sub.title + '» (' + fmt(toman) + ' ت) ثبت شد');
       sub.paidMonth = curM;
+      sub.companyDirectPaidMonth = '';
       sub.lastPaidTxId = txId;
       sub.lastPaidAmount = toman;
       sub.lastPaidCard = acc;
       saveSubs(list);
+    }
+    function markSubCompanyDirectPaid(id) {
+      const list = getSubs();
+      const sub = list.find(s => s.id === id);
+      if (!sub) return;
+      const curM = monthKeyFromDate(todayJalali());
+      if (sub.paidMonth === curM) return;
+      sub.paidMonth = curM;
+      sub.companyDirectPaidMonth = curM;
+      sub.lastPaidTxId = '';
+      sub.lastPaidAmount = 0;
+      sub.lastPaidCard = '';
+      sub.reimbursedMonth = '';
+      sub.reimbursedAmount = 0;
+      sub.reimbursedTxIds = [];
+      saveSubs(list);
+      showToast('اشتراک «' + sub.title + '» توسط شرکت تسویه شد (اثر روی حساب: ۰ تومان)');
+    }
+    function undoSubCompanyDirectPaid(id) {
+      const list = getSubs();
+      const sub = list.find(s => s.id === id);
+      if (!sub) return;
+      sub.paidMonth = '';
+      sub.companyDirectPaidMonth = '';
+      saveSubs(list);
+      showToast('وضعیت تسویه شرکتی لغو شد');
     }
     function applySubReimbursementRecord(subId, amt, txId, cardName) {
       const list = getSubs();
@@ -4861,39 +4946,47 @@
           const toman = subAmountToToman(s);
           const periodAmt = toman * subsCalcPeriod;
           const isFx = s.currency && s.currency !== 'IRT';
+          const isCompanyDirect = s.companyDirectPaidMonth === curM;
           const isPaid = s.paidMonth === curM;
-          const paidAmt = Number(s.lastPaidAmount) || toman;
+          const paidAmt = isCompanyDirect ? 0 : (Number(s.lastPaidAmount) || toman);
           const reimbAmt = (s.reimbursedMonth === curM) ? (Number(s.reimbursedAmount) || 0) : 0;
-          const isReimbursed = isPaid && reimbAmt > 0;
-          const netCost = Math.max(0, paidAmt - reimbAmt);
+          const isReimbursed = isPaid && !isCompanyDirect && reimbAmt > 0;
+          const netCost = isCompanyDirect ? 0 : Math.max(0, paidAmt - reimbAmt);
           const isFullyReimbursed = isReimbursed && netCost === 0;
           const isSel = !subsExcludedIds.has(s.id);
           const dLeft = daysUntilRenewDay(s.renewDay);
           const renewTxt = dLeft === 0 ? 'تمدید امروز!' : (toFa(dLeft) + ' روز تا تمدید');
 
           let statusPill = '';
-          if (isFullyReimbursed) statusPill = '<span class="sub-reimb-pill">✓ بازپرداخت شد</span>';
+          if (isCompanyDirect) statusPill = '<span class="sub-reimb-pill">✓ شرکت پرداخت کرد</span>';
+          else if (isFullyReimbursed) statusPill = '<span class="sub-reimb-pill">✓ بازپرداخت شد</span>';
           else if (isReimbursed) statusPill = '<span class="sub-partial-pill">سهم تو: ' + maskAmt(fmt(netCost)) + ' ت</span>';
-          else if (isPaid) statusPill = '<span style="font-size:10.5px;color:var(--success);font-weight:700;">✓ پرداخت شد</span>';
+          else if (isPaid) statusPill = '<span style="font-size:10.5px;color:var(--success);font-weight:700;">✓ پرداخت شخصی</span>';
 
           let subDetailLine = '';
-          if (isFullyReimbursed) {
+          if (isCompanyDirect) {
+            subDetailLine = '<span style="color:var(--primary);font-weight:600;">پرداخت مستقیم شرکت • اثر روی حساب تو: ۰ ت</span>';
+          } else if (isFullyReimbursed) {
             subDetailLine = '<span style="color:var(--success);font-weight:600;">هزینه خالص تو: ۰ ت</span> • برگشت ' + maskAmt(fmt(reimbAmt)) + ' ت به ' + escapeHtml(s.reimbursedCard || s.lastPaidCard || s.card || 'کارت');
           } else if (isReimbursed) {
             subDetailLine = 'پرداخت ' + maskAmt(fmt(paidAmt)) + ' ت • بازپرداخت ' + maskAmt(fmt(reimbAmt)) + ' ت';
           } else if (isPaid && paidAmt > 0) {
-            subDetailLine = 'کسرشده این ماه: ' + maskAmt(fmt(paidAmt)) + ' ت از ' + escapeHtml(s.lastPaidCard || s.card || '');
+            subDetailLine = 'کسرشده از حساب تو: ' + maskAmt(fmt(paidAmt)) + ' ت از ' + escapeHtml(s.lastPaidCard || s.card || '');
           } else {
             subDetailLine = 'روز ' + toFa(s.renewDay || 1) + ' (' + renewTxt + ')' + (s.card ? (' • ' + escapeHtml(s.card)) : '');
           }
 
           let primaryBtns = '';
-          if (isFullyReimbursed) {
+          if (isCompanyDirect) {
+            primaryBtns = '<button type="button" class="mini-btn btn-unpaid-red" onclick="undoSubCompanyDirectPaid(\'' + s.id + '\')">لغو تسویه شرکتی</button>';
+          } else if (isFullyReimbursed) {
             primaryBtns = '<button type="button" class="mini-btn btn-unpaid-red" onclick="undoSubReimburse(\'' + s.id + '\')">لغو بازپرداخت</button>';
           } else if (isReimbursed) {
             primaryBtns = '<div style="display:flex;gap:4px;"><button type="button" class="mini-btn" style="color:var(--primary);border-color:rgba(79,124,255,0.35);" onclick="openReimburseModal(\'sub\',\'' + s.id + '\')">بازپرداخت</button><button type="button" class="mini-btn btn-unpaid-red" onclick="undoSubReimburse(\'' + s.id + '\')">لغو بازپرداخت</button></div>';
           } else if (isPaid) {
             primaryBtns = '<div style="display:flex;gap:4px;"><button type="button" class="mini-btn" style="color:var(--primary);border-color:rgba(79,124,255,0.35);" onclick="openReimburseModal(\'sub\',\'' + s.id + '\')">بازپرداخت</button><button type="button" class="mini-btn btn-unpaid-red" onclick="unpaySubNow(\'' + s.id + '\')">پرداخت نشده</button></div>';
+          } else if (s.companyCovered) {
+            primaryBtns = '<div style="display:flex;gap:4px;"><button type="button" class="mini-btn" style="color:var(--primary);border-color:rgba(79,124,255,0.35);" onclick="markSubCompanyDirectPaid(\'' + s.id + '\')">تسویه شرکتی (اثر ۰)</button><button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="paySubNow(\'' + s.id + '\')">پرداخت از حسابم</button></div>';
           } else {
             primaryBtns = '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="paySubNow(\'' + s.id + '\')">پرداخت شد</button>';
           }
@@ -5303,20 +5396,25 @@
         } else {
           lBox.innerHTML = '<div class="tx-group-box">' + bills.map(b => {
             const paid = b.paidMonth === curM;
+            const isLocked = b.locked !== false;
+            const accObj = state.accounts.find(a => !a.archived && a.name === b.card);
+            const accBal = accObj ? Math.max(0, accObj.currentBalance || 0) : 0;
+            const deficit = (!paid && isLocked && b.amount > accBal) ? (b.amount - accBal) : 0;
             return '<div class="row-card fintech-item">' +
               '<div class="fintech-item-top">' +
                 '<div class="fintech-item-body">' +
                   '<div class="fintech-item-title-row">' +
                     '<span class="fintech-item-title">' + escapeHtml(b.title) + '</span>' +
-                    (paid ? '<span class="sub-reimb-pill">✓ پرداخت شد</span>' : '') +
+                    (paid ? '<span class="sub-reimb-pill">✓ پرداخت شد</span>' : (isLocked ? '<span class="sub-partial-pill">قفل روی کارت</span>' : '<span class="sub-co-tag">فقط یادآور</span>')) +
                   '</div>' +
-                  '<div class="fintech-item-sub">کارت ' + escapeHtml(b.card) + ((b.payDay || b.dueDay) ? (' • روز ' + toFa(b.payDay || b.dueDay) + ' ماه') : '') + '</div>' +
+                  '<div class="fintech-item-sub">کارت ' + escapeHtml(b.card) + ((b.payDay || b.dueDay) ? (' • روز ' + toFa(b.payDay || b.dueDay) + ' ماه') : '') + (deficit > 0 ? (' • <span style="color:var(--danger);font-weight:700;">کسری کارت: ' + maskAmt(fmt(deficit)) + ' ت</span>') : '') + '</div>' +
                 '</div>' +
                 '<div class="fintech-item-amt" style="color:' + (paid ? 'var(--success)' : 'var(--warn)') + ';">' + maskAmt(fmt(b.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
               '</div>' +
               '<div class="fintech-item-foot">' +
                 '<div class="fintech-item-acts">' +
-                  (!paid ? '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="payLockedBill(\'' + b.id + '\')">پرداخت شد</button>' : '<span style="font-size:11px;color:var(--muted);">قفل این ماه آزاد شد</span>') +
+                  (!paid ? '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="payLockedBill(\'' + b.id + '\')">پرداخت شد</button>' : '<span style="font-size:11px;color:var(--muted);">پرداخت این ماه ثبت شد</span>') +
+                  (!paid ? '<button type="button" class="mini-btn" onclick="toggleLockedBillLock(\'' + b.id + '\')">' + (isLocked ? 'برداشتن قفل' : 'قفل روی کارت') + '</button>' : '') +
                 '</div>' +
                 '<div class="fintech-item-acts">' +
                   '<button type="button" class="mini-btn" onclick="editLockedBill(\'' + b.id + '\')">ویرایش</button>' +
@@ -5529,7 +5627,41 @@
         const rows = [];
         selEv.bills.forEach(b => rows.push('<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;"><span><strong style="color:var(--danger);font-size:11px;margin-left:6px;">' + b.kind + '</strong>' + escapeHtml(b.title) + '</span><strong style="font-size:12px;">' + maskAmt(fmt(b.amount)) + ' ت</strong></div>'));
         selEv.tasks.forEach(tk => rows.push('<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;"><span><strong style="color:var(--warn);font-size:11px;margin-left:6px;">' + tk.kind + '</strong>' + escapeHtml(tk.title) + '</span>' + (tk.amount ? '<strong style="font-size:12px;">' + maskAmt(fmt(tk.amount)) + ' ت</strong>' : '') + '</div>'));
-        selEv.txs.forEach(tx => rows.push('<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;"><span><strong style="color:var(--success);font-size:11px;margin-left:6px;">' + escapeHtml(tx.type) + '</strong>' + escapeHtml(tx.notes || tx.category) + '</span><strong style="font-size:12px;">' + maskAmt(fmt(tx.amount)) + ' ت</strong></div>'));
+        const hiddenTxIds = new Set();
+        const subsAllCal = getSubs();
+        subsAllCal.forEach(s => {
+          const paidTx = selEv.txs.find(t => t.id === s.lastPaidTxId);
+          const rIds = Array.isArray(s.reimbursedTxIds) ? s.reimbursedTxIds : [];
+          const reimbTxs = selEv.txs.filter(t => rIds.includes(t.id));
+          if (paidTx && reimbTxs.length) {
+            const rSum = reimbTxs.reduce((a, b) => a + b.amount, 0);
+            if (rSum >= paidTx.amount) {
+              hiddenTxIds.add(paidTx.id);
+              reimbTxs.forEach(rt => hiddenTxIds.add(rt.id));
+              rows.push('<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;"><span><strong style="color:var(--primary);font-size:11px;margin-left:6px;">تسویه شرکتی</strong>اشتراک ' + escapeHtml(s.title) + ' (پرداخت و بازپرداخت)</span><strong style="font-size:12px;color:var(--muted);">۰ ت</strong></div>');
+            }
+          }
+        });
+        // Also collapse unlinked same-day exact pairs (هزینه اشتراک + بازپرداخت هزینه با مبلغ برابر)
+        selEv.txs.forEach(rtx => {
+          if (hiddenTxIds.has(rtx.id)) return;
+          if (rtx.type === 'درآمد' && rtx.category === 'بازپرداخت هزینه') {
+            const matchExp = selEv.txs.find(etx => !hiddenTxIds.has(etx.id) && etx.type === 'هزینه' && etx.amount === rtx.amount);
+            if (matchExp) {
+              hiddenTxIds.add(rtx.id);
+              hiddenTxIds.add(matchExp.id);
+              rows.push('<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;"><span><strong style="color:var(--primary);font-size:11px;margin-left:6px;">تسویه شرکتی</strong>' + escapeHtml(matchExp.notes || rtx.notes || 'بازپرداخت‌شده') + '</span><strong style="font-size:12px;color:var(--muted);">۰ ت</strong></div>');
+            }
+          }
+        });
+        selEv.txs.forEach(tx => {
+          if (hiddenTxIds.has(tx.id)) return;
+          const isReimbTx = tx.type === 'درآمد' && tx.category === 'بازپرداخت هزینه';
+          const lbl = isReimbTx ? 'بازپرداخت' : tx.type;
+          const col = isReimbTx ? 'var(--primary)' : (tx.type === 'درآمد' ? 'var(--success)' : (tx.type === 'انتقال' ? 'var(--primary)' : 'var(--danger)'));
+          const sign = isReimbTx ? '↺ ' : (tx.type === 'درآمد' ? '+' : (tx.type === 'انتقال' ? '⇄ ' : '−'));
+          rows.push('<div class="row-card" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;"><span><strong style="color:' + col + ';font-size:11px;margin-left:6px;">' + escapeHtml(lbl) + '</strong>' + escapeHtml(tx.notes || tx.category) + '</span><strong style="font-size:12px;color:' + col + ';">' + sign + maskAmt(fmt(tx.amount)) + ' ت</strong></div>');
+        });
         detEl.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted);">رویدادهای ' + selTitle + '</div>' +
           (rows.length ? '<div class="tx-group-box">' + rows.join('') + '</div>' : '<div class="card empty-state" style="padding:12px;font-size:12px;">موردی برای این روز ثبت نشده است.</div>');
       }
@@ -5544,7 +5676,8 @@
       const safeOn = isSafeModeOn();
       const totalLocked = getTotalLockedThisMonth();
       const totalBal = getActiveTotalBalance();
-      const heroDisp = safeOn ? (totalBal - totalLocked) : totalBal;
+      const heroDeficit = Math.max(0, totalLocked - Math.max(0, totalBal));
+      const heroDisp = safeOn ? Math.max(0, totalBal - totalLocked) : totalBal;
       const curM = monthKeyFromDate(todayJalali());
       const mReimb = state.transactions.filter(x => x.type === 'درآمد' && x.category === 'بازپرداخت هزینه' && monthKeyFromDate(x.date) === curM).reduce((s, x) => s + x.amount, 0);
       const mInc = state.transactions.filter(x => x.type === 'درآمد' && x.category !== 'بازپرداخت هزینه' && x.category !== 'قرض و دنگ' && monthKeyFromDate(x.date) === curM).reduce((s, x) => s + x.amount, 0);
@@ -5560,7 +5693,9 @@
       if (hLockSub) {
         if (safeOn && totalLocked > 0) {
           hLockSub.style.display = 'inline-flex';
-          hLockSub.textContent = '🔒 ' + maskAmt(fmt(totalLocked)) + ' تومان قفل‌شده کسر شده';
+          hLockSub.textContent = heroDeficit > 0
+            ? ('کسری تا تکمیل قفل‌شده‌ها: ' + maskAmt(fmt(heroDeficit)) + ' تومان')
+            : (maskAmt(fmt(totalLocked)) + ' تومان قفل‌شده کسر شده');
         } else {
           hLockSub.style.display = 'none';
           hLockSub.textContent = '';
@@ -5577,8 +5712,17 @@
             '<button class="bank-edit-btn" onclick="event.stopPropagation()" data-act="editAcc" data-id="' + escapeHtml(a.id) + '">ویرایش</button>' +
           '</div>' +
           (a.cardNumber ? '<div class="bank-card-num-line">' + escapeHtml(toEn(a.cardNumber)) + '</div>' : '') +
-          '<div class="bank-balance">' + maskAmt(fmtSigned(safeOn ? (a.currentBalance - getLockedForCard(a.name)) : a.currentBalance)) + ' <span style="font-size:11px;font-weight:500;">تومان</span></div>' +
-          (safeOn && getLockedForCard(a.name) > 0 ? '<div class="lock-pill">🔒 ' + maskAmt(fmt(getLockedForCard(a.name))) + ' قفل‌شده</div>' : '') +
+          (function() {
+            const lk = getLockedForCard(a.name);
+            const cDef = Math.max(0, lk - Math.max(0, a.currentBalance));
+            const dispBal = safeOn ? Math.max(0, a.currentBalance - lk) : a.currentBalance;
+            const pill = (safeOn && lk > 0)
+              ? (cDef > 0
+                  ? '<div class="lock-pill" style="background:rgba(244,63,94,0.34);border-color:rgba(244,63,94,0.52);">کسری قسط: ' + maskAmt(fmt(cDef)) + ' ت</div>'
+                  : '<div class="lock-pill">قفل‌شده: ' + maskAmt(fmt(lk)) + ' ت</div>')
+              : '';
+            return '<div class="bank-balance">' + maskAmt(fmtSigned(dispBal)) + ' <span style="font-size:11px;font-weight:500;">تومان</span></div>' + pill;
+          })() +
           (cardReorderMode
             ? '<div class="card-order-bar">' +
                 '<button class="card-order-btn" onclick="event.stopPropagation()" data-act="moveCardPrev" data-id="' + escapeHtml(a.id) + '"' + (idx === 0 ? ' disabled' : '') + '>' + '→ جلوتر' + '</button>' +
@@ -5644,10 +5788,113 @@
       const idxMap = {};
       order.forEach((id, i) => { idxMap[id] = i; });
       return (list || []).slice().sort((a, b) => {
-        const ia = (a.id in idxMap) ? idxMap[a.id] : 9999;
-        const ib = (b.id in idxMap) ? idxMap[b.id] : 9999;
-        return ia - ib;
+        const hasA = (a.id in idxMap), hasB = (b.id in idxMap);
+        if (hasA && hasB) return idxMap[a.id] - idxMap[b.id];
+        if (hasA && !hasB) return -1;
+        if (!hasA && hasB) return 1;
+        const diff = (Number(b.balance) || 0) - (Number(a.balance) || 0);
+        if (diff !== 0) return diff;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'fa');
       });
+    }
+    function resetClientOrderToDebt() {
+      saveClientOrder([]);
+      renderClients();
+      showToast('کارفرماها بر اساس بیشترین بدهی مرتب شدند');
+    }
+    function setupClientLongPressDrag() {
+      const box = document.getElementById('clientsSubCards');
+      if (!box || box.dataset.dragBound === '1') return;
+      box.dataset.dragBound = '1';
+      let timer = null, dragEl = null, startY = 0, startX = 0, movedOrder = false;
+
+      function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+      function endDrag(commit) {
+        clearTimer();
+        if (!dragEl) return;
+        dragEl.classList.remove('client-card-drag-active');
+        dragEl = null;
+        window._clientSuppressClickUntil = Date.now() + 500;
+        if (commit && movedOrder) {
+          const ids = Array.from(box.querySelectorAll('[data-act="openClient"]')).map(el => el.dataset.id).filter(Boolean);
+          if (ids.length) {
+            saveClientOrder(ids);
+            showToast('چیدمان جدید کارفرماها ذخیره شد');
+          }
+        }
+        movedOrder = false;
+      }
+      function moveAtY(clientY) {
+        if (!dragEl) return;
+        const cards = Array.from(box.querySelectorAll('[data-act="openClient"]'));
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          if (c === dragEl) continue;
+          const r = c.getBoundingClientRect();
+          const mid = r.top + r.height / 2;
+          if (clientY < mid && c.compareDocumentPosition(dragEl) & Node.DOCUMENT_POSITION_FOLLOWING) {
+            box.insertBefore(dragEl, c);
+            movedOrder = true;
+            break;
+          } else if (clientY > mid && c.compareDocumentPosition(dragEl) & Node.DOCUMENT_POSITION_PRECEDING) {
+            box.insertBefore(dragEl, c.nextSibling);
+            movedOrder = true;
+            break;
+          }
+        }
+      }
+
+      box.addEventListener('touchstart', function(e) {
+        if (e.touches.length !== 1) return;
+        const card = e.target.closest('[data-act="openClient"]');
+        if (!card || e.target.closest('button')) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        movedOrder = false;
+        clearTimer();
+        timer = setTimeout(function() {
+          dragEl = card;
+          dragEl.classList.add('client-card-drag-active');
+          window._clientSuppressClickUntil = Date.now() + 1000;
+          if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+        }, 350);
+      }, { passive: true });
+
+      box.addEventListener('touchmove', function(e) {
+        if (!e.touches.length) return;
+        const t = e.touches[0];
+        if (!dragEl) {
+          if (Math.abs(t.clientY - startY) > 10 || Math.abs(t.clientX - startX) > 10) clearTimer();
+          return;
+        }
+        e.preventDefault();
+        moveAtY(t.clientY);
+      }, { passive: false });
+
+      box.addEventListener('touchend', function() { endDrag(true); }, { passive: true });
+      box.addEventListener('touchcancel', function() { endDrag(false); }, { passive: true });
+
+      box.addEventListener('mousedown', function(e) {
+        if (e.button !== 0) return;
+        const card = e.target.closest('[data-act="openClient"]');
+        if (!card || e.target.closest('button')) return;
+        startX = e.clientX; startY = e.clientY; movedOrder = false;
+        clearTimer();
+        timer = setTimeout(function() {
+          dragEl = card;
+          dragEl.classList.add('client-card-drag-active');
+          window._clientSuppressClickUntil = Date.now() + 1000;
+        }, 350);
+      });
+      window.addEventListener('mousemove', function(e) {
+        if (!dragEl) {
+          if (timer && (Math.abs(e.clientY - startY) > 10 || Math.abs(e.clientX - startX) > 10)) clearTimer();
+          return;
+        }
+        e.preventDefault();
+        moveAtY(e.clientY);
+      });
+      window.addEventListener('mouseup', function() { endDrag(true); });
     }
     function toggleClientReorderMode() {
       clientReorderMode = !clientReorderMode;
@@ -5670,6 +5917,7 @@
       const box = document.getElementById('clientsSubCards');
       if (!state.clients.length) { box.innerHTML = '<div class="card empty-state">هنوز کارفرمایی ثبت نشده است.</div>'; return; }
       const curM = monthKeyFromDate(todayJalali());
+      setupClientLongPressDrag();
       const orderedClients = getOrderedClients(state.clients);
       box.innerHTML = orderedClients.map((c, cIdx) => {
         const badgeCls = c.balance > 0 ? 'badge-debt' : (c.balance < 0 ? 'badge-credit' : 'badge-even');
@@ -5790,13 +6038,14 @@
       if (fMonth) scope = scope.filter(t => monthKeyFromDate(t.date) === fMonth);
       if (fAcc) scope = scope.filter(t => t.fromAccount === fAcc || t.toAccount === fAcc);
 
+      const netCats = computeNetExpensesByCat(scope);
+      const byCat = netCats.byCat;
       const workInc = scope.filter(t => t.type === 'درآمد' && (t.category === 'درآمد پروژه' || t.client)).reduce((s, t) => s + t.amount, 0);
-      const workExp = scope.filter(t => t.type === 'هزینه' && t.category === 'تجهیزات و کار').reduce((s, t) => s + t.amount, 0);
-      const billExp = scope.filter(t => t.type === 'هزینه' && t.category === 'قسط و قبض').reduce((s, t) => s + t.amount, 0);
-      const scopeReimb = scope.filter(t => t.type === 'درآمد' && t.category === 'بازپرداخت هزینه').reduce((s, t) => s + t.amount, 0);
+      const workExp = byCat['تجهیزات و کار'] || 0;
+      const billExp = byCat['قسط و قبض'] || 0;
       const totInc = scope.filter(t => t.type === 'درآمد' && t.category !== 'بازپرداخت هزینه' && t.category !== 'قرض و دنگ').reduce((s, t) => s + t.amount, 0);
-      const dailyExp = scope.filter(t => t.type === 'هزینه' && t.category !== 'تجهیزات و کار' && t.category !== 'قسط و قبض' && t.category !== 'قرض و دنگ').reduce((s, t) => s + t.amount, 0);
-      const netAllExp = Math.max(0, (workExp + billExp + dailyExp) - scopeReimb);
+      const dailyExp = Math.max(0, netCats.total - workExp - billExp);
+      const netAllExp = netCats.total;
       const netSave = totInc - netAllExp;
 
       document.getElementById('walletProfitKpis').innerHTML =
@@ -5808,13 +6057,11 @@
         '<div class="kpi-card kpi-tap" onclick="setTxFilterBucket(\'income\')"><div class="kpi-label">کل درآمد</div><div class="kpi-val" style="color:var(--success)">' + maskAmt(fmt(totInc)) + ' <span style="font-size:10px;">تومان</span></div></div>' +
         '<div class="kpi-card"><div class="kpi-label">خالص پس‌انداز (درآمد − خرج)</div><div class="kpi-val" style="color:' + (netSave >= 0 ? 'var(--success)' : 'var(--danger)') + '">' + maskAmt(fmtSigned(netSave)) + ' <span style="font-size:10px;">تومان</span></div></div>';
 
-      const expOnly = scope.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ');
       const catCard = document.getElementById('catBreakdownCard');
-      if (expOnly.length) {
-        const byCat = {};
-        let expTot = 0;
-        expOnly.forEach(t => { const k = t.category || 'سایر'; byCat[k] = (byCat[k] || 0) + t.amount; expTot += t.amount; });
-        document.getElementById('catBreakdownBars').innerHTML = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([cat, amt]) => {
+      const expEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      if (expEntries.length && netCats.total > 0) {
+        const expTot = netCats.total;
+        document.getElementById('catBreakdownBars').innerHTML = expEntries.map(([cat, amt]) => {
           const pct = expTot > 0 ? Math.round((amt / expTot) * 100) : 0;
           return '<div class="bar-row" style="cursor:pointer;" onclick="setTxFilterCategory(\'' + escapeHtml(cat).replace(/'/g, "\\'") + '\')"><div class="bar-top"><span>' + escapeHtml(cat) + '</span><span>' + maskAmt(fmt(amt)) + ' (' + toFa(pct) + '٪)</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
         }).join('');
@@ -6424,6 +6671,7 @@
       if (offlineQueue.length && navigator.onLine && !isSyncing) scheduleFlush();
     }, 60000);
 
+
     // ==================== ۱. کشیدن به پایین برای همگام‌سازی (Pull-to-Refresh) ====================
     (function setupPullToRefresh() {
       let startY = 0, pulling = false, pulledDist = 0;
@@ -6578,6 +6826,7 @@
       document.getElementById('remTitle').value = '';
       document.getElementById('remAmount').value = '';
       document.getElementById('remDueDate').value = todayJalali();
+      const rl = document.getElementById('remLocked'); if (rl) rl.checked = false;
       const sel = document.getElementById('remCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
       sel.innerHTML = accs.map(a => '<option value="' + escapeHtml(a.name) + '">' + escapeHtml(a.name) + '</option>').join('');
@@ -6589,11 +6838,13 @@
       const amount = parseNum(document.getElementById('remAmount').value);
       const dueDate = normalizeDateStr(document.getElementById('remDueDate').value);
       const card = document.getElementById('remCard').value;
+      const locked = !!(document.getElementById('remLocked') && document.getElementById('remLocked').checked && amount > 0 && card);
       if (!title || !dueDate) return;
       const list = getReminders();
-      list.push({ id: genId('rem'), title, amount, dueDate, card, done: false });
+      list.push({ id: genId('rem'), title, amount, dueDate, card, locked, done: false });
       saveReminders(list);
       closeSheet('reminderSheet');
+      renderHome();
       renderHomeDueBanner();
       renderReminders();
       showToast('یادآور سررسید ثبت شد');
@@ -6634,7 +6885,7 @@
         const d = daysUntilRenewDay(s.renewDay);
         if (d <= 2) alerts.push({ d: d, title: 'تمدید اشتراک ' + s.title + (s.currency !== 'IRT' ? (' (' + formatSubOrigPrice(s) + ')') : ''), amount: subAmountToToman(s), act: "switchView('wallet'); setWalletSubTab('subs');" });
       });
-      getActiveLockedBills().forEach(b => {
+      getLockedBills().filter(b => b.paidMonth !== curM).forEach(b => {
         const d = daysUntilRenewDay(b.payDay || b.dueDay || 15);
         if (d <= 2) alerts.push({ d: d, title: 'سررسید ' + b.title, amount: b.amount || 0, act: "switchView('wallet'); setWalletSubTab('plan');" });
       });
@@ -6653,34 +6904,69 @@
     }
     function renderReminders() {
       renderTasksTodayFocus();
+      const curM = monthKeyFromDate(todayJalali());
+      const monthlyPending = getLockedBills().filter(b => b.paidMonth !== curM).sort((a, b) => daysUntilRenewDay(a.payDay || a.dueDay || 15) - daysUntilRenewDay(b.payDay || b.dueDay || 15));
       const list = getReminders();
       const pending = list.filter(r => !r.done).sort((a, b) => daysUntilJalali(a.dueDate) - daysUntilJalali(b.dueDate));
+      const totalOpen = monthlyPending.length + pending.length;
       const badge = document.getElementById('remCountBadge');
-      if (badge) badge.textContent = pending.length ? ('(' + toFa(pending.length) + ')') : '';
+      if (badge) badge.textContent = totalOpen ? ('(' + toFa(totalOpen) + ')') : '';
       const box = document.getElementById('remindersList');
       if (!box) return;
-      if (!pending.length) {
-        box.innerHTML = '<div class="row-card" style="text-align:center;color:var(--muted);font-size:12.5px;">هیچ قسط یا یادآور فعالی نداری. با دکمه «+ یادآور/قسط» بالا اضافه کن.</div>';
+      if (!totalOpen) {
+        box.innerHTML = '<div class="row-card" style="text-align:center;color:var(--muted);font-size:12.5px;">هیچ قسط یا یادآور فعالی نداری. اقساط ماهانه از «برنامه‌ریز مالی» خودکار اینجا نمایش داده می‌شوند.</div>';
         return;
       }
-      box.innerHTML = pending.map(r => {
-        const d = daysUntilJalali(r.dueDate);
-        const col = d <= 0 ? 'var(--danger)' : (d <= 3 ? 'var(--warn)' : 'var(--primary)');
-        const tag = d < 0 ? (toFa(Math.abs(d)) + ' روز تاخیر') : (d === 0 ? 'سررسید امروز' : (toFa(d) + ' روز مانده'));
-        return '<div class="row-card">' +
-          '<div class="row-head">' +
-            '<span class="row-title">' + escapeHtml(r.title) + '</span>' +
-            '<span style="font-size:11px;font-weight:800;color:' + col + ';">' + tag + '</span>' +
-          '</div>' +
-          '<div class="row-sub">سررسید: ' + toFa(r.dueDate) + (r.amount ? ' • مبلغ: ' + maskAmt(fmt(r.amount)) + ' تومان' : '') + (r.card ? ' • کارت: ' + escapeHtml(r.card) : '') + '</div>' +
-          '<div class="btn-row" style="margin-top:8px;">' +
-            (r.amount > 0 ? '<button type="button" class="btn btn-primary btn-sm" onclick="markReminderPaid(\'' + escapeHtml(r.id) + '\', true)">پرداخت شد + ثبت خرج</button>' : '') +
-            '<button type="button" class="btn btn-soft btn-sm" onclick="markReminderPaid(\'' + escapeHtml(r.id) + '\', false)">تیک انجام شد</button>' +
-            '<button type="button" class="mini-btn del" onclick="deleteReminder(\'' + escapeHtml(r.id) + '\')">حذف</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
+      let out = '';
+      if (monthlyPending.length) {
+        out += '<div class="tx-group-date"><span>اقساط ماهانه (همگام با برنامه‌ریز مالی)</span><span>' + toFa(monthlyPending.length) + ' مورد</span></div><div class="tx-group-box">' +
+          monthlyPending.map(b => {
+            const d = daysUntilRenewDay(b.payDay || b.dueDay || 15);
+            const col = d === 0 ? 'var(--danger)' : (d <= 3 ? 'var(--warn)' : 'var(--primary)');
+            const tag = d === 0 ? 'سررسید امروز' : (toFa(d) + ' روز تا روز ' + toFa(b.payDay || b.dueDay || 15));
+            const isLocked = b.locked !== false;
+            return '<div class="row-card fintech-item">' +
+              '<div class="fintech-item-top">' +
+                '<div class="fintech-item-body">' +
+                  '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(b.title) + '</span><span class="' + (isLocked ? 'sub-partial-pill' : 'sub-co-tag') + '">' + (isLocked ? 'قفل‌شده' : 'بدون قفل') + '</span></div>' +
+                  '<div class="fintech-item-sub">کارت ' + escapeHtml(b.card) + ' • <span style="color:' + col + ';font-weight:700;">' + tag + '</span></div>' +
+                '</div>' +
+                '<div class="fintech-item-amt" style="color:var(--warn);">' + maskAmt(fmt(b.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
+              '</div>' +
+              '<div class="fintech-item-foot">' +
+                '<div class="fintech-item-acts"><button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="payLockedBill(\'' + escapeHtml(b.id) + '\')">پرداخت شد + کسر یک‌بار</button></div>' +
+                '<div class="fintech-item-acts"><button type="button" class="mini-btn" onclick="toggleLockedBillLock(\'' + escapeHtml(b.id) + '\')">' + (isLocked ? 'برداشتن قفل' : 'قفل روی کارت') + '</button></div>' +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+      }
+      if (pending.length) {
+        out += '<div class="tx-group-date"><span>یادآورهای تاریخ‌دار</span><span>' + toFa(pending.length) + ' مورد</span></div><div class="tx-group-box">' +
+          pending.map(r => {
+            const d = daysUntilJalali(r.dueDate);
+            const col = d <= 0 ? 'var(--danger)' : (d <= 3 ? 'var(--warn)' : 'var(--primary)');
+            const tag = d < 0 ? (toFa(Math.abs(d)) + ' روز تاخیر') : (d === 0 ? 'سررسید امروز' : (toFa(d) + ' روز مانده'));
+            return '<div class="row-card fintech-item">' +
+              '<div class="fintech-item-top">' +
+                '<div class="fintech-item-body">' +
+                  '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(r.title) + '</span>' + (r.locked ? '<span class="sub-partial-pill">قفل‌شده</span>' : '') + '</div>' +
+                  '<div class="fintech-item-sub">سررسید ' + toFa(r.dueDate) + ' • <span style="color:' + col + ';font-weight:700;">' + tag + '</span>' + (r.card ? (' • کارت ' + escapeHtml(r.card)) : '') + '</div>' +
+                '</div>' +
+                (r.amount > 0 ? '<div class="fintech-item-amt" style="color:var(--text);">' + maskAmt(fmt(r.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' : '') +
+              '</div>' +
+              '<div class="fintech-item-foot">' +
+                '<div class="fintech-item-acts">' +
+                  (r.amount > 0 ? '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="markReminderPaid(\'' + escapeHtml(r.id) + '\', true)">پرداخت شد + ثبت خرج</button>' : '') +
+                  '<button type="button" class="mini-btn" onclick="markReminderPaid(\'' + escapeHtml(r.id) + '\', false)">تیک انجام شد</button>' +
+                '</div>' +
+                '<div class="fintech-item-acts"><button type="button" class="mini-btn del" onclick="deleteReminder(\'' + escapeHtml(r.id) + '\')">حذف</button></div>' +
+              '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+      }
+      box.innerHTML = out;
     }
+
 
     // ==================== ۵. دستیار صوتی/متنی ۱۰۰٪ محلی، آنی (۰ms) و آفلاین ====================
     let speechRec = null, isVoiceRecording = false, aiParsedItems = [], capturedVoice = false;
@@ -6691,23 +6977,27 @@
       document.getElementById('aiPreviewWrap').style.display = 'none';
       const _qb = document.getElementById('aiQaAnswer'); if (_qb) _qb.style.display = 'none';
       document.getElementById('aiPreviewList').innerHTML = '';
-      document.getElementById('aiMicStatus').textContent = 'روی میکروفون بزن و فارسی صحبت کن (آنی و آفلاین)';
+      document.getElementById('aiMicStatus').textContent = 'روی میکروفون بزن یا دستور بنویس';
       renderFreqChips('aiFreqChips', 'voice'); openSheet('aiVoiceSheet');
     }
     function setAiExample(txt) {
       document.getElementById('aiInputText').value = txt;
       runAiParse();
     }
-    function stopVoiceRec() {
+    function stopVoiceRec(keepStatus) {
       if (speechRec && isVoiceRecording) {
         try { speechRec.stop(); } catch (e) {}
       }
       isVoiceRecording = false;
       const btn = document.getElementById('aiMicBtn');
       if (btn) btn.classList.remove('recording');
+      if (!keepStatus) {
+        const st = document.getElementById('aiMicStatus');
+        if (st) st.textContent = 'روی میکروفون بزن یا دستور بنویس';
+      }
     }
     function fallbackToKeyboardMic(msg) {
-      stopVoiceRec();
+      stopVoiceRec(true);
       const st = document.getElementById('aiMicStatus');
       if (st) st.textContent = msg;
       const ta = document.getElementById('aiInputText');
@@ -6758,8 +7048,8 @@
           const curTxt = document.getElementById('aiInputText').value.trim();
           if (capturedVoice && curTxt.length > 2) {
             runAiParse();
-          } else if (started) {
-            document.getElementById('aiMicStatus').textContent = 'ضبط تمام شد؛ «تحلیل و آماده‌سازی» را بزن';
+          } else if (started && curTxt) {
+            document.getElementById('aiMicStatus').textContent = 'ضبط تمام شد؛ دکمه «اجرا» را بزن';
           }
         };
         speechRec.start();
@@ -6828,16 +7118,17 @@
       if (!p) return todayJalali();
       const [gy, gm, gd] = jalaliToGregorian(p[0], p[1], p[2]);
       const dt = new Date(gy, gm - 1, gd + deltaDays);
-      const [jy, jm, jd] = gregorianToJalali(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-      return jy + '/' + String(jm).padStart(2, '0') + '/' + String(jd).padStart(2, '0');
+      const res = gregorianToJalali(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+      if (Array.isArray(res)) return res[0] + '/' + String(res[1]).padStart(2, '0') + '/' + String(res[2]).padStart(2, '0');
+      return String(res || todayJalali());
     }
 
     function detectVoiceDate(txt) {
       const s = normFa(txt);
       if (s.includes('پریروز')) return shiftJalaliDate(todayJalali(), -2);
       if (s.includes('دیروز')) return shiftJalaliDate(todayJalali(), -1);
-      if (s.includes('فردا')) return shiftJalaliDate(todayJalali(), 1);
       if (s.includes('پس‌فردا') || s.includes('پس فردا')) return shiftJalaliDate(todayJalali(), 2);
+      if (s.includes('فردا')) return shiftJalaliDate(todayJalali(), 1);
       // تاریخ عددی مستقیم YYYY/MM/DD
       const fullM = s.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
       if (fullM) return fullM[1] + '/' + String(fullM[2]).padStart(2, '0') + '/' + String(fullM[3]).padStart(2, '0');
@@ -6871,6 +7162,13 @@
     function runVoiceQaAction(code) {
       closeSheet('aiVoiceSheet');
       if (code === 'openCal') { openMiniCalSheet(); }
+      else if (code.startsWith('openCal:')) {
+        const parts = parseJalaliParts(code.slice(8));
+        if (parts) { mcalYear = parts[0]; mcalMonth = parts[1]; mcalSelectedDay = parts[2]; renderMiniCal(); openSheet('miniCalSheet'); }
+        else openMiniCalSheet();
+      }
+      else if (code.startsWith('copyCard:')) { copyText(code.slice(9), 'شماره کارت کپی شد'); }
+      else if (code === 'openReminders') { switchView('tasks'); setTasksSubTab('reminders'); }
       else if (code === 'openTasks') { switchView('tasks'); }
       else if (code === 'openClients') { switchView('clients'); }
       else if (code === 'openSubs') { switchView('wallet'); setWalletSubTab('subs'); }
@@ -6879,6 +7177,65 @@
       else if (code.startsWith('cat:')) { switchView('wallet'); setTxFilterCategory(code.slice(4)); }
       else if (code.startsWith('client:')) { switchView('clients'); openClientDetail(code.slice(7)); }
     }
+
+    function parsePersianTargetDate(rawTxt) {
+      const t = toEn(normFa(rawTxt || '')).trim();
+      const todayStr = todayJalali();
+      const tp = parseJalaliParts(todayStr) || [1405, 9, 1];
+      if (!t) return null;
+      const fullM = t.match(/(1[34]\d{2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/);
+      if (fullM) return { jy: +fullM[1], jm: +fullM[2], jd: +fullM[3], label: toFa(+fullM[3]) + ' ' + (JALALI_MONTHS[+fullM[2] - 1] || '') + ' ' + toFa(+fullM[1]) };
+      if (t.includes('پس‌فردا') || t.includes('پس فردا')) {
+        const s = shiftJalaliDate(todayStr, 2); const p = parseJalaliParts(s);
+        return p ? { jy: p[0], jm: p[1], jd: p[2], label: 'پس‌فردا (' + toFa(p[2]) + ' ' + JALALI_MONTHS[p[1] - 1] + ')' } : null;
+      }
+      if (t.includes('فردا')) {
+        const s = shiftJalaliDate(todayStr, 1); const p = parseJalaliParts(s);
+        return p ? { jy: p[0], jm: p[1], jd: p[2], label: 'فردا (' + toFa(p[2]) + ' ' + JALALI_MONTHS[p[1] - 1] + ')' } : null;
+      }
+      if (t.includes('پریروز')) {
+        const s = shiftJalaliDate(todayStr, -2); const p = parseJalaliParts(s);
+        return p ? { jy: p[0], jm: p[1], jd: p[2], label: 'پریروز (' + toFa(p[2]) + ' ' + JALALI_MONTHS[p[1] - 1] + ')' } : null;
+      }
+      if (t.includes('دیروز')) {
+        const s = shiftJalaliDate(todayStr, -1); const p = parseJalaliParts(s);
+        return p ? { jy: p[0], jm: p[1], jd: p[2], label: 'دیروز (' + toFa(p[2]) + ' ' + JALALI_MONTHS[p[1] - 1] + ')' } : null;
+      }
+      if (t.includes('امروز')) {
+        return { jy: tp[0], jm: tp[1], jd: tp[2], label: 'امروز (' + toFa(tp[2]) + ' ' + JALALI_MONTHS[tp[1] - 1] + ')' };
+      }
+      // نام ماه شمسی + روز (مثلاً «۱۵ آذر» یا «۲۵ دی»)
+      const normT = normalizeColloquialNums(t);
+      for (let mIdx = 0; mIdx < JALALI_MONTHS.length; mIdx++) {
+        const mName = JALALI_MONTHS[mIdx];
+        const rx = new RegExp('(\\d{1,2})\\s*(?:ام|م)?\\s*' + mName);
+        const mm = normT.match(rx);
+        if (mm) {
+          const dVal = Math.min(31, Math.max(1, parseInt(mm[1], 10)));
+          return { jy: tp[0], jm: mIdx + 1, jd: dVal, label: toFa(dVal) + ' ' + mName };
+        }
+      }
+      // روز عددی ماه جاری (مثلاً «روز ۱۸»، «۱۸ این ماه»، «تاریخ ۲۰»)
+      const dayM = normT.match(/(?:روز|تاریخ)\s*(\d{1,2})|(\d{1,2})\s*(?:ام|م)?\s*(?:این ماه|ماه)/);
+      if (dayM) {
+        const dVal = Math.min(31, Math.max(1, parseInt(dayM[1] || dayM[2], 10)));
+        return { jy: tp[0], jm: tp[1], jd: dVal, label: toFa(dVal) + ' ' + JALALI_MONTHS[tp[1] - 1] };
+      }
+      // روز هفته (شنبه تا جمعه -> نزدیک‌ترین روز پیش‌رو)
+      const wkNames = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+      const wkAliases = [['یکشنبه', 'یک شنبه'], ['دوشنبه', 'دو شنبه'], ['سه‌شنبه', 'سه شنبه'], ['چهارشنبه', 'چهار شنبه'], ['پنجشنبه', 'پنج شنبه'], ['جمعه'], ['شنبه']];
+      for (let wIdx = 0; wIdx < wkAliases.length; wIdx++) {
+        if (wkAliases[wIdx].some(al => t.includes(al))) {
+          const curDow = new Date().getDay(); // 0=Sun ... 6=Sat
+          const diff = (wIdx - curDow + 7) % 7;
+          const s = shiftJalaliDate(todayStr, diff);
+          const p = parseJalaliParts(s);
+          if (p) return { jy: p[0], jm: p[1], jd: p[2], label: wkNames[wIdx] + ' (' + toFa(p[2]) + ' ' + JALALI_MONTHS[p[1] - 1] + ')' };
+        }
+      }
+      return null;
+    }
+
     function parseSingleVoiceClause(rawClause) {
       const txt = normFa(rawClause).trim();
       if (!txt || txt.length < 3) return null;
@@ -6895,6 +7252,61 @@
       ) || fuzzyFindName(txt, accList);
       const matchedClient = fuzzyFindName(txt, state.clients.map(c => c.name));
       const defCard = matchedAcc || accList[0] || 'بلو';
+
+
+      // -۳.۹) پرسش شماره کارت («شماره کارت بلو چیه؟»)
+      if (/(?:شماره\s*کارت)/.test(txt) && matchedAcc) {
+        const accObj = state.accounts.find(a => !a.archived && a.name === matchedAcc);
+        if (accObj && accObj.cardNumber) {
+          return {
+            kind: 'qa',
+            answer: 'شماره کارت ' + accObj.name + ': ' + toEn(accObj.cardNumber),
+            actions: [{ label: 'کپی شماره کارت', code: 'copyCard:' + toEn(accObj.cardNumber) }]
+          };
+        }
+        return { kind: 'qa', answer: 'برای کارت «' + matchedAcc + '» هنوز شماره کارتی ثبت نشده است.' };
+      }
+
+      // -۳.۸۵) پرسش برنامه، قسط، یادآور یا کارهای یک تاریخ مشخص («۱۵ آذر چه برنامه‌ای داریم؟» / «فردا چه قسطی دارم؟» / «پنجشنبه چه کاری دارم؟»)
+      const askSchedule = /(?:چه\s*برنامه|برنامه\s*چ|چه\s*قسط|قسطی\s*دار|چه\s*کاری|کارهایی|چه\s*خبر|چه\s*یادآور|سررسید|قرار|تراکنش|خرج.*داشت)/.test(txt) && !/(?:ثبت|اضافه|بذار|قفل کن|پرداخت شد)/.test(txt);
+      if (askSchedule) {
+        const targetDate = parsePersianTargetDate(txt);
+        if (targetDate) {
+          const ev = getMiniCalEventsForDay(targetDate.jy, targetDate.jm, targetDate.jd);
+          const parts = [];
+          if (ev.bills.length) parts.push('اقساط و اشتراک‌ها: ' + ev.bills.map(b => b.title + (b.amount ? (' (' + maskAmt(fmt(b.amount)) + ' ت)') : '')).join('، '));
+          if (ev.tasks.length) parts.push('کارها و یادآورها: ' + ev.tasks.map(tk => tk.title + (tk.amount ? (' (' + maskAmt(fmt(tk.amount)) + ' ت)') : '')).join('، '));
+          if (ev.txs.length) parts.push('تراکنش‌های ثبت‌شده: ' + toFa(ev.txs.length) + ' مورد');
+          const dKey = targetDate.jy + '/' + pad2(targetDate.jm) + '/' + pad2(targetDate.jd);
+          return {
+            kind: 'qa',
+            answer: parts.length
+              ? ('برنامه ' + targetDate.label + ':\n' + parts.join(' • '))
+              : ('برای ' + targetDate.label + ' هیچ قسط، یادآور یا تحویل کاری ثبت نشده است ✓'),
+            actions: [{ label: 'مشاهده در تقویم ←', code: 'openCal:' + dKey }]
+          };
+        }
+      }
+
+      // -۳.۸۲) پرسش کلی اقساط، مبالغ قفل‌شده و یادآورهای این ماه («این ماه چه قسط‌هایی دارم؟» / «چقدر قفل شده؟» / «یادآورهام چیه؟»)
+      if (/(?:قسط|اقساط|قفل\s*شده|قفل‌شده|یادآور)/.test(txt) && /(?:چی|چیه|چقد|چقدر|کدوم|کی|دارم|داریم|لیست|نشون|بگو)/.test(txt) && !/(?:ثبت|اضافه|قفل کن|پرداخت شد)/.test(txt)) {
+        const curM = monthKeyFromDate(todayJalali());
+        const unpaidBills = getLockedBills().filter(b => b.paidMonth !== curM);
+        const openRems = getReminders().filter(r => !r.done);
+        const totLk = getTotalLockedThisMonth();
+        if (!unpaidBills.length && !openRems.length) {
+          return { kind: 'qa', answer: 'هیچ قسط یا یادآور باز و پرداخت‌نشده‌ای برای این ماه نداری ✓' };
+        }
+        const summaryParts = [];
+        if (unpaidBills.length) summaryParts.push('اقساط ماهانه (' + toFa(unpaidBills.length) + '): ' + unpaidBills.slice(0, 3).map(b => b.title + ' روز ' + toFa(b.payDay || b.dueDay || 15) + ' (' + maskAmt(fmt(b.amount)) + ' ت)').join(' | '));
+        if (openRems.length) summaryParts.push('یادآورها (' + toFa(openRems.length) + '): ' + openRems.slice(0, 3).map(r => r.title + ' (' + toFa(r.dueDate) + ')').join(' | '));
+        if (totLk > 0) summaryParts.push('کل قفل‌شده: ' + maskAmt(fmt(totLk)) + ' ت');
+        return {
+          kind: 'qa',
+          answer: summaryParts.join(' • '),
+          actions: [{ label: 'باز کردن برنامه‌ریز مالی ←', code: 'openPlan' }, { label: 'اقساط و یادآورها ←', code: 'openReminders' }]
+        };
+      }
 
       // -۳) پرسش فوری صوتی فوق‌هوشمند (کارهای امروز، طلب کارفرماها، خرج شخصی/کل/درآمد/سود، مقایسه، پیش‌بینی، آخرین خرج، سررسید بعدی، نرخ ارز، یادداشت کارفرما)
       // -۳.۸) مشاور خرید فوری («می‌تونم الان یه خرید ۳ میلیونی بکنم؟» / «می‌صرفه ۲ میلیون بخرم؟»)
@@ -6913,7 +7325,7 @@
       }
 
       // -۳.۷) موتور پرس‌وجوی ترکیبی هوشمند (هر بازه زمانی × هر دسته / کارت / کلمه یادداشت / میانگین روزانه / قرض)
-      if (/(?:امروز|دیروز|این هفته|هفته پیش|هفته قبل|ماه قبل|ماه پیش|امسال|کلا|کلاً|میانگین|قرض|طلب.*شخصی)/.test(txt) && /(?:چقدر|چند|جمع|میانگین|دارم|دادم|گرفتم|خرج|هزینه|درآمد)/.test(txt) && !/(?:بکن|ثبت|قرض دادم|قرض گرفتم|پس داد|بذار)/.test(txt)) {
+      if (/(?:امروز|دیروز|این هفته|هفته پیش|هفته قبل|ماه قبل|ماه پیش|امسال|کلا|کلاً|میانگین|قرض|طلب.*شخصی)/.test(txt) && /(?:چقدر|چند|جمع|میانگین|دارم|دادم|گرفتم|خرج|هزینه|درآمد)/.test(txt) && !/(?:بکن|ثبت|قرض دادم|قرض گرفتم|پس داد|بذار|سهمیه|مجاز|چقدر میتونم|چقدر می‌تونم|چقدر می تونم|چندمه|چندم|چه روزی|تاریخ)/.test(txt)) {
         // الف) پرسش درباره قرض و دنگ شخصی
         if (/(?:قرض|دنگ|طلب.*شخصی|بدهی.*شخصی)/.test(txt)) {
           const openD = getDebts().filter(d => !d.settled);
@@ -7073,7 +7485,7 @@
       }
 
       // -۳.۱) پرسش محاوره‌ای موجودی («چقدر ته جیبم مونده؟» / «چقدر پول دستم مونده؟»)
-      if (/(?:ته جیب|دستم مونده|برام مونده|پول دارم)/.test(txt) && !/(?:بکن|ثبت|خرج)/.test(txt)) {
+      if (/(?:ته جیب|دستم مونده|برام مونده|پول دارم)/.test(txt) && !/(?:بکن|ثبت|خرج|باکس)/.test(txt)) {
         const da = computeDailyAllowance();
         return {
           kind: 'qa',
@@ -7160,14 +7572,17 @@
             return { kind: 'qa', answer: lp ? ('آخرین واریزی ' + matchedClient + ': ' + fmt(lp.amount) + ' ت در تاریخ ' + toFa(lp.date)) : ('هنوز واریزی‌ای از ' + matchedClient + ' ثبت نشده.') };
           }
           let ltx = null;
-          if (/(?:درآمد|واریز)/.test(txt)) ltx = state.transactions.find(t => t.type === 'درآمد');
+          if (/(?:بازپرداخت)/.test(txt)) ltx = state.transactions.find(t => t.type === 'درآمد' && t.category === 'بازپرداخت هزینه');
+          else if (/(?:درآمد|واریز)/.test(txt)) ltx = state.transactions.find(t => t.type === 'درآمد' && t.category !== 'بازپرداخت هزینه');
           else if (/(?:خرج|هزینه)/.test(txt)) ltx = state.transactions.find(t => t.type === 'هزینه');
           else ltx = state.transactions[0] || null;
           if (!ltx) return { kind: 'qa', answer: 'هنوز تراکنشی ثبت نشده است.' };
+          const isReimbLtx = ltx.type === 'درآمد' && ltx.category === 'بازپرداخت هزینه';
+          const ltxLbl = isReimbLtx ? 'بازپرداخت' : ltx.type;
           const cardUsed = ltx.type === 'انتقال' ? (ltx.fromAccount + ' به ' + ltx.toAccount) : (ltx.fromAccount || ltx.toAccount || '');
           return {
             kind: 'qa',
-            answer: 'آخرین ' + ltx.type + ': ' + maskAmt(fmt(ltx.amount)) + ' ت (' + (ltx.notes || ltx.category) + (cardUsed ? (' • کارت ' + cardUsed) : '') + ' • ' + toFa(ltx.date) + ')'
+            answer: 'آخرین ' + ltxLbl + ': ' + maskAmt(fmt(ltx.amount)) + ' ت (' + (ltx.notes || ltx.category) + (cardUsed ? (' • کارت ' + cardUsed) : '') + ' • ' + toFa(ltx.date) + ')'
           };
         }
 
@@ -7186,10 +7601,9 @@
         // ح) بیشترین خرج یا مقایسه با ماه قبل
         if (/(?:بیشترین خرج|بیشترین هزینه|بیشتر از ماه قبل|کمتر از ماه قبل|مقایسه)/.test(txt)) {
           const curE = monthNetExp(curM), prevE = monthNetExp(prevM);
-          const exps = state.transactions.filter(t => t.type === 'هزینه' && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === curM);
-          const byCat = {};
-          exps.forEach(t => { const c = t.category || 'سایر'; byCat[c] = (byCat[c] || 0) + t.amount; });
-          const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+          const curScope = state.transactions.filter(t => monthKeyFromDate(t.date) === curM);
+          const netCat = computeNetExpensesByCat(curScope);
+          const top = Object.entries(netCat.byCat).sort((a, b) => b[1] - a[1])[0];
           const parts = [];
           if (prevE > 0) {
             const pct = Math.round(((curE - prevE) / prevE) * 100);
@@ -7200,11 +7614,27 @@
         }
 
         // خ) جمع طلب از همه کارفرماها
-        if (/(?:همه کارفرما|کل طلب|از کارفرماها|جمع طلب|طلب کل|بدهکارا|کیا.*بدهکار)/.test(txt)) {
+        if (/(?:همه کارفرما|کل طلب|از کارفرماها|جمع طلب|طلب کل|بدهکارا|کیا.*بدهکار|کدوم.*بدهکار|کارفرما.*بدهکار|بهم بدهکارن|بهم بدهکارند)/.test(txt)) {
           const debtors = state.clients.filter(c => c.balance > 0).sort((a, b) => b.balance - a.balance);
           if (!debtors.length) return { kind: 'qa', answer: 'از هیچ کارفرمایی طلب نداری؛ همه تسویه هستند ✓' };
           const sum = debtors.reduce((s, c) => s + c.balance, 0);
           return { kind: 'qa', answer: 'جمع کل طلب از کارفرماها: ' + maskAmt(fmt(sum)) + ' تومان (' + debtors.slice(0, 3).map(c => c.name + ': ' + fmt(c.balance)).join(' | ') + ')', actions: [{ label: 'باز کردن کارفرماها ←', code: 'openClients' }] };
+        }
+
+        // خ.۵) پرسش درباره بدهی یا طلب یک شخص مشخص در قرض و دنگ («امیر چقدر بهم بدهکاره؟»)
+        if (/(?:بدهکار|طلب|قرض|دنگ|باید.*بده)/.test(txt) && !matchedClient) {
+          const openDebts = getDebts().filter(d => !d.settled);
+          const matchedDebts = openDebts.filter(d => d.person && txt.includes(normFa(d.person)));
+          if (matchedDebts.length) {
+            const pName = matchedDebts[0].person;
+            const toMe = matchedDebts.filter(d => d.type === 'owed_to_me').reduce((s, d) => s + d.amount, 0);
+            const byMe = matchedDebts.filter(d => d.type === 'owed_by_me').reduce((s, d) => s + d.amount, 0);
+            const net = toMe - byMe;
+            const msg = net > 0
+              ? (pName + ' مبلغ ' + maskAmt(fmt(net)) + ' تومان به تو بدهکار است.')
+              : (net < 0 ? ('تو مبلغ ' + maskAmt(fmt(Math.abs(net))) + ' تومان به ' + pName + ' بدهکاری.') : ('حساب تو و ' + pName + ' تسویه است ✓'));
+            return { kind: 'qa', answer: msg, actions: [{ label: 'باز کردن برنامه‌ریز ←', code: 'openPlan' }] };
+          }
         }
 
         // د) جمع اشتراک‌ها
@@ -7214,17 +7644,37 @@
           return { kind: 'qa', answer: 'سهم شخصی تو از اشتراک‌ها (' + toFa(st.personalCount) + ' مورد): ماهانه ' + maskAmt(fmt(st.monthly)) + ' ت • سالانه ' + maskAmt(fmt(st.yearly)) + ' ت' + (st.companyCount > 0 ? (' (به‌جز ' + toFa(st.companyCount) + ' اشتراک شرکتی: ' + maskAmt(fmt(st.companyMonthly)) + ' ت/ماه)') : ''), actions: [{ label: 'باز کردن اشتراک‌ها ←', code: 'openSubs' }] };
         }
 
-        // ذ) اهداف پس‌انداز
+        // ذ.۰) موجودی باکس‌های پس‌انداز («توی باکس چقدر پول دارم؟»)
+        if (/باکس/.test(txt)) {
+          const boxGoals = getGoals().filter(g => g.mode === 'box');
+          if (!boxGoals.length) return { kind: 'qa', answer: 'هنوز هیچ باکس پس‌اندازی تعریف نکردی.' };
+          const hitB = boxGoals.find(g => txt.includes(normFa(g.title)));
+          if (hitB) {
+            const sv = Math.max(0, Number(hitB.savedAmount) || 0);
+            const pct = hitB.target > 0 ? Math.min(100, Math.round((sv / hitB.target) * 100)) : 0;
+            return { kind: 'qa', answer: 'موجودی باکس «' + hitB.title + '»: ' + maskAmt(fmt(sv)) + ' تومان (' + toFa(pct) + '٪ از هدف ' + maskAmt(fmt(hitB.target)) + ' ت)' };
+          }
+          const totBox = boxGoals.reduce((s, g) => s + Math.max(0, Number(g.savedAmount) || 0), 0);
+          return { kind: 'qa', answer: 'جمع موجودی باکس‌ها: ' + maskAmt(fmt(totBox)) + ' تومان (' + boxGoals.map(g => g.title + ': ' + fmt(Math.max(0, Number(g.savedAmount) || 0))).join(' | ') + ')' };
+        }
+
+        // ذ) اهداف پس‌انداز (پشتیبانی کامل از باکس و کارت)
         if (/(?:هدف|اهداف)/.test(txt)) {
           const gs = getGoals();
           if (!gs.length) return { kind: 'qa', answer: 'هنوز هدف پس‌اندازی تعریف نکردی.' };
           const remMap = {};
           state.accounts.forEach(a => { remMap[a.name] = Math.max(0, (a.currentBalance || 0) - getLockedForCard(a.name)); });
           const summary = gs.map(g => {
-            const avail = remMap[g.card] || 0;
-            const alloc = Math.min(avail, Math.max(1, Number(g.target) || 1));
-            remMap[g.card] = Math.max(0, avail - alloc);
-            const pct = Math.min(100, Math.round((alloc / Math.max(1, Number(g.target) || 1)) * 100));
+            const tgt = Math.max(1, Number(g.target) || 1);
+            let alloc = 0;
+            if (g.mode === 'box') {
+              alloc = Math.min(tgt, Math.max(0, Number(g.savedAmount) || 0));
+            } else {
+              const avail = remMap[g.card] || 0;
+              alloc = Math.min(avail, tgt);
+              remMap[g.card] = Math.max(0, avail - alloc);
+            }
+            const pct = Math.min(100, Math.round((alloc / tgt) * 100));
             return g.title + ': ' + toFa(pct) + '٪ (' + fmt(alloc) + ' از ' + fmt(g.target) + ' ت)';
           });
           return { kind: 'qa', answer: summary.join(' | ') };
@@ -7252,7 +7702,7 @@
           const cExp = state.transactions.filter(t => t.type === 'هزینه' && t.fromAccount === matchedAcc && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0);
           return { kind: 'qa', answer: 'خرج این ماه از کارت ' + matchedAcc + ': ' + maskAmt(fmt(cExp)) + ' تومان' };
         }
-        if (/(?:درآمد این ماه|درآمدم|سود این ماه|سودم)/.test(txt)) {
+        if (/(?:درآمد|سود)/.test(txt) && !/(?:آخرین|آخرم|بیشترین)/.test(txt)) {
           const mInc = state.transactions.filter(t => t.type === 'درآمد' && t.category !== 'بازپرداخت هزینه' && t.category !== 'قرض و دنگ' && monthKeyFromDate(t.date) === curM).reduce((s, t) => s + t.amount, 0);
           const mExp = monthNetExp(curM);
           if (/(?:سود)/.test(txt)) return { kind: 'qa', answer: 'پس‌انداز / سود خالص این ماه: ' + maskAmt(fmtSigned(mInc - mExp)) + ' تومان (درآمد: ' + fmt(mInc) + ' | خرج: ' + fmt(mExp) + ')' };
@@ -7505,8 +7955,18 @@
       }
 
       if (!results.length) {
-        if (!silent) showToast('مبلغ یا کارفرما تشخیص داده نشد؛ مثلاً بگو: ۵۰۰ تومن از بلو خرج ناهار');
         document.getElementById('aiPreviewWrap').style.display = 'none';
+        const qb = document.getElementById('aiQaAnswer');
+        if (!silent && qb) {
+          qb.style.display = 'block';
+          qb.innerHTML =
+            '<div style="font-size:12px;font-weight:700;margin-bottom:6px;">دقیق متوجه نشدم؛ یکی از این نمونه‌ها را امتحان کن:</div>' +
+            '<div class="qa-actions-row" style="margin-top:4px;padding-top:6px;">' +
+              '<button type="button" class="qa-act-chip" onclick="setAiExample(\'فردا چه برنامه‌ای داریم؟\')">فردا چه برنامه‌ای داریم؟</button>' +
+              '<button type="button" class="qa-act-chip" onclick="setAiExample(\'این ماه چه قسط‌هایی دارم؟\')">قسط‌های این ماه</button>' +
+              '<button type="button" class="qa-act-chip" onclick="setAiExample(\'وضعیتم چطوره؟\')">جمع‌بندی وضعیت</button>' +
+            '</div>';
+        }
         return;
       }
 
@@ -7779,6 +8239,9 @@
       showToast(toFa(count) + ' مورد با موفقیت ثبت شد');
     }
 
+
+
+
     // ==================== ۶. مبالغ قفل‌شده (Safe-to-Spend)، اهداف پس‌انداز، یادداشت کارفرما و شروع ماه ====================
     const LOCKED_KEY = 'cutkif_locked_bills_v1';
     const GOALS_KEY = 'cutkif_goals_v1';
@@ -7923,6 +8386,7 @@
       try { localStorage.setItem(CLOUD_MIGRATED_KEY, '1'); } catch (e) {}
     }
 
+
     function isSafeModeOn() { try { return localStorage.getItem('cutkif_safe_mode') === '1'; } catch (e) { return false; } }
     function toggleSafeMode() {
       const next = !isSafeModeOn();
@@ -7939,11 +8403,29 @@
       const curM = monthKeyFromDate(todayJalali());
       return getLockedBills().filter(b => b.locked !== false && b.paidMonth !== curM);
     }
+    function getLockedReminders() {
+      return getReminders().filter(r => !r.done && !!r.locked && (Number(r.amount) || 0) > 0 && r.card);
+    }
     function getLockedForCard(cardName) {
-      return getActiveLockedBills().filter(b => b.card === cardName).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const mSum = getActiveLockedBills().filter(b => b.card === cardName).reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const rSum = getLockedReminders().filter(r => r.card === cardName).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      return mSum + rSum;
     }
     function getTotalLockedThisMonth() {
-      return getActiveLockedBills().reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const mSum = getActiveLockedBills().reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const rSum = getLockedReminders().reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      return mSum + rSum;
+    }
+    function toggleLockedBillLock(id) {
+      const list = getLockedBills();
+      const b = list.find(x => x.id === id);
+      if (!b) return;
+      b.locked = (b.locked === false) ? true : false;
+      saveLockedBills(list);
+      renderLockedBillsList();
+      renderHome();
+      renderReminders();
+      showToast(b.locked ? ('قفل «' + b.title + '» روی کارت روشن شد') : ('قفل «' + b.title + '» خاموش شد (فقط یادآور ماهانه)'));
     }
     function openLockedBillsSheet(isEdit) {
       if (!isEdit) {
@@ -7951,7 +8433,8 @@
         const lt = document.getElementById('lbTitle'); if (lt) lt.value = '';
         const la = document.getElementById('lbAmount'); if (la) la.value = '';
         const ld = document.getElementById('lbDay'); if (ld) ld.value = '15';
-        const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = '🔒 قفل کردن مبلغ';
+        const lk = document.getElementById('lbLocked'); if (lk) lk.checked = true;
+        const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = 'ذخیره قسط ماهانه';
       }
       const sel = document.getElementById('lbCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
@@ -7989,6 +8472,7 @@
       setMoneyInput('lbAmount', b.amount || 0);
       if (b.card) document.getElementById('lbCard').value = b.card;
       document.getElementById('lbDay').value = String(b.payDay || b.dueDay || 15);
+      const lk = document.getElementById('lbLocked'); if (lk) lk.checked = b.locked !== false;
       const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = 'ذخیره تغییرات';
     }
     function submitLockedBill(e) {
@@ -7998,26 +8482,29 @@
       const amount = parseNum(document.getElementById('lbAmount').value);
       const card = document.getElementById('lbCard').value;
       const payDay = Math.min(30, Math.max(1, parseInt(toEn(normFa(document.getElementById('lbDay').value)), 10) || 15));
+      const locked = document.getElementById('lbLocked') ? !!document.getElementById('lbLocked').checked : true;
       if (!title || amount <= 0) return;
       const list = getLockedBills();
       if (editId) {
         const idx = list.findIndex(x => x.id === editId);
         if (idx >= 0) {
-          list[idx] = Object.assign({}, list[idx], { title, amount, card, payDay });
+          list[idx] = Object.assign({}, list[idx], { title, amount, card, payDay, locked });
         } else {
-          list.push({ id: editId, title, amount, card, payDay, locked: true, paidMonth: '' });
+          list.push({ id: editId, title, amount, card, payDay, locked, paidMonth: '' });
         }
       } else {
-        list.push({ id: genId('lb'), title, amount, card, payDay, locked: true, paidMonth: '' });
+        list.push({ id: genId('lb'), title, amount, card, payDay, locked, paidMonth: '' });
       }
       saveLockedBills(list);
       document.getElementById('lbEditId').value = '';
       document.getElementById('lbTitle').value = '';
       document.getElementById('lbAmount').value = '';
-      const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = '🔒 قفل کردن مبلغ';
+      const lk = document.getElementById('lbLocked'); if (lk) lk.checked = true;
+      const lbtn = document.getElementById('lbSubmitBtn'); if (lbtn) lbtn.textContent = 'ذخیره قسط ماهانه';
       renderLockedBillsList();
       renderHome();
-      showToast(editId ? 'مبلغ قفل‌شده ویرایش شد' : ('مبلغ روی کارت ' + card + ' قفل شد'));
+      renderReminders();
+      showToast(editId ? 'قسط ماهانه ویرایش شد' : (locked ? ('قسط ثبت و روی کارت ' + card + ' قفل شد') : 'قسط ماهانه (بدون قفل موجودی) ثبت شد'));
     }
     function payLockedBill(id) {
       const curM = monthKeyFromDate(todayJalali());
@@ -8032,6 +8519,8 @@
       }, 'پرداخت ثبت و قفل این ماه آزاد شد');
       renderLockedBillsList();
       renderHome();
+      renderReminders();
+      renderHomeDueBanner();
     }
     function deleteLockedBill(id) {
       saveLockedBills(getLockedBills().filter(x => x.id !== id));
