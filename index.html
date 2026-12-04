@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <div id="ptrIndicator">↻ بکش برای همگام‌سازی</div>
@@ -80,17 +80,14 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 class="sheet-title">دستیار صوتی سریع</h3>
+        <h3 class="sheet-title">ثبت صوتی</h3>
         <button type="button" class="mini-btn" onclick="stopVoiceRec(); closeSheet('aiVoiceSheet')">بستن</button>
       </div>
       <div class="ai-compact-top">
-        <button type="button" class="ai-mic-btn-sm" id="aiMicBtn" onclick="toggleVoiceRec()" title="شروع ضبط صدا">
+        <button type="button" class="ai-mic-btn-sm" id="aiMicBtn" onclick="toggleVoiceRec()" title="شروع ضبط صدا" aria-label="شروع ضبط صدا">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </button>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:12.5px;font-weight:800;">دستیار سریع (صوتی یا متنی)</div>
-          <div class="row-sub" id="aiMicStatus" style="margin-top:2px;">روی میکروفون بزن یا دستور بنویس</div>
-        </div>
+        <div class="row-sub" id="aiMicStatus">روی میکروفون بزن یا دستور بنویس</div>
       </div>
       <div class="ai-input-row">
         <textarea class="input" id="aiInputText" rows="2" oninput="scheduleLiveVoiceParse()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();runAiVoiceNow();}" style="resize:none;line-height:1.55;flex:1;" placeholder="مثلاً: ۲ میلیون برای دارو روی بلو قفل کن | موجودی بلو چقدره؟"></textarea>
@@ -299,7 +296,8 @@
             <button class="btn-ghost-add" onclick="openAccountModal('کارت بانکی')">+ کارت</button>
           </div>
         </div>
-        <div class="bank-list" id="bankCardsList"></div>
+        <div class="cards-carousel" id="bankCardsList" onscroll="updateCarouselDots()"></div>
+        <div class="carousel-dots" id="bankCardsDots"></div>
 
         <div id="homeInsights"></div>
         <div id="homeProjectKpis" class="mf-hide"></div>
@@ -371,7 +369,7 @@
         <button type="button" class="seg-btn active" id="segWalletTx" onclick="setWalletSubTab('tx')">تراکنش‌ها</button>
         <button type="button" class="seg-btn" id="segWalletPlan" onclick="setWalletSubTab('plan')">برنامه‌ریز مالی</button>
         <button type="button" class="seg-btn" id="segWalletSubs" onclick="setWalletSubTab('subs')">اشتراک‌ها</button>
-        <button type="button" class="seg-btn" id="segWalletReport" onclick="setWalletSubTab('report')">گزارش</button>
+        <button type="button" class="seg-btn mf-hide" id="segWalletReport" onclick="setWalletSubTab('report')">گزارش</button>
       </div>
 
       <div id="walletPaneTx">
@@ -449,7 +447,16 @@
         <div id="netWorthCard"></div>
       </div>
     </section>
+
+    <!-- v55: تب «گزارش» مخصوص حالت فقط مالی (بخش گزارش کیف پول به اینجا منتقل می‌شود) -->
+    <section id="view-report" class="view">
+      <div class="sec-head" style="margin-top:4px;"><h2 class="sec-title">گزارش</h2></div>
+    </section>
   </main>
+
+  <button type="button" class="voice-fab" id="voiceFab" onclick="startVoiceCapture()" aria-label="ثبت صوتی" title="ثبت صوتی">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+  </button>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-view="home" onclick="switchView('home')">
@@ -460,7 +467,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span data-lbl="{orgs}">کارفرماها</span>
     </button>
-    <button class="nav-btn mf-only" id="navReport" onclick="switchView('wallet'); setWalletSubTab('report');">
+    <button class="nav-btn mf-only" id="navReport" data-view="report" onclick="switchView('report')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
       <span>گزارش</span>
     </button>
@@ -605,13 +612,6 @@
     <div class="sheet-box">
       <div class="sheet-handle"></div>
       <div class="sheet-head"><h3 class="sheet-title">ثبت سریع</h3><button class="mini-btn" onclick="closeSheet('quickSheet')">بستن</button></div>
-      <div class="quick-voice" role="button" tabindex="0" onclick="startVoiceFromQuick()">
-        <div class="quick-voice-mic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
-        <div style="min-width:0;">
-          <div class="quick-voice-title">بگو، خودش ثبت می‌کند</div>
-          <div class="quick-voice-sub">مثلاً «۸۵ تومن ناهار» یا «کاوه ۲ میلیون واریز کرد»</div>
-        </div>
-      </div>
       <div class="quick-main" id="quickMain">
         <button type="button" class="quick-main-btn qm-sms" onclick="closeSheet('quickSheet'); openSmsImport('')">
           <span class="qm-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
@@ -653,12 +653,7 @@
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
           <span class="qt-title">کارت‌به‌کارت</span><span class="qt-sub">انتقال موجودی بین کارت‌ها</span>
         </button>
-        <button class="quick-tile" onclick="closeSheet('quickSheet'); switchView('wallet'); setWalletSubTab('plan');">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span class="qt-title">هزینه‌های ثابت ماهانه</span><span class="qt-sub">اینترنت، قسط، اشتراک‌ها</span>
-        </button>
       </div>
-      <div class="quick-hint">نکته: دکمه + را نگه داری، مستقیم ضبط صدا شروع می‌شود</div>
     </div>
   </div>
 
@@ -1284,7 +1279,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>Jib • نسخه ۵۵</span>
+            <span>Jib • نسخه ۵۶</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>
@@ -1470,8 +1465,8 @@
   </div>
 
   <script src="sms-parser.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/features.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>

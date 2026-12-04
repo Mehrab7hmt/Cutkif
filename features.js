@@ -92,6 +92,29 @@ function v55ApplyModel() {
     setTasksSubTab('reminders');
     if (typeof activeView !== 'undefined' && activeView === 'clients') switchView('home');
   }
+  v55PlaceReport();
+}
+// در حالت «فقط مالی» بخش گزارش از کیف پول به تب مستقل «گزارش» منتقل می‌شود
+function v55PlaceReport() {
+  const pane = document.getElementById('walletPaneReport');
+  const host = document.getElementById('view-report');
+  const wallet = document.getElementById('view-wallet');
+  if (!pane || !host || !wallet) return;
+  if (v55Kind() === 'finance') {
+    if (pane.parentNode !== host) host.appendChild(pane);
+    pane.style.display = '';
+    if (activeWalletSubTab === 'report') setWalletSubTab('tx');
+  } else {
+    if (pane.parentNode !== wallet) {
+      wallet.appendChild(pane);
+      pane.style.display = activeWalletSubTab === 'report' ? '' : 'none';
+    }
+    if (activeView === 'report') switchView('wallet');
+  }
+}
+function v55RenderReport() {
+  renderWallet();
+  renderDailyAllowanceCard();
 }
 function saveIncomeModel(patch) {
   const cur = v55RawModel() || { kind: getIncomeModel().kind, orgName: '', itemName: '' };
@@ -264,22 +287,22 @@ function submitSession(e) {
 
   enqueueOp('addWorkItem', {
     id: wid, date: date, client: c.name, type: 'جلسه', title: title, qty: r.count,
-    status: 'انجام شده', amount: r.workAmount, dueDate: '', notes: noteParts.join(' • ')
+    status: 'انجام شده', amount: r.workAmount, dueDate: '', notes: noteParts.join('، ')
   }, '');
   if (link.pay) {
     enqueueOp('addPayment', {
       id: link.pay, date: date, client: c.name, linkedTxId: genId('tx'), amount: r.payAmount,
-      toAccount: card, method: 'دریافت مستقیم از مشتری', notes: 'پرداخت مستقیم مشتری • ' + title
+      toAccount: card, method: 'دریافت مستقیم از مشتری', notes: 'پرداخت مستقیم مشتری، ' + title
     }, '');
   }
   if (link.tip) {
     enqueueOp('addTransaction', {
       id: link.tip, date: date, type: 'درآمد', category: 'انعام', fromAccount: '', toAccount: card,
-      client: c.name, amount: o.tip, notes: 'انعام • ' + title
+      client: c.name, amount: o.tip, notes: 'انعام، ' + title
     }, '');
   }
   closeSheet('sessionSheet');
-  showToast(L('item') + ' ثبت شد • درآمد تو ' + fmt(r.income) + ' ت');
+  showToast(L('item') + ' ثبت شد، درآمد تو ' + fmt(r.income) + ' ت');
 }
 
 // حذف جلسه: بعد از پایان مهلت «برگرداندن»، پرداخت مستقیم و انعامِ متصل هم حذف شوند
@@ -319,7 +342,7 @@ function openOrgPlanSheet(clientId, focusMonthly) {
   document.getElementById('opMonthlyTitle').value = plan.monthlyTitle || '';
   const made = (plan.createdMonths || []).length;
   document.getElementById('opMonthlyInfo').textContent = plan.monthlyFee
-    ? 'فعال از ' + formatMonthLabel(plan.monthlySince || monthKeyFromDate(todayJalali())) + (made ? ' • ' + toFa(made) + ' ماه ثبت شده' : '')
+    ? 'فعال از ' + formatMonthLabel(plan.monthlySince || monthKeyFromDate(todayJalali())) + (made ? '، ' + toFa(made) + ' ماه ثبت شده' : '')
     : '';
   openSheet('orgPlanSheet');
 }
@@ -501,7 +524,7 @@ function renderReceivablesCard() {
     od.slice(0, 5).map(x => {
       const u = v55UnpaidInfo(x.c);
       return '<div class="v55-recv-row">' +
-        '<div class="v55-recv-info"><strong>' + escapeHtml(x.c.name) + '</strong><span>' + maskAmt(fmt(x.c.balance)) + ' ت • ' + toFa(x.days) + ' روز' + (u.count ? ' • ' + toFa(u.count) + ' ' + escapeHtml(L('item')) : '') + '</span></div>' +
+        '<div class="v55-recv-info"><strong>' + escapeHtml(x.c.name) + '</strong><span>' + maskAmt(fmt(x.c.balance)) + ' ت، ' + toFa(x.days) + ' روز' + (u.count ? '، ' + toFa(u.count) + ' ' + escapeHtml(L('item')) : '') + '</span></div>' +
         '<button type="button" class="mini-btn" onclick="copyPaymentReminder(\'' + v55JsArg(x.c.id) + '\')">یادآوری</button>' +
       '</div>';
     }).join('') +
@@ -534,7 +557,7 @@ function renderBudgetsInline() {
     const col = p.status === 'over' ? 'var(--danger)' : (p.status === 'warn' ? 'var(--warn)' : 'var(--success)');
     let msg;
     if (p.status === 'over') msg = '<span style="color:var(--danger);">' + maskAmt(fmt(r.spent - r.budget)) + ' ت بیشتر از بودجه</span>';
-    else if (p.status === 'warn') msg = '<span style="color:var(--warn);">' + toFa(Math.max(1, p.aheadPct)) + '٪ جلوتر از زمان • پیش‌بینی پایان ماه ' + maskAmt(fmtCompact(p.projected)) + '</span>';
+    else if (p.status === 'warn') msg = '<span style="color:var(--warn);">' + toFa(Math.max(1, p.aheadPct)) + '٪ جلوتر از زمان، پیش‌بینی پایان ماه ' + maskAmt(fmtCompact(p.projected)) + '</span>';
     else msg = 'تا آخر ماه روزی ' + maskAmt(fmtCompact(p.perDayLeft)) + ' ت';
     return '<div class="card v55-budget" onclick="setTxFilterCategory(\'' + v55JsArg(r.cat) + '\')">' +
       '<div class="v55-budget-top"><span class="v55-dot" style="background:' + v55CatColor(r.cat) + ';"></span><strong>' + escapeHtml(r.cat) + '</strong>' +
@@ -687,7 +710,7 @@ function renderForecastCard() {
     (isPrivacyOn ? '' : v55ForecastSvg(f.series, 320, 90)) +
     alert +
     (evHtml ? '<div class="v55-ev-list">' + evHtml + '</div>' : '') +
-    '<div class="v55-foot">خرج روزانه معمول ' + maskAmt(fmtCompact(f.daily)) + ' ت (میانگین ۳۰ روز اخیر) • اقساط، اشتراک‌ها، یادآورها و حقوق لحاظ شده‌اند</div>' +
+    '<div class="v55-foot">خرج روزانه معمول ' + maskAmt(fmtCompact(f.daily)) + ' ت (میانگین ۳۰ روز اخیر)، اقساط، اشتراک‌ها، یادآورها و حقوق لحاظ شده‌اند</div>' +
   '</div>';
 }
 
@@ -730,7 +753,7 @@ function renderNetWorthCard() {
   box.innerHTML = '<div class="card v55-card">' +
     '<div class="v55-card-head"><h3 class="sec-title" style="margin:0;">روند دارایی نقد</h3><span class="v55-tag">تقریبی</span></div>' +
     '<div class="v55-nw">' + bars + '</div>' +
-    '<div class="v55-foot">' + toFa(months.length) + ' ماه اخیر: <strong class="' + (change >= 0 ? 'v55-pos' : 'v55-neg') + '">' + maskAmt(fmtSigned(change)) + ' ت</strong> • موجودی پایان هر ماه از روی تراکنش‌های کارت‌های فعال</div>' +
+    '<div class="v55-foot">' + toFa(months.length) + ' ماه اخیر: <strong class="' + (change >= 0 ? 'v55-pos' : 'v55-neg') + '">' + maskAmt(fmtSigned(change)) + ' ت</strong>، موجودی پایان هر ماه از روی تراکنش‌های کارت‌های فعال</div>' +
   '</div>';
 }
 
@@ -783,7 +806,7 @@ function monthReviewHtml(m) {
     const ok = bKeys.filter(k => (ce.byCat[k] || 0) <= budgets[k]).length;
     const over = bKeys.filter(k => (ce.byCat[k] || 0) > budgets[k]);
     budgetHtml = '<div class="v55-rv-sub">بودجه: ' + toFa(ok) + ' از ' + toFa(bKeys.length) + ' دسته در سقف ماند' +
-      (over.length ? ' • عبور: ' + over.map(escapeHtml).join('، ') : ' 👏') + '</div>';
+      (over.length ? '، عبور: ' + over.map(escapeHtml).join('، ') : ' 👏') + '</div>';
   }
   let orgHtml = '';
   if (v55Kind() !== 'finance') {
@@ -851,7 +874,7 @@ function renderSessionTodayCard() {
     '<div class="v55-fc-stats">' +
       '<div class="v55-fc-stat"><span>' + escapeHtml(L('items')) + 'ی امروز</span><strong>' + toFa(today.n) + '</strong></div>' +
       '<div class="v55-fc-stat"><span>سهم امروز</span><strong>' + maskAmt(fmtCompact(today.amt)) + '</strong></div>' +
-      '<div class="v55-fc-stat"><span>این ماه</span><strong>' + toFa(month.n) + ' • ' + maskAmt(fmtCompact(month.amt)) + '</strong></div>' +
+      '<div class="v55-fc-stat"><span>این ماه</span><strong>' + toFa(month.n) + '، ' + maskAmt(fmtCompact(month.amt)) + '</strong></div>' +
     '</div>' +
     '<button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openSessionSheet()">+ ثبت ' + escapeHtml(L('item')) + '</button>' +
   '</div>';
@@ -959,6 +982,26 @@ const _v55PopulateGen = populateGeneralSettingsUI;
 populateGeneralSettingsUI = function () {
   _v55PopulateGen.apply(this, arguments);
   v55SyncSettings();
+};
+const _v55RenderViewIfDirty = renderViewIfDirty;
+renderViewIfDirty = function (v) {
+  if (v === 'report') {
+    if (dirtyViews.wallet || dirtyViews.report) { dirtyViews.wallet = false; dirtyViews.report = false; v55RenderReport(); }
+    return;
+  }
+  return _v55RenderViewIfDirty.apply(this, arguments);
+};
+const _v55SwitchView = switchView;
+switchView = function (v) {
+  if (v === 'report' && v55Kind() !== 'finance') { _v55SwitchView.call(this, 'wallet'); setWalletSubTab('report'); return; }
+  if (v === 'report') dirtyViews.report = true;
+  return _v55SwitchView.apply(this, arguments);
+};
+const _v55SetWalletSubTab = setWalletSubTab;
+setWalletSubTab = function (tab) {
+  if (tab === 'report' && v55Kind() === 'finance') { switchView('report'); return; }
+  _v55SetWalletSubTab.apply(this, arguments);
+  if (v55Kind() === 'finance') { const p = document.getElementById('walletPaneReport'); if (p) p.style.display = ''; }
 };
 const _v55RenderAll = renderAll;
 renderAll = function () {

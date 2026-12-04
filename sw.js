@@ -1,13 +1,13 @@
-const CACHE_NAME = 'jib-shell-v55';
+const CACHE_NAME = 'jib-shell-v56';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './sms-parser.js',
-  './css/app.css',
-  './js/engine.js',
-  './js/app.js',
-  './js/features.js',
+  './app.css',
+  './engine.js',
+  './app.js',
+  './features.js',
   './icon-192.png',
   './icon-512.png'
 ];

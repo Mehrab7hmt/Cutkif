@@ -1134,36 +1134,33 @@
     .due-chip-amt { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
 
     /* ==================== لیست فشرده کارت‌ها ==================== */
-    .bank-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 12px; }
-    .bank-list > .empty-state { border: none; margin: 0; }
-    .bank-row { padding: 11px 13px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
-    .bank-row:last-child { border-bottom: none; }
-    .bank-row:active { background: var(--surface-2); }
-    .bank-row-main { display: flex; align-items: center; gap: 10px; min-height: 40px; }
-    .bank-row .bank-badge { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; }
-    .bank-row-info { flex: 1; min-width: 0; }
-    .bank-row-name { font-size: var(--fs-md); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
-    .bank-row-tag { font-size: 10px; font-weight: 700; color: var(--c-co); background: var(--c-co-soft); border-radius: 999px; padding: 1px 7px; flex-shrink: 0; }
-    .bank-row-num { font-size: var(--fs-xs); color: var(--muted); direction: ltr; text-align: right; display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 1px; letter-spacing: 0.5px; }
-    .bank-copy { background: none; border: none; color: var(--muted); padding: 4px; margin: -4px; cursor: pointer; display: inline-flex; border-radius: 6px; }
-    .bank-copy:active { color: var(--primary); }
-    .bank-row-bal { text-align: left; font-size: 15px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
-    .bank-row-bal.neg { color: var(--c-exp); }
-    .bank-row-bal small { font-size: 10px; font-weight: 500; color: var(--muted); margin-right: 2px; }
-    .bank-lock { margin: 8px 46px 0 0; }
-    .bank-lock-track { height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
-    .bank-lock-fill { height: 100%; border-radius: 4px; background: var(--c-lock); }
-    .bank-lock-fill.def { background: var(--c-exp); }
-    .bank-lock-txt { font-size: 10.5px; color: var(--c-lock); font-weight: 700; margin-top: 3px; }
-    .bank-lock-txt.def { color: var(--c-exp); }
-    .bank-row-acts { display: flex; gap: 6px; margin: 9px 46px 0 0; }
-    .bank-row-btn {
-      flex: 1; min-height: 32px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 10px; font-family: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer;
-    }
-    .bank-row-btn:active { background: var(--surface-3); }
-    .bank-row-btn:disabled { opacity: 0.35; }
-    body.amoled .bank-list { background: #0A0A0E; }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* ==================== تراکنش‌ها: آیکون دسته، جمع روز، چیپ، سوایپ ==================== */
     .tx-ico-circle.cat-ico { border-radius: 50%; width: 38px; height: 38px; margin-top: 0; }
@@ -1221,15 +1218,11 @@
     .filter-sheet-foot .btn { flex: 1; min-height: var(--tap); }
 
     /* ==================== ثبت سریع: میکروفون بزرگ + چهار اقدام اصلی ==================== */
-    .quick-voice {
-      display: flex; align-items: center; gap: 13px; padding: 14px; margin-bottom: 12px; cursor: pointer;
-      background: linear-gradient(135deg, var(--primary), var(--primary-strong)); color: #fff; border-radius: var(--r-lg);
-      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32);
-    }
-    .quick-voice:active { transform: scale(0.985); }
-    .quick-voice-mic { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .quick-voice-title { font-size: 15px; font-weight: 800; }
-    .quick-voice-sub { font-size: var(--fs-xs); opacity: 0.88; margin-top: 2px; }
+    
+    
+    
+    
+    
     .quick-main { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
     .quick-main-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 78px;
@@ -1243,7 +1236,7 @@
     .qm-inc .qm-ico { background: var(--c-inc-soft); color: var(--c-inc); }
     .qm-work .qm-ico { background: var(--c-lock-soft); color: var(--c-lock); }
     .quick-more-lbl { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); margin: 0 2px 8px; }
-    .quick-hint { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 12px; }
+    
 
     /* ==================== لیست کارفرماها ==================== */
     #clientsSubCards .card.client-row { display: block; padding: 11px 13px; margin-bottom: 8px; border-radius: var(--r-lg); }
@@ -1358,3 +1351,55 @@
     .v55-rule-arrow { color: var(--muted); }
     .v55-rule-c { flex: 1; min-width: 0; }
     .v55-today .btn { width: 100%; }
+
+    /* ==================== v55.1: کارت‌های بانکی به شکل کارت (طرح v53 + کپی شماره) ==================== */
+    .cards-carousel { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 4px; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .cards-carousel::-webkit-scrollbar { display: none; }
+    .cards-carousel > .empty-state { flex: 1 1 100%; }
+    .bank-card {
+      flex: 0 0 250px; scroll-snap-align: start; border-radius: 18px; padding: 14px 14px 11px; color: #fff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22); display: flex; flex-direction: column; justify-content: space-between; min-height: 150px;
+      position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer;
+    }
+    .cards-carousel.single .bank-card { flex-basis: 100%; }
+    .bank-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.22), transparent 52%); pointer-events: none; }
+    .bank-card > * { position: relative; }
+    .bank-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .bank-id-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .bank-card .bank-badge { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; }
+    .bank-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bank-tag { font-size: 9.5px; font-weight: 700; background: rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 1px 6px; }
+    .bank-edit-btn { background: rgba(255, 255, 255, 0.18); border: none; color: #fff; font-family: inherit; font-size: 10.5px; font-weight: 600; border-radius: 8px; padding: 3px 8px; cursor: pointer; flex-shrink: 0; }
+    .bank-card-num-line { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 10px; direction: ltr; font-size: 12px; font-weight: 600; letter-spacing: 0.8px; opacity: 0.92; white-space: nowrap; }
+    .bank-card-num-line span { unicode-bidi: isolate; }
+    .bank-copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.14); color: #fff; cursor: pointer; padding: 0; }
+    .bank-copy-btn:active { transform: scale(0.92); }
+    .bank-balance { font-size: 19px; font-weight: 800; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+    .bank-balance.neg { color: #FECACA; }
+    .lock-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 2px 7px; margin: -2px 0 8px; width: fit-content; }
+    .lock-pill.def { background: rgba(244, 63, 94, 0.34); border-color: rgba(244, 63, 94, 0.52); }
+    .bank-actions { display: flex; gap: 6px; }
+    .bank-act-btn { flex: 1; background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; border-radius: 9px; padding: 6px; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .card-order-bar { display: flex; gap: 6px; }
+    .card-order-btn { flex: 1; background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.34); color: #fff; border-radius: 9px; padding: 6px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .card-order-btn:disabled { opacity: 0.35; cursor: default; }
+    .carousel-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
+    .carousel-dots:empty { display: none; }
+
+    /* ==================== v55.1: دکمه شناور صوتی و شیت صوتی ساده ==================== */
+    .voice-fab {
+      position: fixed; left: max(14px, calc(50% - 266px)); bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 32;
+      width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(135deg, var(--primary), #7C3AED); color: #fff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38); transition: transform 0.15s;
+    }
+    .voice-fab:active { transform: scale(0.9); }
+    body.light .voice-fab { box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28); }
+    body.sheet-open .voice-fab { display: none; }
+    .ai-compact-top { flex-direction: column; justify-content: center; text-align: center; gap: 8px; margin: 2px 0 12px; }
+    .ai-compact-top .ai-mic-btn-sm { width: 68px; height: 68px; }
+    .ai-compact-top .ai-mic-btn-sm svg { width: 28px; height: 28px; }
+    .ai-compact-top #aiMicStatus { font-size: 12px; }
+    .quick-main { margin-top: 2px; }
+    body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
