@@ -321,21 +321,25 @@ function cleanupClientV55Data(clientId, wIds, pIds) {
   Object.keys(liab).forEach(k => { if (pSet.has(k)) { delete liab[k]; bCh = true; } });
   if (bCh) saveSessionLiab(liab);
 }
-// پاکسازی لینک‌های یتیم جلساتی که کارشان حذف شده ولی کاربر قبل از ۵ ثانیه صفحه را بسته است
+// پاکسازی جلساتی که کاربر روی همین دستگاه حذف کرده ولی قبل از ۵ ثانیه صفحه را بسته است.
+// v58: فقط شناسه‌های علامت‌خورده روی همین دستگاه؛ لینک‌هایی که از دستگاه دیگر رسیده‌اند هرگز باعث حذف پرداخت نمی‌شوند
 let __v57OrphanBusy = false;
 function reconcileOrphanSessionLinks() {
   if (__v57OrphanBusy || !isTxDataReady()) return;
+  const pend = getPendingSessionDel();
+  if (!pend.length) return;
   const links = getSessionLinks();
-  const keys = Object.keys(links);
-  if (!keys.length) return;
   const wSet = new Set((state.workItems || []).map(w => w.id));
   const pendingUndo = new Set((offlineQueue || []).filter(op => op.undoUntil && op.undoUntil > Date.now() && op.action === 'deleteWorkItem').map(op => op.payload && op.payload.id));
   const toClean = [];
-  keys.forEach(wid => {
-    if (wSet.has(wid) || pendingUndo.has(wid)) return;
+  const keep = [];
+  pend.forEach(wid => {
+    if (pendingUndo.has(wid)) { keep.push(wid); return; }
+    if (wSet.has(wid) || !links[wid]) return;
     toClean.push(links[wid] || {});
     delete links[wid];
   });
+  setPendingSessionDel(keep);
   if (!toClean.length) return;
   __v57OrphanBusy = true;
   try {
@@ -352,12 +356,23 @@ function reconcileOrphanSessionLinks() {
 
 // حذف جلسه: بعد از پایان مهلت «برگرداندن»، پرداخت مستقیم و انعامِ متصل هم حذف شوند
 const _v55HandleDeleteWork = handleDeleteWork;
+// v58: فقط کارهایی که روی همین دستگاه حذف شده‌اند برای پاکسازی پرداخت/انعام علامت می‌خورند (کلید محلی، همگام نمی‌شود)
+const PENDING_SESSION_DEL_KEY = 'cutkif_pending_session_del_v1';
+function getPendingSessionDel() { try { const a = JSON.parse(localStorage.getItem(PENDING_SESSION_DEL_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function setPendingSessionDel(arr) { try { if (arr.length) localStorage.setItem(PENDING_SESSION_DEL_KEY, JSON.stringify(arr)); else localStorage.removeItem(PENDING_SESSION_DEL_KEY); } catch (e) {} }
+function markPendingSessionDel(id, on) {
+  const arr = getPendingSessionDel().filter(x => x !== id);
+  if (on) arr.push(id);
+  setPendingSessionDel(arr);
+}
 handleDeleteWork = function (id) {
   _v55HandleDeleteWork.apply(this, arguments);
   const lk = getSessionLinks()[id];
   if (!lk) return;
+  markPendingSessionDel(id, true);
   setTimeout(() => {
-    if (state.workItems.some(w => w.id === id)) return;
+    if (state.workItems.some(w => w.id === id)) { markPendingSessionDel(id, false); return; }
+    markPendingSessionDel(id, false);
     const links = getSessionLinks(); delete links[id]; saveSessionLinks(links);
     let n = 0;
     if (lk.pay && state.payments.some(p => p.id === lk.pay)) { enqueueOp('deletePayment', { id: lk.pay }, ''); n++; }
@@ -654,6 +669,15 @@ function setV55ForecastMode(mode) {
   v55ForecastMode = mode === 'trend' ? 'trend' : 'fixed';
   renderForecastCard();
 }
+// v58: خرج روزانه فرضی که خود کاربر وارد می‌کند (فقط روی همین دستگاه)؛ خالی = روند واقعی ۳۰ روز اخیر
+const FC_DAILY_KEY = 'cutkif_fc_daily_v1';
+const FC_MIN_DAYS = 10;
+function getFcCustomDaily() { try { return Math.max(0, Number(localStorage.getItem(FC_DAILY_KEY)) || 0); } catch (e) { return 0; } }
+function setFcCustomDaily(raw) {
+  const v = parseNum(raw || '');
+  try { if (v > 0) localStorage.setItem(FC_DAILY_KEY, String(v)); else localStorage.removeItem(FC_DAILY_KEY); } catch (e) {}
+  renderForecastCard();
+}
 function v55ForecastData(modeOverride) {
   const mode = modeOverride || v55ForecastMode;
   const t = v55Today();
@@ -684,7 +708,7 @@ function v55ForecastData(modeOverride) {
       push(date, -amt, 'اشتراک ' + (s.title || ''), 'sub');
     });
   });
-  getReminders().filter(r => !r.done && !r.autoMerged && !r.linkedBillId && !r.linkedDebtId && Number(r.amount) > 0 && r.dueDate)
+  getReminders().filter(r => !r.done && !remMergedIntoBill(r) && !r.linkedBillId && !r.linkedDebtId && Number(r.amount) > 0 && r.dueDate)
     .forEach(r => push(r.dueDate, -Number(r.amount), r.title || 'یادآور', 'rem'));
   getDebts().filter(d => !d.settled && d.type === 'owed_by_me' && d.dueDate && Number(d.amount) > 0)
     .forEach(d => push(d.dueDate, -Number(d.amount), 'بدهی به ' + d.person, 'debt'));
@@ -709,7 +733,7 @@ function v55ForecastData(modeOverride) {
   recentDisc.forEach(x => { byDay[x.date] = (byDay[x.date] || 0) + Math.max(0, (Number(x.amount) || 0) - companyCoveredAmount(x)); });
   const dayVals = Object.values(byDay).filter(v => v > 0).sort((a, b) => a - b);
   let dailyTrend = 0;
-  if (dayVals.length >= 3) {
+  if (dayVals.length >= FC_MIN_DAYS) {
     const med = dayVals[Math.floor(dayVals.length / 2)];
     const cap = med * 2.5;
     const trimmedSum = dayVals.reduce((s, v) => s + Math.min(v, cap), 0);
@@ -717,11 +741,14 @@ function v55ForecastData(modeOverride) {
     state.transactions.forEach(x => { const d = -daysUntilJalali(x.date); if (d > span && d <= 30) span = d; });
     dailyTrend = Math.round(trimmedSum / Math.max(7, Math.min(30, span)));
   }
-  const daily = mode === 'trend' ? dailyTrend : 0;
+  const customDaily = getFcCustomDaily();
+  const daily = mode === 'trend' ? (customDaily || dailyTrend) : 0;
   const start = getActiveTotalBalance();
   const f = JibEngine.forecast(start, DAYS, daily, events);
   f.mode = mode;
   f.dailyTrend = dailyTrend;
+  f.customDaily = customDaily;
+  f.dataDays = dayVals.length;
   f.events = events.sort((a, b) => a.day - b.day);
   f.daily = daily;
   f.start = start;
@@ -756,7 +783,12 @@ function renderForecastCard() {
   const t = v55Today();
   const dateAt = d => v55ShortDate(shiftJalaliDate(t.date, d));
   let alert = '';
-  if (f.firstNegDay >= 0) {
+  const noTrendData = f.mode === 'trend' && !f.customDaily && f.dataDays < FC_MIN_DAYS;
+  if (noTrendData) {
+    alert = '<div class="v55-alert v55-alert-warn">برای حدس خرج روزانه هنوز داده کافی نیست (' + toFa(f.dataDays) + ' از ' + toFa(FC_MIN_DAYS) + ' روز ثبت خرج در ۳۰ روز اخیر). تا آن موقع یک مبلغ روزانه فرضی وارد کن یا حالت «فقط تعهدات» را ببین.</div>';
+  } else if (f.mode === 'trend' && f.firstNegDay >= 0) {
+    alert = '<div class="v55-alert v55-alert-bad">اگر روزی حدود ' + maskAmt(fmtCompact(f.daily)) + ' ت خرج کنی، حدود ' + dateAt(f.firstNegDay) + ' موجودی تمام می‌شود' + (f.payDay > f.firstNegDay ? '؛ یعنی قبل از رسیدن حقوق.' : '.') + '</div>';
+  } else if (f.firstNegDay >= 0) {
     alert = '<div class="v55-alert v55-alert-bad">حدود ' + dateAt(f.firstNegDay) + ' موجودی‌ات منفی می‌شود؛ کمترین مقدار ' + maskAmt(fmt(f.minBal)) + ' ت در ' + dateAt(f.minDay) + '. ' +
       (f.payDay > f.firstNegDay ? 'این قبل از رسیدن حقوق است.' : (f.mode === 'fixed' ? 'تعهدات قطعی بیشتر از موجودی فعلی است؛ طلب‌ها را پیگیری کن یا از کارت دیگر پوشش بده.' : 'خرج روزانه را کم کن یا طلب‌ها را پیگیری کن.')) + '</div>';
   } else if (f.minBal < f.daily * 3 && f.daily > 0) {
@@ -767,6 +799,10 @@ function renderForecastCard() {
     '<span class="v55-ev-l">' + escapeHtml(ev.label) + '</span>' +
     '<strong class="' + (ev.amount > 0 ? 'v55-pos' : 'v55-neg') + '">' + maskAmt((ev.amount > 0 ? '+' : '−') + fmtCompact(Math.abs(ev.amount))) + '</strong></div>'
   ).join('');
+  const dailyCtl = f.mode === 'trend'
+    ? '<div class="v55-fc-daily"><span>خرج روزانه فرضی</span><input type="text" inputmode="numeric" class="input" dir="ltr" id="fcDailyInp" value="' + (f.customDaily ? fmt(f.customDaily) : '') + '" placeholder="' + (f.dailyTrend ? ('روند تو: ' + fmt(f.dailyTrend)) : 'مثلاً 500,000') + '" oninput="formatMoneyInput(this)" onchange="setFcCustomDaily(this.value)" />' +
+      (f.customDaily ? '<button type="button" class="mini-btn" onclick="setFcCustomDaily(0)">روند واقعی</button>' : '') + '</div>'
+    : '';
   const payLine = f.payDay > 0 ? '<div class="v55-fc-stat"><span>روز قبل از حقوق</span><strong>' + maskAmt(fmtCompact(f.series[f.payDay - 1])) + '</strong></div>' : '';
   box.innerHTML = '<div class="card v55-card">' +
     '<div class="v55-card-head"><h3 class="sec-title" style="margin:0;">پیش‌بینی ۳۰ روز آینده</h3><div class="pills" style="margin:0;"><button type="button" class="pill' + (f.mode === 'fixed' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'fixed\')">فقط تعهدات قطعی</button><button type="button" class="pill' + (f.mode === 'trend' ? ' active' : '') + '" style="padding:3px 9px;font-size:11px;" onclick="setV55ForecastMode(\'trend\')">با روند روزمره</button></div></div>' +
@@ -776,12 +812,15 @@ function renderForecastCard() {
       '<div class="v55-fc-stat"><span>کمترین</span><strong class="' + (f.minBal < 0 ? 'v55-neg' : '') + '">' + maskAmt(fmtCompact(f.minBal)) + '</strong></div>' +
       '<div class="v55-fc-stat"><span>۳۰ روز بعد</span><strong>' + maskAmt(fmtCompact(f.endBal)) + '</strong></div>' +
     '</div>' +
+    dailyCtl +
     (isPrivacyOn ? '' : v55ForecastSvg(f.series, 320, 90)) +
     alert +
     (evHtml ? '<div class="v55-ev-list">' + evHtml + '</div>' : '') +
     '<div class="v55-foot">' + (f.mode === 'fixed'
       ? 'فقط تعهدات قطعی (اقساط، اشتراک‌های شخصی، بدهی‌های تاریخ‌دار، یادآورها و حقوق پایه) بدون حدس خرج روزانه'
-      : ('با روند خرج روزمره ' + maskAmt(fmtCompact(f.daily)) + ' ت (میانگین تعدیل‌شده ۳۰ روز اخیر بدون خریدهای سنگین)')) + '</div>' +
+      : (f.customDaily
+          ? ('سناریو با خرج روزانه دلخواه ' + maskAmt(fmtCompact(f.daily)) + ' ت به‌علاوه تعهدات قطعی؛ این پیش‌بینی نیست، یک «اگر» است')
+          : ('سناریو با روند خرج روزمره خودت ' + maskAmt(fmtCompact(f.daily)) + ' ت (میانه ۳۰ روز اخیر بدون خریدهای سنگین)؛ هرچه بیشتر ثبت کنی دقیق‌تر می‌شود'))) + '</div>' +
   '</div>';
 }
 

@@ -10,6 +10,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <title>Jib — مدیریت هوشمند پول و کار</title>
+  <style>html { background: #0B1120; }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -23,7 +24,7 @@
 
   <!-- صفحه قفل رمز ۴ رقمی -->
   <div class="pin-overlay" id="pinOverlay">
-    <img class="brand-logo-img" id="pinLogoImg" src="icon-192.png" alt="Jib" style="width:62px;height:62px;border-radius:18px;margin-bottom:12px;" />
+    <img class="brand-logo-img" id="pinLogoImg" src="logo.png" alt="Jib" style="width:62px;height:62px;margin-bottom:12px;" />
     <h2 style="margin:0;font-size:19px;font-weight:800;">ورود به Jib</h2>
     <div style="font-size:12.5px;color:var(--muted);margin-top:5px;" id="pinHint">رمز ۴ رقمی را وارد کن</div>
     <div class="pin-dots" id="pinDots">
@@ -48,7 +49,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-wrap">
-        <img class="brand-logo-img" id="headerLogoImg" src="icon-192.png" alt="Jib" />
+        <img class="brand-logo-img" id="headerLogoImg" src="logo.png" alt="Jib" />
         <div class="brand-title-row">
           <h1 class="brand-title">Jib</h1>
           <span class="sync-dot-mini" id="syncDot" title="آماده"></span>
@@ -136,7 +137,8 @@
           <div class="field" style="margin-bottom:0;" id="goalCardWrap"><label>کارت متصل</label><select id="goalCard"></select></div>
           <div class="field" style="margin-bottom:0;display:none;" id="goalBoxSavedWrap"><label>موجودی فعلی باکس (تومان)</label><input type="text" inputmode="numeric" class="input" id="goalBoxSaved" dir="ltr" value="0" oninput="formatMoneyInput(this)" /></div>
         </div>
-        <label class="check-row" id="goalLockRow" style="margin-bottom:10px;"><input type="checkbox" id="goalLocked" /> مبلغ این هدف روی کارت قفل شود (از موجودی قابل خرج کم شود)</label>
+        <label class="check-row" id="goalLockRow" style="margin-bottom:10px;"><input type="checkbox" id="goalLocked" onchange="updateGoalLockAmtWrap()" /> بخشی از موجودی کارت برای این هدف قفل شود (از قابل خرج کم شود)</label>
+        <div class="field" id="goalLockAmtWrap" style="display:none;"><label>مبلغ قفل روی کارت (خالی = کل مبلغ هدف)</label><input type="text" inputmode="numeric" class="input" id="goalLockAmt" dir="ltr" placeholder="مثلاً 10,000,000" oninput="formatMoneyInput(this)" /></div>
         <button type="submit" class="btn btn-primary btn-sm" id="goalSubmitBtn">+ افزودن هدف جدید</button>
       </form>
     </div>
@@ -997,7 +999,7 @@
           </div>
           <div class="field" style="margin-bottom:0;">
             <label>روز تمدید (۱ تا ۳۰)</label>
-            <input type="number" min="1" max="30" class="input" id="subRenewDay" dir="ltr" value="1" required />
+            <input type="text" inputmode="numeric" class="input" id="subRenewDay" dir="ltr" value="1" required />
           </div>
         </div>
         <div id="subTomanPreview" style="font-size:11.5px;color:var(--primary);margin-bottom:10px;display:none;"></div>
@@ -1229,7 +1231,7 @@
           <div class="two-col" style="margin-bottom:8px;">
             <div class="field" style="margin-bottom:0;">
               <label>روز واریز حقوق (۱ تا ۳۰ — برای سهمیه روزانه)</label>
-              <input type="number" min="1" max="30" class="input" id="cfgSalaryDay" dir="ltr" placeholder="مثلاً 1 یا 5" />
+              <input type="text" inputmode="numeric" class="input" id="cfgSalaryDay" dir="ltr" placeholder="مثلاً 1 یا 5" />
             </div>
             <div class="field" style="margin-bottom:0;">
               <label>نام برند / نام من روی فاکتور</label>
@@ -1284,7 +1286,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>Jib • نسخه ۵۷</span>
+            <span>Jib • نسخه ۵۸</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>

@@ -654,7 +654,7 @@
 
     /* ==================== v25 Pro Fintech Redesign ==================== */
     :root {
-      --bg: #090C12;
+      --bg: #0B1120;
       --surface: #111622;
       --surface-2: #171E2E;
       --surface-3: #1E273B;
@@ -1403,3 +1403,16 @@
     .ai-compact-top #aiMicStatus { font-size: 12px; }
     .quick-main { margin-top: 2px; }
     body { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+    /* ==================== v58: کنترل خرج روزانه فرضی در پیش‌بینی ==================== */
+    .v55-fc-daily { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; font-size: 11.5px; color: var(--muted); }
+    .v55-fc-daily span { white-space: nowrap; font-weight: 700; }
+    .v55-fc-daily .input { flex: 1; min-width: 0; padding: 6px 9px; font-size: 12px; margin: 0; }
+    .v55-fc-daily .mini-btn { flex-shrink: 0; }
+
+    /* v58: لوگو بدون قاب و مربع پس‌زمینه؛ در تم روشن کاشی تیره کوچک برای خوانایی */
+    .brand-logo-img { object-fit: contain; border: none; box-shadow: none; border-radius: 0; background: transparent; }
+    body.light .brand-logo-img { background: #0B1120; border-radius: 10px; padding: 3px; box-sizing: border-box; }
+    body.light #pinLogoImg { border-radius: 18px; padding: 8px; }
+    html:has(body.light) { background: #F4F6FA; }
+    html:has(body.amoled) { background: #000000; }
