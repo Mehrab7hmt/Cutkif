@@ -136,6 +136,7 @@
           <div class="field" style="margin-bottom:0;" id="goalCardWrap"><label>کارت متصل</label><select id="goalCard"></select></div>
           <div class="field" style="margin-bottom:0;display:none;" id="goalBoxSavedWrap"><label>موجودی فعلی باکس (تومان)</label><input type="text" inputmode="numeric" class="input" id="goalBoxSaved" dir="ltr" value="0" oninput="formatMoneyInput(this)" /></div>
         </div>
+        <label class="check-row" id="goalLockRow" style="margin-bottom:10px;"><input type="checkbox" id="goalLocked" /> مبلغ این هدف روی کارت قفل شود (از موجودی قابل خرج کم شود)</label>
         <button type="submit" class="btn btn-primary btn-sm" id="goalSubmitBtn">+ افزودن هدف جدید</button>
       </form>
     </div>
@@ -192,7 +193,7 @@
       </div>
       <form onsubmit="submitReminder(event)">
         <div class="field">
-          <label>اتصال به قسط یا کار موجود (اختیاری)</label>
+          <label>اتصال به قسط، قرض/دنگ یا کار موجود (اختیاری)</label>
           <select id="remLinkRef" onchange="onRemLinkRefChange()"></select>
         </div>
         <div class="field"><label>عنوان (مثلاً قسط لنز، چک اجاره، تمدید اینترنت)</label><input type="text" class="input" id="remTitle" required /></div>
@@ -261,13 +262,7 @@
       </div>
       <div id="homeLiveContent">
         <div id="homeNewMonthBanner"></div>
-        <div id="homeDueBanner"></div>
         <div class="hero-card">
-          <div class="hero-today" id="heroToday" role="button" tabindex="0" onclick="switchView('wallet'); setWalletSubTab('report');">
-            <div class="hero-label">قابل خرج امروز <span class="hero-today-go">جزئیات ←</span></div>
-            <div class="hero-today-amt" id="heroTodayAmt">۰ <span class="hero-unit">تومان</span></div>
-            <div class="hero-today-sub" id="heroTodaySub"></div>
-          </div>
           <div class="hero-top-row">
             <div class="hero-label" id="heroBalLabel">جمع کل موجودی</div>
             <div class="hero-safe-seg" id="btnSafeToggle" role="group" aria-label="حالت موجودی">
@@ -298,6 +293,7 @@
         </div>
         <div class="cards-carousel" id="bankCardsList" onscroll="updateCarouselDots()"></div>
         <div class="carousel-dots" id="bankCardsDots"></div>
+        <div id="homeDueBanner"></div>
 
         <div id="homeInsights"></div>
         <div id="homeProjectKpis" class="mf-hide"></div>
@@ -905,6 +901,11 @@
           <input type="hidden" id="debtCardMode" value="apply" />
         </div>
         <div class="field" id="debtCardWrap"><label>کارت مرتبط</label><select id="debtCard"></select></div>
+        <div class="field">
+          <label id="debtDueDateLbl">تاریخ سررسید / بازپرداخت (اختیاری)</label>
+          <div class="date-input-wrap"><input type="text" class="input" id="debtDueDate" dir="ltr" placeholder="مثلاً 1405/09/25 (اختیاری)" /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('debtDueDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
+        </div>
+        <label class="check-row" id="debtLockRow" style="display:none;margin-bottom:10px;"><input type="checkbox" id="debtLocked" onchange="updateDebtCardWrap()" /> مبلغ این بدهی روی کارت قفل شود (تا زمان پرداخت)</label>
         <div class="field"><label>توضیحات (اختیاری)</label><input type="text" class="input" id="debtNotes" placeholder="مثلاً: دنگ شام یا قرض موقت..." /></div>
         <button type="submit" class="btn btn-primary btn-sm" id="debtSubmitBtn">ذخیره قرض / دنگ</button>
       </form>
@@ -1051,10 +1052,11 @@
             <button type="button" class="date-chip" onclick="setRelativeDate('txDate', -2)">۲ روز پیش</button>
           </div>
           <div class="two-col">
-            <input type="text" inputmode="numeric" class="input" id="txAmount" dir="ltr" placeholder="مبلغ (تومان)" oninput="formatMoneyInput(this)" required />
+            <input type="text" inputmode="numeric" class="input" id="txAmount" dir="ltr" placeholder="مبلغ (تومان)" oninput="formatMoneyInput(this); updateSalaryOvertimeHint();" required />
             <div class="date-input-wrap"><input type="text" class="input" id="txDate" dir="ltr" required /><button type="button" class="date-pick-btn" title="انتخاب از تقویم شمسی" onclick="openDatePicker('txDate')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button></div>
           </div>
         </div>
+        <div id="txSalaryHint" class="row-sub" style="display:none;margin:-4px 0 8px;color:var(--primary);font-weight:700;"></div>
         <div id="txFreqChips" class="freq-chips-row" style="display:none;"></div>
         <div class="field"><label>یادداشت <span style="font-weight:500;color:var(--muted);font-size:11px;">(اختیاری — برای تشخیص راحت‌تر خرج)</span></label><input type="text" class="input" id="txNotes" placeholder="مثلاً: خرید دارو، ناهار، اسنپ..." oninput="autoSelectCatFromNote(this.value)" /></div>
         <button type="submit" class="btn btn-primary" id="txSubmitBtn">ثبت</button>
@@ -1235,8 +1237,11 @@
             </div>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary btn-sm" onclick="saveSalaryConfig()">ذخیره پیش‌فرض</button>
-            <button type="button" class="btn btn-soft btn-sm" onclick="closeSheet('settingsSheet'); openActionForm('salary');">+ ثبت حقوق این ماه</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveSalaryConfig()">ذخیره تنظیمات</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="resetSalaryConfig()">بازگشت به پیش‌فرض</button>
+          </div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button type="button" class="btn btn-soft btn-sm" style="width:100%;" onclick="closeSheet('settingsSheet'); openActionForm('salary');">+ ثبت حقوق این ماه</button>
           </div>
         </div>
       </div>
@@ -1279,7 +1284,7 @@
           <div id="deadLetterBox" style="display:none;margin-bottom:10px;"></div>
           <button type="submit" class="btn btn-primary btn-sm">ذخیره تنظیمات و همگام‌سازی</button>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);">
-            <span>Jib • نسخه ۵۶</span>
+            <span>Jib • نسخه ۵۷</span>
             <button type="button" class="link-btn" style="font-size:11px;" onclick="forceCheckUpdate()">بررسی آپدیت ↻</button>
           </div>
         </form>

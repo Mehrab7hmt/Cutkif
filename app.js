@@ -7,10 +7,10 @@
     const INV_CARD_KEY = 'cutkif_inv_card_v3';
     const PAGE_SIZE = 30;
     const REQUEST_TIMEOUT_MS = 25000;
-    const EMBEDDED_ICON_URI = 'data:image/png;base64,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';
+    const EMBEDDED_ICON_URI = 'data:image/png;base64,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';
 
     const DEFAULT_EXPENSE_CATS = ['تجهیزات و کار', 'خوراک', 'رفت‌وآمد', 'دارو و درمان', 'خرید شخصی', 'قسط و قبض', 'سایر'];
-    const DEFAULT_INCOME_CATS = ['درآمد پروژه', 'حقوق ماهانه', 'سود بانکی', 'بازپرداخت هزینه', 'درآمد متفرقه', 'سایر'];
+    const DEFAULT_INCOME_CATS = ['درآمد پروژه', 'حقوق ماهانه', 'انعام', 'سود بانکی', 'بازپرداخت هزینه', 'درآمد متفرقه', 'سایر'];
     const CUSTOM_CATS_KEY = 'cutkif_custom_cats_v1';
     function getCustomCats() {
       try {
@@ -467,7 +467,7 @@
         s.payments = s.payments.filter(x => x.id !== p.id);
         s.transactions = s.transactions.filter(t => t.refId !== p.id);
       } else if (a === 'addTransaction') {
-        s.transactions.unshift({ id: p.id, date: p.date, type: p.type, category: p.category, fromAccount: normFa(p.fromAccount), toAccount: normFa(p.toAccount), client: normFa(p.client), amount: Number(p.amount) || 0, notes: p.notes || '', refId: '' });
+        s.transactions.unshift({ id: p.id, date: p.date, type: p.type, category: p.category, fromAccount: normFa(p.fromAccount), toAccount: normFa(p.toAccount), client: normFa(p.client), amount: Number(p.amount) || 0, notes: p.notes || '', refId: p.refId || '' });
       } else if (a === 'updateTransaction') {
         const tx = s.transactions.find(x => x.id === p.id);
         if (tx) Object.assign(tx, { date: p.date, type: p.type, category: p.category, fromAccount: normFa(p.fromAccount), toAccount: normFa(p.toAccount), amount: Number(p.amount) || 0, notes: p.notes || '' });
@@ -1201,6 +1201,7 @@
       clearReminderWorkLinks(wIds);
       pIds.forEach(id => enqueueOp('deletePayment', { id: id }, ''));
       tIds.forEach(id => enqueueOp('deleteTransaction', { id: id }, ''));
+      if (typeof cleanupClientV55Data === 'function') cleanupClientV55Data(c.id, wIds, pIds);
       enqueueOp('deleteClient', { id: c.id }, hasData ? 'کارفرما و همه سوابقش حذف شد' : 'کارفرما حذف شد');
     }
 
@@ -1537,15 +1538,6 @@
       enqueueOp('updateWorkStatus', { id: id, newStatus: 'تحویل شده', finalAmount: finalAmount }, 'ویدیو تحویل شد');
     }
 
-    function copyPaymentReminder(clientId) {
-      const c = state.clients.find(x => x.id === clientId);
-      if (!c) return;
-      if (c.balance <= 0) return showToast('این کارفرما بدهی ندارد');
-      const card = state.accounts.find(a => !a.archived && a.cardNumber);
-      const cardLine = card ? ('\nشماره کارت (' + card.name + '): ' + card.cardNumber) : '';
-      const msg = 'سلام وقتتون بخیر\nیادآوری دوستانه بابت تسویه مانده حساب ' + c.name + ' به مبلغ ' + fmt(c.balance) + ' تومان.' + cardLine + '\nممنون از همراهیتون 🙏';
-      copyText(msg, 'متن یادآوری پرداخت کپی شد');
-    }
 
     function copyText(text, toastMsg) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1773,7 +1765,7 @@
           const mehr = state.accounts.find(a => !a.archived && a.name.includes('مهر'));
           if (mehr) sel.value = mehr.name;
         }
-        renderFreqChips('txFreqChips', 'tx'); openSheet('txSheet');
+        renderFreqChips('txFreqChips', 'tx'); updateSalaryOvertimeHint(); openSheet('txSheet');
       } else if (kind === 'tx') {
         document.getElementById('txEditId').value = '';
         document.getElementById('txSheetTitle').textContent = 'ثبت خرج یا درآمد';
@@ -2254,7 +2246,38 @@
       } catch (e) {}
       queueCloudExtrasSync('appExtras', getAppExtrasObj());
       renderDailyAllowanceCard();
+      if (typeof renderForecastCard === 'function') renderForecastCard();
       showToast('تنظیمات حقوق و برند فاکتور ذخیره شد');
+    }
+    function resetSalaryConfig() {
+      if (!confirm('تنظیمات حقوق ماهانه و نام برند به حالت پیش‌فرض برگردد؟')) return;
+      try {
+        localStorage.removeItem('cutkif_salary_cfg');
+        localStorage.removeItem('cutkif_brand_name');
+      } catch (e) {}
+      queueCloudExtrasSync('appExtras', getAppExtrasObj());
+      populateGeneralSettingsUI();
+      renderDailyAllowanceCard();
+      if (typeof renderForecastCard === 'function') renderForecastCard();
+      showToast('تنظیمات حقوق و نام برند به حالت پیش‌فرض برگشت');
+    }
+    function updateSalaryOvertimeHint() {
+      const box = document.getElementById('txSalaryHint');
+      if (!box) return;
+      const type = (document.getElementById('txType') || {}).value;
+      const cat = (document.getElementById('txCategory') || {}).value;
+      const amt = parseNum((document.getElementById('txAmount') || {}).value);
+      const sc = getSalaryConfig();
+      if (type === 'درآمد' && cat === 'حقوق ماهانه' && sc && sc.amount > 0 && amt > 0 && amt !== sc.amount) {
+        const diff = amt - sc.amount;
+        box.style.display = 'block';
+        box.textContent = diff > 0
+          ? ('پایه حقوق: ' + fmt(sc.amount) + ' ت • اضافه‌کار این ماه: +' + fmt(diff) + ' ت (پایه حقوقت تغییر نمی‌کند)')
+          : ('پایه حقوق: ' + fmt(sc.amount) + ' ت • کسری این ماه: ' + fmt(Math.abs(diff)) + ' ت');
+      } else {
+        box.style.display = 'none';
+        box.textContent = '';
+      }
     }
     function getLockTimeoutMs() {
       try { const v = parseInt(localStorage.getItem('cutkif_lock_timeout') || '30000', 10); return isNaN(v) ? 30000 : v; } catch (e) { return 30000; }
@@ -2281,6 +2304,10 @@
       const sc = getSalaryConfig();
       const salAmt = document.getElementById('cfgSalaryAmt');
       if (salAmt) { if (sc.amount) setMoneyInput('cfgSalaryAmt', sc.amount); else salAmt.value = ''; }
+      const salDay = document.getElementById('cfgSalaryDay');
+      if (salDay) salDay.value = sc.payDay ? String(sc.payDay) : '';
+      const brEl = document.getElementById('cfgBrandName');
+      if (brEl) { try { brEl.value = localStorage.getItem('cutkif_brand_name') || ''; } catch (e) { brEl.value = ''; } }
       const salAcc = document.getElementById('cfgSalaryAcc');
       if (salAcc) {
         const activeAccs = getOrderedCards(state.accounts.filter(a => !a.archived));
@@ -2879,15 +2906,28 @@
       queueCloudExtrasSync('debts', arr);
       if (typeof renderWalletPlanPane === 'function') renderWalletPlanPane();
     }
+    function updateDebtCardWrap() {
+      const mode = (document.getElementById('debtCardMode') || {}).value || 'apply';
+      const type = (document.getElementById('debtType') || {}).value || 'owed_to_me';
+      const locked = type === 'owed_by_me' && !!(document.getElementById('debtLocked') && document.getElementById('debtLocked').checked);
+      const wrap = document.getElementById('debtCardWrap');
+      if (wrap) wrap.style.display = (mode === 'apply' || locked) ? '' : 'none';
+    }
     function setDebtType(val) {
       document.getElementById('debtType').value = val;
       document.querySelectorAll('#debtTypePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
+      const lockRow = document.getElementById('debtLockRow');
+      const lockChk = document.getElementById('debtLocked');
+      if (lockRow) lockRow.style.display = val === 'owed_by_me' ? '' : 'none';
+      if (lockChk && val !== 'owed_by_me') lockChk.checked = false;
+      const lbl = document.getElementById('debtDueDateLbl');
+      if (lbl) lbl.textContent = val === 'owed_by_me' ? 'تاریخ پرداخت بدهی (اختیاری)' : 'تاریخ بازگشت طلب (اختیاری)';
+      updateDebtCardWrap();
     }
     function setDebtCardMode(val) {
       document.getElementById('debtCardMode').value = val;
       document.querySelectorAll('#debtCardModePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
-      const wrap = document.getElementById('debtCardWrap');
-      if (wrap) wrap.style.display = val === 'apply' ? '' : 'none';
+      updateDebtCardWrap();
     }
     function openDebtModal() {
       const sel = document.getElementById('debtCard');
@@ -2897,9 +2937,22 @@
       document.getElementById('debtPerson').value = '';
       document.getElementById('debtAmount').value = '';
       document.getElementById('debtNotes').value = '';
+      const dd = document.getElementById('debtDueDate'); if (dd) dd.value = '';
+      const dl = document.getElementById('debtLocked'); if (dl) dl.checked = false;
       setDebtType('owed_to_me');
       setDebtCardMode('apply');
       openSheet('debtSheet');
+    }
+    function toggleDebtLock(id) {
+      const list = getDebts();
+      const d = list.find(x => x.id === id);
+      if (!d || d.settled || d.type !== 'owed_by_me') return;
+      d.locked = !d.locked;
+      if (d.locked && !d.card) d.card = resolveActiveCardName('');
+      saveDebts(list);
+      renderHome();
+      renderWalletPlanPane();
+      showToast(d.locked ? ('مبلغ بدهی به «' + d.person + '» روی کارت قفل شد') : ('قفل بدهی به «' + d.person + '» برداشته شد'));
     }
     function submitDebt(e) {
       e.preventDefault();
@@ -2907,15 +2960,22 @@
       const person = document.getElementById('debtPerson').value.trim();
       const amount = parseNum(document.getElementById('debtAmount').value);
       const cardMode = document.getElementById('debtCardMode').value || 'apply';
-      const card = cardMode === 'apply' ? (document.getElementById('debtCard').value || '') : '';
+      const locked = type === 'owed_by_me' && !!(document.getElementById('debtLocked') && document.getElementById('debtLocked').checked);
+      const selectedCard = (document.getElementById('debtCard') || {}).value || '';
+      const card = (cardMode === 'apply' || locked) ? selectedCard : '';
+      const dueRaw = (document.getElementById('debtDueDate') || {}).value || '';
+      const dueDate = dueRaw.trim() ? normalizeDateStr(dueRaw, true) : '';
+      if (dueRaw.trim() && !dueDate) return showToast('فرمت تاریخ سررسید معتبر نیست (YYYY/MM/DD)');
       const notes = document.getElementById('debtNotes').value.trim();
       if (!person || amount <= 0) return;
       const list = getDebts();
       const id = genId('db');
-      list.unshift({ id, type, person, amount, card, date: todayJalali(), notes, settled: false });
+      list.unshift({ id, type, person, amount, card, dueDate, locked, date: todayJalali(), notes, settled: false });
       saveDebts(list);
       closeSheet('debtSheet');
-      if (card) {
+      renderHome();
+      renderHomeDueBanner();
+      if (cardMode === 'apply' && card) {
         const isLend = type === 'owed_to_me';
         enqueueOp('addTransaction', {
           id: genId('tx'), date: todayJalali(),
@@ -2937,8 +2997,14 @@
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
       const card = preferredCard || d.card || (accs[0] ? accs[0].name : '');
       d.settled = true;
+      d.locked = false;
       d.settledDate = todayJalali();
       saveDebts(list);
+      const rems = getReminders();
+      let rCh = false;
+      rems.forEach(r => { if (!r.done && r.linkedDebtId === d.id) { r.done = true; rCh = true; } });
+      if (rCh) { saveReminders(rems); renderReminders(); }
+      renderHomeDueBanner();
       if (card) {
         const isLend = d.type === 'owed_to_me';
         enqueueOp('addTransaction', {
@@ -2956,6 +3022,10 @@
     }
     function deleteDebt(id) {
       saveDebts(getDebts().filter(x => x.id !== id));
+      const rems = getReminders();
+      if (rems.some(r => r.linkedDebtId === id)) saveReminders(rems.map(r => r.linkedDebtId === id ? Object.assign({}, r, { linkedDebtId: '' }) : r));
+      renderHome();
+      renderHomeDueBanner();
       showToast('مورد قرض حذف شد');
     }
 
@@ -2965,6 +3035,20 @@
       document.querySelectorAll('#goalModePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === m));
       const cWrap = document.getElementById('goalCardWrap'); if (cWrap) cWrap.style.display = m === 'card' ? '' : 'none';
       const bWrap = document.getElementById('goalBoxSavedWrap'); if (bWrap) bWrap.style.display = m === 'box' ? '' : 'none';
+      const lRow = document.getElementById('goalLockRow');
+      const lChk = document.getElementById('goalLocked');
+      if (lRow) lRow.style.display = m === 'card' ? '' : 'none';
+      if (lChk && m === 'box') lChk.checked = false;
+    }
+    function toggleGoalLock(id) {
+      const list = getGoals();
+      const g = list.find(x => x.id === id);
+      if (!g || g.mode === 'box') return;
+      g.locked = !g.locked;
+      saveGoals(list);
+      renderGoalsList();
+      renderHome();
+      showToast(g.locked ? ('هدف «' + g.title + '» روی کارت قفل شد') : ('قفل هدف «' + g.title + '» برداشته شد'));
     }
     function adjustGoalBox(id, sign) {
       const list = getGoals();
@@ -3185,7 +3269,7 @@
           gBox.innerHTML = '<div class="card empty-state" style="padding:16px;">هنوز هدفی نساختی (مثلاً خرید لپ‌تاپ ۵۰ میلیون متصل به کارت پس‌انداز).</div>';
         } else {
           const remByCard = {};
-          state.accounts.forEach(a => { remByCard[a.name] = Math.max(0, (a.currentBalance || 0) - getLockedForCard(a.name)); });
+          state.accounts.forEach(a => { remByCard[a.name] = Math.max(0, (a.currentBalance || 0) - getBaseLockedForCard(a.name)); });
           gBox.innerHTML = goals.map(g => {
             const target = Math.max(1, Number(g.target) || 1);
             const isBox = g.mode === 'box';
@@ -3201,8 +3285,8 @@
             const left = Math.max(0, target - alloc);
             return '<div class="goal-card">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-                '<div><div style="font-size:13.5px;font-weight:700;">' + escapeHtml(g.title) + '</div><div style="font-size:11px;color:var(--muted);">' + (isBox ? 'باکس بلوبانک (مبلغ جداگانه)' : ('متصل به کارت ' + escapeHtml(g.card))) + '</div></div>' +
-                '<div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;font-weight:700;color:var(--primary);">' + toFa(pct) + '٪</span><button type="button" class="mini-btn" onclick="editGoal(\'' + g.id + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteGoal(\'' + g.id + '\')">حذف</button></div>' +
+                '<div><div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (!isBox && g.locked ? '<span class="sub-partial-pill">قفل روی کارت</span>' : '') + '</div><div style="font-size:11px;color:var(--muted);">' + (isBox ? 'باکس بلوبانک (مبلغ جداگانه)' : ('متصل به کارت ' + escapeHtml(g.card))) + '</div></div>' +
+                '<div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;font-weight:700;color:var(--primary);">' + toFa(pct) + '٪</span>' + (!isBox ? '<button type="button" class="mini-btn" onclick="toggleGoalLock(\'' + g.id + '\')">' + (g.locked ? 'باز کردن قفل' : 'قفل') + '</button>' : '') + '<button type="button" class="mini-btn" onclick="editGoal(\'' + g.id + '\')">ویرایش</button><button type="button" class="mini-btn" onclick="deleteGoal(\'' + g.id + '\')">حذف</button></div>' +
               '</div>' +
               '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%"></div></div>' +
               '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);">' +
@@ -3266,14 +3350,16 @@
                 '<div class="fintech-item-body">' +
                   '<div class="fintech-item-title-row">' +
                     '<span class="fintech-item-title">' + (isLend ? 'طلب از ' : 'بدهی به ') + escapeHtml(d.person) + '</span>' +
+                    (!isLend && d.locked ? '<span class="sub-partial-pill">قفل روی کارت</span>' : '') +
                   '</div>' +
-                  (d.notes || d.card ? '<div class="fintech-item-sub">' + [d.card ? ('کارت ' + escapeHtml(d.card)) : '', d.notes ? escapeHtml(d.notes) : ''].filter(Boolean).join('، ') + '</div>' : '') +
+                  (d.notes || d.card || d.dueDate ? '<div class="fintech-item-sub">' + [d.card ? ('کارت ' + escapeHtml(d.card)) : '', d.dueDate ? ('سررسید ' + toFa(d.dueDate)) : '', d.notes ? escapeHtml(d.notes) : ''].filter(Boolean).join('، ') + '</div>' : '') +
                 '</div>' +
                 '<div class="fintech-item-amt" style="color:' + (isLend ? 'var(--success)' : 'var(--danger)') + ';">' + maskAmt(fmt(d.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' +
               '</div>' +
               '<div class="fintech-item-foot">' +
                 '<div class="fintech-item-acts">' +
                   '<button type="button" class="mini-btn" style="color:var(--success);border-color:rgba(34,197,94,0.35);" onclick="settleDebt(\'' + d.id + '\')">تسویه شد</button>' +
+                  (!isLend ? '<button type="button" class="mini-btn" onclick="toggleDebtLock(\'' + d.id + '\')">' + (d.locked ? 'برداشتن قفل' : 'قفل روی کارت') + '</button>' : '') +
                 '</div>' +
                 '<div class="fintech-item-acts">' +
                   '<button type="button" class="mini-btn del" onclick="deleteDebt(\'' + d.id + '\')">حذف</button>' +
@@ -3435,6 +3521,9 @@
       });
       getReminders().forEach(r => {
         if (r.dueDate === dStr && !r.done && !r.autoMerged) tasks.push({ kind: 'یادآور', title: r.title, amount: r.amount || 0 });
+      });
+      getDebts().filter(d => !d.settled && d.dueDate === dStr).forEach(d => {
+        tasks.push({ kind: d.type === 'owed_to_me' ? 'طلب' : 'بدهی', title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0 });
       });
       const txs = (state.transactions || []).filter(t => t.date === dStr);
       return { bills, tasks, txs };
@@ -3754,32 +3843,6 @@
       setTxFilterType('');
     }
     // ---- فیلترهای کارها ----
-    function renderWorkFilterChips(fClient, fMode, sortMode) {
-      const modeNames = { overdue: 'فقط عقب‌افتاده', delivered: 'تحویل‌شده‌ها', all: 'همه کارها' };
-      const chips = [];
-      if (fClient) chips.push(['client', fClient]);
-      if (fMode && fMode !== 'pending') chips.push(['mode', modeNames[fMode] || fMode]);
-      if (sortMode && sortMode !== 'deadline') chips.push(['sort', 'جدیدترین']);
-      const box = document.getElementById('workActiveChips');
-      if (box) box.innerHTML = chips.map(c => '<button type="button" class="achip" onclick="clearWorkFilterChip(\'' + c[0] + '\')">' + escapeHtml(c[1]) + ' <b>×</b></button>').join('') +
-        (chips.length > 1 ? '<button type="button" class="achip clear-all" onclick="clearAllWorkFilters()">پیش‌فرض</button>' : '');
-      const btn = document.getElementById('workFilterBtn');
-      if (btn) btn.classList.toggle('has', chips.length > 0);
-      const cnt = document.getElementById('workFilterCount');
-      if (cnt) cnt.textContent = chips.length ? toFa(chips.length) : '';
-      return chips.length;
-    }
-    function clearWorkFilterChip(k) {
-      const map = { client: ['filterWorkClient', ''], mode: ['filterWorkMode', 'pending'], sort: ['sortWorkMode', 'deadline'] };
-      const p = map[k]; if (!p) return;
-      const el = document.getElementById(p[0]); if (el) el.value = p[1];
-      resetWorkPage(); renderWorks();
-    }
-    function clearAllWorkFilters(withSearch) {
-      [['filterWorkClient', ''], ['filterWorkMode', 'pending'], ['sortWorkMode', 'deadline']].forEach(p => { const el = document.getElementById(p[0]); if (el) el.value = p[1]; });
-      if (withSearch) { const s = document.getElementById('searchWorks'); if (s) s.value = ''; }
-      resetWorkPage(); renderWorks();
-    }
 
     function renderHome() {
       renderHeaderTodayDate();
@@ -4432,6 +4495,7 @@
       document.querySelectorAll('#txTypePills .pill').forEach(p => p.classList.toggle('active', p.dataset.val === val));
       document.getElementById('txAccLbl').textContent = val === 'هزینه' ? 'برداشت از کارت' : 'واریز به کارت';
       const cats = (val === 'هزینه' ? getExpenseCats() : getIncomeCats()).slice();
+      setTimeout(() => { if (typeof updateSalaryOvertimeHint === 'function') updateSalaryOvertimeHint(); }, 0);
       if (selectedCat && !cats.includes(selectedCat)) cats.push(selectedCat);
       const act = selectedCat && cats.includes(selectedCat) ? selectedCat : cats[0];
       document.getElementById('txCategory').value = act;
@@ -4675,11 +4739,18 @@
       const acc = document.getElementById('txAccount').value;
       if (!acc) return showToast('ابتدا یک کارت بانکی تعریف کن');
       const existingTx = editId ? state.transactions.find(x => x.id === editId) : null;
+      let txNotesVal = document.getElementById('txNotes').value.trim();
+      if (!editId && type === 'درآمد' && document.getElementById('txCategory').value === 'حقوق ماهانه') {
+        const sc = getSalaryConfig();
+        if (sc && sc.amount > 0 && amount > sc.amount && !txNotesVal.includes('اضافه‌کار')) {
+          txNotesVal = (txNotesVal || 'حقوق ماهانه') + ' (اضافه‌کار: +' + fmt(amount - sc.amount) + ' ت)';
+        }
+      }
       const payload = {
         id: editId || genId('tx'),
         date: date, type: type, category: document.getElementById('txCategory').value,
         fromAccount: type === 'هزینه' ? acc : '', toAccount: type === 'درآمد' ? acc : '',
-        client: existingTx ? (existingTx.client || '') : '', amount: amount, notes: document.getElementById('txNotes').value.trim()
+        client: existingTx ? (existingTx.client || '') : '', amount: amount, notes: txNotesVal
       };
       if (type === 'هزینه' && payload.notes && (__txCatManualLock || (existingTx && existingTx.category !== payload.category))) learnVoiceCategory(payload.notes, payload.category);
       if (editId) {
@@ -5111,6 +5182,10 @@
         if (bills.length) {
           opts += '<optgroup label="اقساط ماهانه ثبت‌شده">' + bills.map(b => '<option value="lb:' + escapeHtml(b.id) + '">قسط: ' + escapeHtml(b.title) + ' (' + fmt(b.amount) + ' ت)</option>').join('') + '</optgroup>';
         }
+        const openDebts = getDebts().filter(d => !d.settled);
+        if (openDebts.length) {
+          opts += '<optgroup label="قرض و دنگ باز">' + openDebts.map(d => '<option value="debt:' + escapeHtml(d.id) + '">' + (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + escapeHtml(d.person) + ' (' + fmt(d.amount) + ' ت)</option>').join('') + '</optgroup>';
+        }
         if (works.length) {
           opts += '<optgroup label="کارهای در جریان">' + works.slice(0, 20).map(w => '<option value="work:' + escapeHtml(w.id) + '">کار: ' + escapeHtml(w.title) + ' (' + escapeHtml(w.client) + ')</option>').join('') + '</optgroup>';
         }
@@ -5140,6 +5215,17 @@
           if (sel && b.card) sel.value = b.card;
           if (rl) { rl.checked = false; rl.disabled = true; }
         }
+      } else if (val.startsWith('debt:')) {
+        const did = val.slice(5);
+        const d = getDebts().find(x => x.id === did);
+        if (d) {
+          document.getElementById('remTitle').value = (d.type === 'owed_to_me' ? 'دریافت طلب از ' : 'پرداخت بدهی به ') + d.person;
+          document.getElementById('remAmount').value = d.amount ? fmt(d.amount) : '';
+          if (d.dueDate) document.getElementById('remDueDate').value = d.dueDate;
+          const sel = document.getElementById('remCard');
+          if (sel && d.card) sel.value = d.card;
+          if (rl) { rl.checked = false; rl.disabled = !!d.locked; }
+        }
       } else if (val.startsWith('work:')) {
         const wid = val.slice(5);
         const w = (state.workItems || []).find(x => x.id === wid);
@@ -5159,18 +5245,19 @@
       const card = document.getElementById('remCard').value;
       const linkVal = (document.getElementById('remLinkRef') || {}).value || '';
       const linkedBillId = linkVal.startsWith('lb:') ? linkVal.slice(3) : '';
+      const linkedDebtId = linkVal.startsWith('debt:') ? linkVal.slice(5) : '';
       const linkedWorkId = linkVal.startsWith('work:') ? linkVal.slice(5) : '';
-      const locked = !linkedBillId && !!(document.getElementById('remLocked') && document.getElementById('remLocked').checked && amount > 0 && card);
+      const locked = !linkedBillId && !linkedDebtId && !!(document.getElementById('remLocked') && document.getElementById('remLocked').checked && amount > 0 && card);
       if (!title) return showToast('عنوان یادآور را وارد کن');
       if (!dueDate) return showToast('تاریخ سررسید معتبر نیست (مثلاً ۱۴۰۵/۰۹/۱۵)');
       const list = getReminders();
-      list.push({ id: genId('rem'), title, amount, dueDate, card, locked, linkedBillId, linkedWorkId, done: false });
+      list.push({ id: genId('rem'), title, amount, dueDate, card, locked, linkedBillId, linkedDebtId, linkedWorkId, done: false });
       saveReminders(list);
       closeSheet('reminderSheet');
       renderHome();
       renderHomeDueBanner();
       renderReminders();
-      showToast(linkedBillId ? 'یادآور متصل به قسط ثبت شد' : (linkedWorkId ? 'یادآور متصل به کار ثبت شد' : 'یادآور سررسید ثبت شد'));
+      showToast(linkedBillId ? 'یادآور متصل به قسط ثبت شد' : (linkedDebtId ? 'یادآور متصل به قرض/دنگ ثبت شد' : (linkedWorkId ? 'یادآور متصل به کار ثبت شد' : 'یادآور سررسید ثبت شد')));
     }
     function markReminderPaid(id, logExpense) {
       const list = getReminders();
@@ -5186,6 +5273,13 @@
           return;
         }
         showToast('یادآور متصل به قسط انجام شد');
+      } else if (item.linkedDebtId) {
+        const d = getDebts().find(x => x.id === item.linkedDebtId);
+        if (d && !d.settled && logExpense) {
+          settleDebt(d.id, item.card || d.card);
+          return;
+        }
+        showToast('یادآور متصل به قرض/دنگ انجام شد');
       } else if (item.linkedWorkId) {
         const w = (state.workItems || []).find(x => x.id === item.linkedWorkId);
         if (w && w.status !== 'تحویل شده') {
@@ -5237,6 +5331,9 @@
       getLockedBills().forEach(b => {
         const inf = billDueInfo(b);
         if (!inf.paid && inf.daysLeft <= 2) alerts.push({ d: inf.daysLeft, title: (inf.daysLeft < 0 ? 'عقب‌افتاده: ' : 'سررسید ') + b.title, amount: (b.amount || 0) * inf.overdueMonths, act: "switchView('wallet'); setWalletSubTab('plan');" });
+      });
+      getDebts().filter(d => !d.settled && d.dueDate && daysUntilJalali(d.dueDate) <= 2).forEach(d => {
+        alerts.push({ d: daysUntilJalali(d.dueDate), title: (d.type === 'owed_to_me' ? 'طلب از ' : 'بدهی به ') + d.person, amount: d.amount || 0, act: "switchView('wallet'); setWalletSubTab('plan');" });
       });
       if (!alerts.length) { el.innerHTML = ''; return; }
       alerts.sort((a, b) => a.d - b.d);
@@ -5299,7 +5396,7 @@
             return '<div class="row-card fintech-item">' +
               '<div class="fintech-item-top">' +
                 '<div class="fintech-item-body">' +
-                  '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(r.title) + '</span>' + (r.linkedBillId ? '<span class="sub-reimb-pill">متصل به قسط</span>' : (r.linkedWorkId ? '<span class="sub-co-tag">متصل به کار</span>' : (r.locked ? '<span class="sub-partial-pill">قفل‌شده</span>' : ''))) + '</div>' +
+                  '<div class="fintech-item-title-row"><span class="fintech-item-title">' + escapeHtml(r.title) + '</span>' + (r.linkedBillId ? '<span class="sub-reimb-pill">متصل به قسط</span>' : (r.linkedDebtId ? '<span class="sub-co-tag">متصل به قرض</span>' : (r.linkedWorkId ? '<span class="sub-co-tag">متصل به کار</span>' : (r.locked ? '<span class="sub-partial-pill">قفل‌شده</span>' : '')))) + '</div>' +
                   '<div class="fintech-item-sub">سررسید ' + toFa(r.dueDate) + '، <span style="color:' + col + ';font-weight:700;">' + tag + '</span>' + (r.card ? ('، کارت ' + escapeHtml(r.card)) : '') + '</div>' +
                 '</div>' +
                 (r.amount > 0 ? '<div class="fintech-item-amt" style="color:var(--text);">' + maskAmt(fmt(r.amount)) + ' <span style="font-size:10px;font-weight:500;color:var(--muted);">ت</span></div>' : '') +
@@ -6986,16 +7083,38 @@
       const a = (state.accounts || []).find(x => x.name === cardName);
       return !a || !a.archived;
     }
-    function getLockedForCard(cardName) {
+    function getLockedDebtsForCard(cardName) {
+      if (!isCardActiveName(cardName)) return 0;
+      return getDebts().filter(d => !d.settled && d.type === 'owed_by_me' && !!d.locked && d.card === cardName && (Number(d.amount) || 0) > 0)
+        .reduce((s, d) => s + (Number(d.amount) || 0), 0);
+    }
+    function getBaseLockedForCard(cardName) {
       if (!isCardActiveName(cardName)) return 0;
       const mSum = getLockedBills().filter(b => b.card === cardName).reduce((s, b) => s + billLockedAmount(b), 0);
       const rSum = getLockedReminders().filter(r => r.card === cardName).reduce((s, r) => s + (Number(r.amount) || 0), 0);
-      return mSum + rSum;
+      const dSum = getLockedDebtsForCard(cardName);
+      return mSum + rSum + dSum;
+    }
+    function getLockedGoalsForCard(cardName) {
+      if (!isCardActiveName(cardName)) return 0;
+      const acc = (state.accounts || []).find(a => !a.archived && a.name === cardName);
+      const avail = Math.max(0, (acc ? (acc.currentBalance || 0) : 0) - getBaseLockedForCard(cardName));
+      const want = getGoals().filter(g => g.mode !== 'box' && !!g.locked && g.card === cardName)
+        .reduce((s, g) => s + Math.max(0, Number(g.target) || 0), 0);
+      return Math.min(avail, want);
+    }
+    function getLockedForCard(cardName) {
+      if (!isCardActiveName(cardName)) return 0;
+      return getBaseLockedForCard(cardName) + getLockedGoalsForCard(cardName);
     }
     function getTotalLockedThisMonth() {
       const mSum = getLockedBills().reduce((s, b) => s + billLockedAmount(b), 0);
       const rSum = getLockedReminders().filter(r => isCardActiveName(r.card)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
-      return mSum + rSum;
+      const dSum = getDebts().filter(d => !d.settled && d.type === 'owed_by_me' && !!d.locked && isCardActiveName(d.card)).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const gCards = new Set(getGoals().filter(g => g.mode !== 'box' && !!g.locked && g.card && isCardActiveName(g.card)).map(g => g.card));
+      let gSum = 0;
+      gCards.forEach(cn => { gSum += getLockedGoalsForCard(cn); });
+      return mSum + rSum + dSum + gSum;
     }
     function reconcileLockedBillsWithTransactions() {
       if (!state || !Array.isArray(state.transactions)) return;
@@ -7213,6 +7332,7 @@
         const gb = document.getElementById('goalSubmitBtn'); if (gb) gb.textContent = '+ افزودن هدف جدید';
         setGoalMode('card');
         const bs = document.getElementById('goalBoxSaved'); if (bs) bs.value = '0';
+        const glk = document.getElementById('goalLocked'); if (glk) glk.checked = false;
       }
       const sel = document.getElementById('goalCard');
       const accs = getOrderedCards(state.accounts.filter(a => !a.archived));
@@ -7231,7 +7351,7 @@
         return;
       }
       const remByCard = {};
-      state.accounts.forEach(a => { remByCard[a.name] = Math.max(0, (a.currentBalance || 0) - getLockedForCard(a.name)); });
+      state.accounts.forEach(a => { remByCard[a.name] = Math.max(0, (a.currentBalance || 0) - getBaseLockedForCard(a.name)); });
       box.innerHTML = goals.map(g => {
         const isBox = g.mode === 'box';
         let allocated = 0;
@@ -7245,7 +7365,7 @@
         const pct = g.target > 0 ? Math.min(100, Math.round((allocated / g.target) * 100)) : 0;
         const left = Math.max(0, g.target - allocated);
         return '<div class="goal-card">' +
-          '<div class="row-head"><span class="row-title">' + escapeHtml(g.title) + '</span><strong style="color:var(--primary);">' + toFa(pct) + '٪</strong></div>' +
+          '<div class="row-head"><span class="row-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + escapeHtml(g.title) + (!isBox && g.locked ? '<span class="sub-partial-pill">قفل روی کارت</span>' : '') + '</span><strong style="color:var(--primary);">' + toFa(pct) + '٪</strong></div>' +
           '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pct + '%;"></div></div>' +
           '<div class="row-head" style="font-size:11.5px;color:var(--muted);">' +
             '<span>جمع‌شده: ' + maskAmt(fmt(allocated)) + ' از ' + maskAmt(fmt(g.target)) + '</span>' +
@@ -7254,7 +7374,7 @@
           '<div class="row-head" style="margin-top:6px;">' +
             '<span class="row-sub">' + (left === 0 ? 'هدف تکمیل شد! 🎉' : ('مانده تا هدف: ' + maskAmt(fmt(left)) + ' تومان')) + '</span>' +
             '<div style="display:flex;gap:4px;">' +
-              (isBox ? '<button type="button" class="mini-btn" style="color:var(--success);" onclick="adjustGoalBox(\'' + escapeHtml(g.id) + '\', 1)">+ واریز</button><button type="button" class="mini-btn" onclick="adjustGoalBox(\'' + escapeHtml(g.id) + '\', -1)">− برداشت</button>' : '') +
+              (isBox ? '<button type="button" class="mini-btn" style="color:var(--success);" onclick="adjustGoalBox(\'' + escapeHtml(g.id) + '\', 1)">+ واریز</button><button type="button" class="mini-btn" onclick="adjustGoalBox(\'' + escapeHtml(g.id) + '\', -1)">− برداشت</button>' : '<button type="button" class="mini-btn" onclick="toggleGoalLock(\'' + escapeHtml(g.id) + '\')">' + (g.locked ? 'باز کردن قفل' : 'قفل') + '</button>') +
               '<button type="button" class="mini-btn del" onclick="deleteGoal(\'' + escapeHtml(g.id) + '\')">حذف</button>' +
             '</div>' +
           '</div>' +
@@ -7271,6 +7391,7 @@
       setGoalMode(g.mode || 'card');
       if (g.card) document.getElementById('goalCard').value = g.card;
       setMoneyInput('goalBoxSaved', g.savedAmount || 0);
+      const glk = document.getElementById('goalLocked'); if (glk) glk.checked = (g.mode !== 'box') && !!g.locked;
       const gb = document.getElementById('goalSubmitBtn'); if (gb) gb.textContent = 'ذخیره تغییرات هدف';
     }
     function submitGoal(e) {
@@ -7281,9 +7402,10 @@
       const mode = (document.getElementById('goalMode') || {}).value || 'card';
       const card = mode === 'box' ? 'باکس بلوبانک' : document.getElementById('goalCard').value;
       const savedAmount = mode === 'box' ? parseNum((document.getElementById('goalBoxSaved') || {}).value || '0') : 0;
+      const locked = mode !== 'box' && !!(document.getElementById('goalLocked') && document.getElementById('goalLocked').checked);
       if (!title || target <= 0) return;
       const list = getGoals();
-      const obj = { id: editId || genId('gl'), title, target, card, mode, savedAmount };
+      const obj = { id: editId || genId('gl'), title, target, card, mode, savedAmount, locked };
       if (editId) {
         const idx = list.findIndex(x => x.id === editId);
         if (idx >= 0) list[idx] = obj;
@@ -7295,13 +7417,16 @@
       document.getElementById('goalEditId').value = '';
       document.getElementById('goalTitle').value = '';
       document.getElementById('goalTarget').value = '';
+      const glk = document.getElementById('goalLocked'); if (glk) glk.checked = false;
       const gb = document.getElementById('goalSubmitBtn'); if (gb) gb.textContent = '+ افزودن هدف جدید';
       renderGoalsList();
+      renderHome();
       showToast(editId ? 'هدف پس‌انداز ویرایش شد' : 'هدف پس‌انداز اضافه شد');
     }
     function deleteGoal(id) {
       saveGoals(getGoals().filter(x => x.id !== id));
       renderGoalsList();
+      renderHome();
       showToast('هدف حذف شد');
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jib-shell-v56';
+const CACHE_NAME = 'jib-shell-v57';
 const ASSETS = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) return;
 
-  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/sms-parser.js');
+  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/sms-parser.js') || url.pathname.endsWith('/app.css') || url.pathname.endsWith('/engine.js') || url.pathname.endsWith('/app.js') || url.pathname.endsWith('/features.js');
 
   // Network-First برای صفحه اصلی و مانیفست: همیشه آخرین نسخه گیت‌هاب بدون نیاز به پاک کردن کش
   if (isDoc && url.origin === location.origin) {
